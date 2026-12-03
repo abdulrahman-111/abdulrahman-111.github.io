@@ -46,10 +46,10 @@ const published = post.data.published.toLocaleDateString('en-US', {
     gap: var(--space-2);
     min-height: 100%;
     padding: var(--space-4);
-    border: 1px solid transparent;
+    border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: var(--color-surface);
-    box-shadow: 0 0.625rem 1.875rem rgb(2 12 27 / 35%);
+    box-shadow: 0 0.5rem 1.5rem rgb(2 12 27 / 16%);
     transition:
       transform var(--transition-fast),
       border-color var(--transition-fast),
@@ -57,9 +57,9 @@ const published = post.data.published.toLocaleDateString('en-US', {
   }
 
   .post-card:is(:hover, :focus-within) {
-    transform: translateY(-0.25rem);
+    transform: translateY(-0.125rem);
     border-color: var(--color-accent);
-    box-shadow: 0 0.875rem 2.25rem rgb(2 12 27 / 45%);
+    box-shadow: 0 0.75rem 2rem rgb(2 12 27 / 25%);
   }
 
   .post-card--featured {
@@ -72,7 +72,7 @@ const published = post.data.published.toLocaleDateString('en-US', {
     gap: var(--space-2);
     color: var(--color-accent);
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.8125rem;
     text-transform: uppercase;
   }
 
@@ -107,6 +107,10 @@ const published = post.data.published.toLocaleDateString('en-US', {
   }
 
   .post-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
     color: var(--color-accent);
     font-family: var(--font-mono);
     font-size: 0.82rem;

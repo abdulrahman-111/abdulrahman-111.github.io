@@ -18,7 +18,7 @@ test('uses approved navy and mint tokens without grid background', async ({ page
     canvas: '#0a192f',
     surface: '#112240',
     text: '#ccd6f6',
-    muted: '#8892b0',
+    muted: '#a7b4cf',
     accent: '#64ffda',
     backgroundImage: 'none',
   });

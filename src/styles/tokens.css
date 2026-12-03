@@ -8,7 +8,7 @@
   --color-border-strong: #3b5278;
   --color-text: #ccd6f6;
   --color-text-strong: #e6f1ff;
-  --color-text-muted: #8892b0;
+  --color-text-muted: #a7b4cf;
   --color-accent: #64ffda;
   --color-accent-soft: rgb(100 255 218 / 10%);
   --color-focus: #64ffda;
@@ -26,9 +26,9 @@
   --space-7: 4.5rem;
 
   --content-width: 70rem;
-  --reading-width: 46rem;
+  --reading-width: 43rem;
   --site-header-height: 4.5rem;
-  --radius: 0.35rem;
+  --radius: 0.75rem;
   --radius-pill: 999px;
   --transition-fast: 180ms ease;
   --transition-medium: 320ms ease;

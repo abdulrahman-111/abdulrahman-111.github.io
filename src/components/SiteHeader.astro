@@ -149,6 +149,8 @@ const isCurrentRoute = (href: string) =>
     cursor: pointer;
     font-family: var(--font-mono);
     font-size: 0.875rem;
+    min-height: 2.75rem;
+    border-radius: var(--radius);
     padding: 0.5rem 0.65rem;
   }
 
@@ -170,6 +172,9 @@ const isCurrentRoute = (href: string) =>
     left: 1rem;
     z-index: 2;
     width: auto;
+    max-height: calc(100dvh - var(--site-header-height) - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     visibility: hidden;
     pointer-events: none;
     opacity: 0;
@@ -198,6 +203,7 @@ const isCurrentRoute = (href: string) =>
 
   .site-header__nav a {
     display: block;
+    min-height: 2.75rem;
     padding: 0.55rem;
     color: var(--color-text);
     font-family: var(--font-mono);

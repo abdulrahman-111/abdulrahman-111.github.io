@@ -133,3 +133,29 @@ test('blog discovery exposes labeled controls and the selected view', async ({ p
   await expect(page.getByLabel('Sort articles')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('skip link is unobscured by the sticky header', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  const skip = page.locator('.skip-link');
+  await expect(skip).toBeFocused();
+  expect(
+    await skip.evaluate((link) => {
+      const rect = link.getBoundingClientRect();
+      return link.contains(
+        document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2),
+      );
+    }),
+  ).toBe(true);
+});
+
+test('all mobile navigation links remain reachable on short screens', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const resume = page
+    .getByRole('navigation', { name: 'Primary navigation' })
+    .getByRole('link', { name: 'Résumé' });
+  await resume.click();
+  await expect(page).toHaveURL(/\/resume\/$/);
+});
