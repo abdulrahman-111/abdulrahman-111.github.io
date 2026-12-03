@@ -1,0 +1,326 @@
+<section class="project-lab" id="sandbox" aria-labelledby="lab-title">
+  <div class="lab-heading">
+    <div>
+      <p class="eyebrow">Interactive lab</p><h2 id="lab-title">Explore how the systems work.</h2>
+    </div><span class="lab-badge">Runs in your browser · no sign-in</span>
+  </div>
+  <p class="lab-intro">
+    Small, interactive explanations inspired by my projects. These are educational simulations, not
+    the full applications or production services.
+  </p>
+  <div class="lab-controls" hidden data-lab-controls role="group" aria-label="Choose a sandbox">
+    <button type="button" data-lab-select="pipeline" aria-pressed="true"
+      >01 · Delivery pipeline</button
+    >
+    <button type="button" data-lab-select="peers" aria-pressed="false"
+      >02 · Peer recommendations</button
+    >
+    <button type="button" data-lab-select="scheduler" aria-pressed="false"
+      >03 · CPU scheduling</button
+    >
+  </div>
+  <div class="lab-panel" data-lab-panel="pipeline">
+    <div>
+      <h3>From a commit to a healthy release</h3><p>
+        See how a test gate protects the deployment. A failed test blocks every downstream stage.
+      </p><a href="/projects/end-to-end-devops-pipeline/">DevOps pipeline case study →</a>
+    </div>
+    <div class="lab-workbench">
+      <label><input type="checkbox" data-fail-tests /> Inject a failing test</label><button
+        class="button-link"
+        type="button"
+        data-run-pipeline
+        hidden>Run pipeline</button
+      ><ol class="pipeline-stages" data-pipeline-stages>
+        <li>Commit</li><li>Tests</li><li>Image</li><li>GitOps</li><li>Deploy</li><li>Healthy</li>
+      </ol><p role="status" data-pipeline-status>Choose a scenario, then run the simulation.</p>
+    </div>
+  </div>
+  <div class="lab-panel" data-lab-panel="peers">
+    <div>
+      <h3>Find peers with shared interests</h3><p>
+        Choose skills to rank synthetic profiles by Jaccard similarity: shared skills divided by all
+        distinct skills. This simplified example illustrates the recommendation work in Warsha Hub.
+      </p><a href="/projects/warsha-hub/">Warsha Hub case study →</a>
+    </div>
+    <div class="lab-workbench">
+      <fieldset>
+        <legend>Your interests</legend>{
+          ['Python', 'ML', 'SQL', 'Docker', 'Linux', 'React', 'TypeScript'].map((skill) => (
+            <label class="skill-choice">
+              <input
+                type="checkbox"
+                value={skill}
+                data-peer-skill
+                checked={skill === 'Python' || skill === 'ML'}
+              />
+              {skill}
+            </label>
+          ))
+        }
+      </fieldset><ol data-peer-results aria-live="polite">
+        <li>Enable JavaScript to calculate recommendations locally.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="lab-panel" data-lab-panel="scheduler">
+    <div>
+      <h3>Give each process a turn</h3><p>
+        Explore round-robin CPU scheduling with three processes needing 5, 3, and 7 time units. All
+        arrive at time zero; context-switch cost is omitted. This illustrates my ongoing miniOS
+        preparation, not an implemented kernel.
+      </p><a href="/projects/rv32i-minios/">RV32I / miniOS case study →</a>
+    </div>
+    <div class="lab-workbench">
+      <label for="quantum">Time quantum: <output data-quantum-value>2</output> units</label><input
+        id="quantum"
+        type="range"
+        min="1"
+        max="8"
+        value="2"
+      /><div class="schedule" data-schedule aria-label="CPU execution timeline"></div><p
+        data-schedule-summary
+        role="status"
+      >
+        Enable JavaScript to explore the schedule.
+      </p>
+    </div>
+  </div>
+  <noscript
+    ><p>
+      The interactive controls need JavaScript. All project explanations and case-study links remain
+      available above.
+    </p></noscript
+  >
+</section>
+<script>
+  import { pipelineResult, recommendPeers, scheduleRoundRobin } from '../lib/sandbox';
+  const lab = document.querySelector<HTMLElement>('.project-lab');
+  if (lab) {
+    const buttons = [...lab.querySelectorAll<HTMLButtonElement>('[data-lab-select]')];
+    const panels = [...lab.querySelectorAll<HTMLElement>('[data-lab-panel]')];
+    const select = (name: string) => {
+      buttons.forEach((button) =>
+        button.setAttribute('aria-pressed', String(button.dataset.labSelect === name)),
+      );
+      panels.forEach((panel) => (panel.hidden = panel.dataset.labPanel !== name));
+    };
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => select(button.dataset.labSelect!)),
+    );
+    lab.querySelector<HTMLElement>('[data-lab-controls]')!.hidden = false;
+    const requested = new URL(location.href).searchParams.get('lab');
+    select(
+      buttons.some((button) => button.dataset.labSelect === requested) ? requested! : 'pipeline',
+    );
+    const run = lab.querySelector<HTMLButtonElement>('[data-run-pipeline]')!;
+    run.hidden = false;
+    run.addEventListener('click', () => {
+      const failed = lab.querySelector<HTMLInputElement>('[data-fail-tests]')!.checked;
+      const stages = lab.querySelector<HTMLOListElement>('[data-pipeline-stages]')!;
+      const items = [...stages.querySelectorAll('li')];
+      pipelineResult(failed).forEach((stage, index) => {
+        const item = items[index];
+        if (!item) return;
+        item.dataset.state = stage.state;
+        item.textContent = `${stage.name} · ${stage.state}`;
+      });
+      lab.querySelector('[data-pipeline-status]')!.textContent = failed
+        ? 'Tests failed. Image, GitOps, deployment, and health checks are blocked; the previous release stays in place.'
+        : 'All six stages passed in this simulation. The release is healthy.';
+    });
+    const skills = [...lab.querySelectorAll<HTMLInputElement>('[data-peer-skill]')];
+    const updatePeers = () => {
+      const chosen = skills.filter((input) => input.checked).map((input) => input.value);
+      const output = lab.querySelector('[data-peer-results]')!;
+      output.replaceChildren();
+      if (!chosen.length) {
+        const li = document.createElement('li');
+        li.textContent = 'Choose at least one interest to find a match.';
+        output.append(li);
+        return;
+      }
+      for (const person of recommendPeers(chosen)) {
+        const li = document.createElement('li');
+        li.textContent = `${person.name} · ${Math.round(person.score * 100)}% overlap — ${person.skills.join(', ')}`;
+        output.append(li);
+      }
+    };
+    skills.forEach((input) => input.addEventListener('change', updatePeers));
+    updatePeers();
+    const quantum = lab.querySelector<HTMLInputElement>('#quantum')!;
+    const updateSchedule = () => {
+      const value = Number(quantum.value);
+      lab.querySelector('[data-quantum-value]')!.textContent = String(value);
+      const slices = scheduleRoundRobin([5, 3, 7], value);
+      lab.querySelector('[data-schedule]')!.replaceChildren(
+        ...slices.map((slice) => {
+          const block = document.createElement('span');
+          block.dataset.process = String(slice.process);
+          block.textContent = `P${slice.process + 1} · ${slice.start}–${slice.end}`;
+          return block;
+        }),
+      );
+      lab.querySelector('[data-schedule-summary]')!.textContent =
+        `${slices.length} CPU slices · ${Math.max(0, slices.filter((slice, index) => index > 0 && slice.process !== slices[index - 1]?.process).length)} process switches · 15 total time units.`;
+    };
+    quantum.addEventListener('input', updateSchedule);
+    updateSchedule();
+  }
+</script>
+<style>
+  .project-lab {
+    min-width: 0;
+    scroll-margin-top: 6rem;
+  }
+  .lab-heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h2 {
+    margin: 0.5rem 0;
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    line-height: 1.2;
+  }
+  .lab-badge {
+    font: 0.75rem var(--font-mono);
+    color: var(--color-accent);
+  }
+  .lab-intro {
+    max-width: 70ch;
+    color: var(--color-text-muted);
+  }
+  .lab-controls {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 1.5rem 0 0;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem 1rem 0 0;
+    background: var(--color-surface);
+  }
+  .lab-controls button {
+    flex: 1 1 12rem;
+    padding: 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+  .lab-controls button[aria-pressed='true'] {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+  .lab-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 2rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    background: linear-gradient(130deg, #112240, #0d2038);
+    border: 1px solid var(--color-border);
+    border-radius: 0 0 1rem 1rem;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+  .lab-panel p {
+    color: var(--color-text-muted);
+  }
+  .lab-panel a {
+    color: var(--color-accent);
+  }
+  .lab-workbench {
+    min-width: 0;
+    padding: 1rem;
+    background: #09192d;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+  }
+  .lab-workbench > label {
+    display: block;
+    min-height: 2.75rem;
+  }
+  .lab-workbench .button-link {
+    margin: 0.75rem 0;
+    cursor: pointer;
+  }
+  input {
+    accent-color: var(--color-accent);
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+  }
+  legend {
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+  }
+  .skill-choice {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    gap: 0.4rem;
+    padding: 0.25rem 0.6rem;
+  }
+  .pipeline-stages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+    list-style: none;
+    gap: 0.5rem;
+  }
+  .pipeline-stages li {
+    padding: 0.6rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+  }
+  [data-state='passed'] {
+    color: #64ffda;
+  }
+  [data-state='failed'] {
+    color: #ffb3b3;
+  }
+  [data-state='blocked'] {
+    color: var(--color-text-muted);
+  }
+  #quantum {
+    width: 100%;
+    margin: 1rem 0;
+  }
+  .schedule {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .schedule :global(span) {
+    padding: 0.5rem;
+    background: #183c48;
+    color: #b6ffe9;
+    border-radius: 0.35rem;
+    font: 0.8rem var(--font-mono);
+  }
+  .schedule :global([data-process='1']) {
+    background: #233a5a;
+    color: #c3dbff;
+  }
+  .schedule :global([data-process='2']) {
+    background: #403557;
+    color: #e1cdff;
+  }
+  @media (max-width: 44rem) {
+    .lab-panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pipeline-stages {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
