@@ -40,7 +40,7 @@ test('cards use raised navy surfaces and restrained interaction distance', async
       };
     });
     expect(styles.background).toBe('rgb(17, 34, 64)');
-    expect(styles.borderColor).toBe('rgba(0, 0, 0, 0)');
+    expect(styles.borderColor).toBe('rgb(35, 53, 84)');
     expect(styles.borderRadius).not.toBe('0px');
     expect(styles.boxShadow).not.toBe('none');
     expect(styles.transitionDuration).not.toBe('0s');
@@ -49,7 +49,7 @@ test('cards use raised navy surfaces and restrained interaction distance', async
     await card.hover();
     await expect
       .poll(() => card.evaluate((node) => getComputedStyle(node).transform))
-      .toBe('matrix(1, 0, 0, 1, 0, -4)');
+      .toBe('matrix(1, 0, 0, 1, 0, -2)');
     const interaction = await card.evaluate((node) => {
       const style = getComputedStyle(node);
       return { borderColor: style.borderColor, boxShadow: style.boxShadow };

@@ -164,7 +164,7 @@ const articleData = {
     gap: var(--space-2);
     color: var(--color-accent);
     font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.8125rem;
     text-transform: uppercase;
   }
 
@@ -192,11 +192,11 @@ const articleData = {
   }
 
   .article-hero h1 {
-    max-width: 20ch;
+    max-width: 26ch;
     margin: var(--space-3) 0;
-    font-size: clamp(2.35rem, 7vw, 5.2rem);
+    font-size: clamp(2rem, 5vw, 3.8rem);
     letter-spacing: -0.05em;
-    line-height: 1;
+    line-height: 1.15;
   }
 
   .article-hero > p {
@@ -239,7 +239,7 @@ const articleData = {
 
   .article-prose :global(p),
   .article-prose :global(li) {
-    color: var(--color-text-muted);
+    color: var(--color-text);
   }
 
   .article-prose :global(p),
@@ -391,6 +391,8 @@ const articleData = {
 
     .article-grid__toc {
       position: sticky;
+      max-height: calc(100dvh - var(--site-header-height) - 2rem);
+      overflow-y: auto;
       top: calc(var(--site-header-height) + var(--space-3));
     }
   }
