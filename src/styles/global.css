@@ -22,7 +22,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 img {
@@ -94,7 +94,7 @@ main:focus {
 
 .skip-link {
   position: fixed;
-  z-index: 10;
+  z-index: 100;
   top: var(--space-2);
   left: var(--space-2);
   padding: var(--space-2) var(--space-3);
@@ -128,7 +128,7 @@ main:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.8rem;
+  min-height: 3rem;
   padding: 0.65rem 1rem;
   border-radius: var(--radius);
   border: 1px solid var(--color-accent);
@@ -184,5 +184,36 @@ main:focus {
   .has-js [data-reveal] {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Keep long technical titles readable and safe at narrow widths and text zoom. */
+h1,
+h2,
+h3 {
+  color: var(--color-text-strong);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+p,
+li {
+  overflow-wrap: anywhere;
+}
+button {
+  touch-action: manipulation;
+}
+:where(.article-prose, .project-prose) {
+  font-size: 1.0625rem;
+  line-height: 1.85;
+}
+:where(.article-prose, .project-prose) a {
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.25em;
+}
+@media (prefers-contrast: more) {
+  :root {
+    --color-text-muted: #ccd6f6;
+    --color-border: #7b91b5;
+    --color-border-strong: #a7b4cf;
   }
 }
