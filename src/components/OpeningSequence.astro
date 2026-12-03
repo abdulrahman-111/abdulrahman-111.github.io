@@ -1,0 +1,73 @@
+<div class="opening-sequence" aria-hidden="true">
+  <div class="opening-sequence__mark">AG<span>BUILD · DEPLOY · RESEARCH</span></div><div
+    class="opening-sequence__code"
+  >
+    git push&nbsp; → &nbsp;build&nbsp; → &nbsp;deploy<br />data&nbsp; → &nbsp;model&nbsp; →
+    &nbsp;evaluate
+  </div>
+</div>
+<script>
+  const intro = document.querySelector<HTMLElement>('.opening-sequence');
+  if (intro && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    try {
+      if (!sessionStorage.getItem('portfolio-intro-seen')) {
+        sessionStorage.setItem('portfolio-intro-seen', '1');
+        intro.classList.add('is-playing');
+        const finish = () => intro.remove();
+        intro.addEventListener('animationend', finish, { once: true });
+        window.addEventListener('keydown', finish, { once: true });
+        setTimeout(finish, 1500);
+      }
+    } catch {
+      /* The portfolio remains usable if browser storage is disabled. */
+    }
+  }
+</script>
+<style>
+  .opening-sequence {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    background: #0a192ff5;
+    color: var(--color-accent);
+    place-content: center;
+    text-align: center;
+  }
+  .opening-sequence.is-playing {
+    display: grid;
+    animation: opening 1.2s ease-out both;
+  }
+  .opening-sequence__mark {
+    font-size: clamp(4rem, 15vw, 7rem);
+    font-weight: 800;
+    letter-spacing: -0.07em;
+  }
+  .opening-sequence__mark span {
+    display: block;
+    font: 0.75rem var(--font-mono);
+    letter-spacing: 0.15em;
+  }
+  .opening-sequence__code {
+    margin-top: 2rem;
+    font: 0.8rem/2 var(--font-mono);
+    color: var(--color-text-muted);
+  }
+  @keyframes opening {
+    0%,
+    35% {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+    100% {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .opening-sequence.is-playing {
+      display: none;
+    }
+  }
+</style>

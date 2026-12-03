@@ -103,7 +103,7 @@ test('mobile navigation closes on outside interaction and focus leaving the menu
   await page.goto('/');
   const menu = page.getByRole('button', { name: 'Menu', exact: true });
   await menu.click();
-  await page.locator('.hero__current').click();
+  await page.getByRole('complementary', { name: 'Live status' }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await menu.click();
   await page.locator('.hero__actions a').first().focus();

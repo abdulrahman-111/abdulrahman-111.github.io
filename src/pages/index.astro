@@ -1,5 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
+import ProjectLab from '../components/ProjectLab.astro';
+import SystemsStatus from '../components/SystemsStatus.astro';
+import OpeningSequence from '../components/OpeningSequence.astro';
 import CertificationCard from '../components/CertificationCard.astro';
 import ContactCta from '../components/ContactCta.astro';
 import PostCard from '../components/PostCard.astro';
@@ -26,6 +29,7 @@ const featuredCredentials = certificationSchema
 ---
 
 <BaseLayout title={`${siteConfig.name} — ${siteConfig.role}`} description={siteConfig.description}>
+  <OpeningSequence />
   <section class="hero page-shell" aria-labelledby="hero-title">
     <div class="hero__copy">
       <p class="hero__intro" data-reveal>Abdulrahman Gomaa Hassan · Cairo, Egypt</p>
@@ -38,23 +42,10 @@ const featuredCredentials = certificationSchema
       <div class="hero__actions">
         <a class="button-link button-link--primary" href="/projects/">View projects</a>
         <a class="button-link button-link--secondary" href="/resume/">Choose a résumé</a>
-        <a class="hero__contact" href="#contact">Get in touch</a>
+        <a class="hero__contact" href="#sandbox">Try the interactive lab →</a>
       </div>
     </div>
-    <aside class="hero__current" aria-labelledby="current-work-title">
-      <p class="eyebrow" id="current-work-title">Current work</p>
-      <div>
-        <h2>DevOps Engineer</h2>
-        <p>Azouz Tech Group</p>
-        <p>Infrastructure, CI/CD, and containerized delivery.</p>
-      </div>
-      <div>
-        <h2>Research Assistant</h2>
-        <p>Nile University · CIS</p>
-        <p>Chest X-ray analysis and model visual attention.</p>
-      </div>
-      <a href="/about/#experience">Experience and background</a>
-    </aside>
+    <SystemsStatus />
   </section>
 
   <div class="home page-shell">
@@ -85,6 +76,8 @@ const featuredCredentials = certificationSchema
       </div>
       <a class="section-link" href="/projects/">Browse all projects by area</a>
     </section>
+
+    <ProjectLab />
 
     <section class="home-section home-section--award" data-reveal aria-labelledby="awards-title">
       <p class="eyebrow">Recognition</p>
@@ -199,7 +192,7 @@ const featuredCredentials = certificationSchema
   }
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.8fr) minmax(16rem, 1fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 1fr);
     align-items: center;
     gap: var(--space-6);
     padding-block: clamp(var(--space-6), 7vw, 6rem);
@@ -229,32 +222,6 @@ const featuredCredentials = certificationSchema
   }
   .award > span {
     margin-left: auto;
-    color: var(--color-accent);
-  }
-  .hero__current {
-    padding: var(--space-5);
-    border: 1px solid var(--color-border-strong);
-    border-top: 2px solid var(--color-accent);
-    box-shadow: 0 1rem 3rem rgb(2 12 27 / 20%);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-  }
-  .hero__current > div {
-    padding-block: var(--space-4);
-    border-bottom: 1px solid var(--color-border);
-  }
-  .hero__current h2 {
-    margin: 0;
-    font-size: 1.1rem;
-  }
-  .hero__current div p {
-    margin: 0.3rem 0 0;
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-  }
-  .hero__current > a {
-    display: inline-block;
-    margin-top: var(--space-4);
     color: var(--color-accent);
   }
   .section-link {
@@ -351,9 +318,6 @@ const featuredCredentials = certificationSchema
     .hero {
       grid-template-columns: 1fr;
     }
-    .hero__current {
-      max-width: 43rem;
-    }
     .project-grid,
     .post-grid,
     .credential-grid {
@@ -364,9 +328,6 @@ const featuredCredentials = certificationSchema
   @media (max-width: 44rem) {
     .audience-paths {
       grid-template-columns: 1fr;
-    }
-    .hero__current {
-      padding: var(--space-4);
     }
     .hero {
       padding-block: var(--space-6);

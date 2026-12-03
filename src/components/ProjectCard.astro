@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import mediaData from '../data/project-media.json';
 import TagList from './TagList.astro';
 
 interface Props {
@@ -8,9 +9,31 @@ interface Props {
 }
 
 const { project, headingLevel: Heading = 'h2' } = Astro.props;
+const media = mediaData[project.id as keyof typeof mediaData];
 ---
 
 <article class="project-card">
+  {
+    media && (
+      <a
+        class="project-card__image"
+        href={`/projects/${project.id}/`}
+        aria-label={`Explore ${project.data.title}`}
+      >
+        <>
+          <img
+            src={media.thumbnail}
+            alt={media.alt}
+            width={media.width}
+            height={media.height}
+            loading="lazy"
+            decoding="async"
+          />
+          <span>{media.kind}</span>
+        </>
+      </a>
+    )
+  }
   <div class="project-card__meta">
     <span>{project.data.domain}</span>
     <span>{project.data.status ?? project.data.period}</span>
@@ -34,6 +57,27 @@ const { project, headingLevel: Heading = 'h2' } = Astro.props;
 </article>
 
 <style>
+  .project-card__image {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.6rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-canvas);
+  }
+  .project-card__image img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16/10;
+    object-fit: contain;
+  }
+  .project-card__image span {
+    display: block;
+    padding: 0.4rem 0.65rem;
+    color: var(--color-text-muted);
+    font-size: 0.7rem;
+    border-top: 1px solid var(--color-border);
+  }
   .project-card {
     display: flex;
     flex-direction: column;

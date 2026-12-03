@@ -1,5 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import mediaData from '../../data/project-media.json';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
@@ -20,7 +21,8 @@ interface Props {
   project: CollectionEntry<'projects'>;
 }
 
-const { project } = Astro.props;
+const { project } = Astro.props as Props;
+const media = mediaData[project.id as keyof typeof mediaData];
 const { Content, headings } = await render(project);
 const related = (await getCollection('projects'))
   .filter((item) => item.id !== project.id && item.data.domain === project.data.domain)
@@ -52,6 +54,16 @@ const related = (await getCollection('projects'))
       <TagList tags={project.data.tags} />
       <div class="project-hero__actions">
         {
+          ['end-to-end-devops-pipeline', 'warsha-hub', 'rv32i-minios'].includes(project.id) && (
+            <a
+              class="button-link button-link--secondary"
+              href={`/?lab=${project.id === 'warsha-hub' ? 'peers' : project.id === 'rv32i-minios' ? 'scheduler' : 'pipeline'}#sandbox`}
+            >
+              Try the interactive lab
+            </a>
+          )
+        }
+        {
           project.data.repoUrl && (
             <a class="button-link" href={project.data.repoUrl}>
               View repository
@@ -70,13 +82,40 @@ const related = (await getCollection('projects'))
 
     <section class="project-visual page-shell" aria-label="Project architecture" data-reveal>
       {
-        project.data.image ? (
+        media ? (
+          <figure class="project-capture">
+            <>
+              <a
+                href={media.src}
+                data-image-viewer
+                aria-label={`Enlarge ${project.data.title} preview`}
+              >
+                <img
+                  src={media.src}
+                  alt={media.alt}
+                  width={media.width}
+                  height={media.height}
+                  decoding="async"
+                />
+              </a>
+              <figcaption>{media.caption} · Select image to enlarge.</figcaption>
+            </>
+          </figure>
+        ) : project.data.image ? (
           <img src={project.data.image} alt={`${project.data.title} project view`} />
         ) : (
           <ArchitectureDiagram projectId={project.id} />
         )
       }
     </section>
+
+    {
+      media && media.kind !== 'Architecture illustration' && (
+        <section class="project-visual page-shell" aria-label="System overview">
+          <ArchitectureDiagram projectId={project.id} />
+        </section>
+      )
+    }
 
     <div class="project-reading page-shell">
       <aside class="project-reading__nav"><TableOfContents headings={headings} /></aside>
@@ -103,6 +142,23 @@ const related = (await getCollection('projects'))
 </BaseLayout>
 
 <style>
+  .project-capture {
+    margin: 0;
+  }
+  .project-capture img {
+    display: block;
+    width: 100%;
+    max-height: 42rem;
+    object-fit: contain;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: var(--color-surface);
+  }
+  .project-capture figcaption {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
   .project-detail {
     padding-block: var(--space-6);
   }

@@ -1,0 +1,101 @@
+{
+  "cityfix": {
+    "src": "/projects/cityfix.webp",
+    "thumbnail": "/projects/cityfix-small.webp",
+    "alt": "CityFix smart-bin simulator, captured from a local mock-mode run. No physical bin or live telemetry.",
+    "caption": "CityFix smart-bin simulator, captured from a local mock-mode run. No physical bin or live telemetry.",
+    "kind": "Local application capture",
+    "width": 1440,
+    "height": 960
+  },
+  "warsha-hub": {
+    "src": "/projects/warsha-hub.webp",
+    "thumbnail": "/projects/warsha-hub-small.webp",
+    "alt": "Warsha Hub desktop sign-in screen, captured from the local PySide6 application.",
+    "caption": "Warsha Hub desktop sign-in screen, captured from the local PySide6 application.",
+    "kind": "Local application capture",
+    "width": 1280,
+    "height": 850
+  },
+  "fifa-career-mode-ai-assistant": {
+    "src": "/projects/fifa-career-mode-ai-assistant.webp",
+    "thumbnail": "/projects/fifa-career-mode-ai-assistant-small.webp",
+    "alt": "Football assistant desktop dashboard, captured locally. Dashboard figures are demonstration data.",
+    "caption": "Football assistant desktop dashboard, captured locally. Dashboard figures are demonstration data.",
+    "kind": "Local application capture",
+    "width": 1280,
+    "height": 850
+  },
+  "customer-complaint-analyzer": {
+    "src": "/projects/customer-complaint-analyzer.webp",
+    "thumbnail": "/projects/customer-complaint-analyzer-small.webp",
+    "alt": "Customer Complaint Analyzer input screen, captured from a local Streamlit run. Model inference is not shown.",
+    "caption": "Customer Complaint Analyzer input screen, captured from a local Streamlit run. Model inference is not shown.",
+    "kind": "Local application capture",
+    "width": 1440,
+    "height": 960
+  },
+  "darsak": {
+    "src": "/projects/darsak.webp",
+    "thumbnail": "/projects/darsak-small.webp",
+    "alt": "DarSak public homepage, captured from a local Next.js run. The timetable is an illustrative example.",
+    "caption": "DarSak public homepage, captured from a local Next.js run. The timetable is an illustrative example.",
+    "kind": "Local application capture",
+    "width": 1440,
+    "height": 960
+  },
+  "end-to-end-devops-pipeline": {
+    "src": "/projects/end-to-end-devops-pipeline.svg",
+    "thumbnail": "/projects/end-to-end-devops-pipeline.svg",
+    "alt": "Delivery, as a system: Terraform + Ansible, Jenkins quality gates, Container registry, Argo CD + Kubernetes",
+    "caption": "Architecture illustration \u00b7 infrastructure and delivery workflow",
+    "kind": "Architecture illustration",
+    "width": 1440,
+    "height": 900
+  },
+  "rv32i-minios": {
+    "src": "/projects/rv32i-minios.svg",
+    "thumbnail": "/projects/rv32i-minios.svg",
+    "alt": "From instructions to systems: RV32I instructions, Control unit + ALU, Registers + memory, miniOS scheduling study",
+    "caption": "Architecture illustration \u00b7 CPU completed; miniOS ongoing",
+    "kind": "Architecture illustration",
+    "width": 1440,
+    "height": 900
+  },
+  "smart-attendance-system": {
+    "src": "/projects/smart-attendance-system.webp",
+    "thumbnail": "/projects/smart-attendance-system-small.webp",
+    "alt": "Smart Attendance dashboard component, captured locally in PySide6. The full camera and model pipeline is not running.",
+    "caption": "Smart Attendance dashboard component, captured locally in PySide6. The full camera and model pipeline is not running.",
+    "kind": "Local component capture",
+    "width": 1280,
+    "height": 850
+  },
+  "taxiflow": {
+    "src": "/projects/taxiflow.svg",
+    "thumbnail": "/projects/taxiflow.svg",
+    "alt": "From training to serving: Taxi trip features, Model training, ONNX export + parity, FastAPI + Docker",
+    "caption": "Architecture illustration \u00b7 CV-documented project; public source incomplete",
+    "kind": "Architecture illustration",
+    "width": 1440,
+    "height": 900
+  },
+  "road-to-my-own-shell": {
+    "src": "/projects/road-to-my-own-shell.webp",
+    "thumbnail": "/projects/road-to-my-own-shell-small.webp",
+    "alt": "Actual output from the compiled C shell, presented as a terminal transcript.",
+    "caption": "Actual output from the compiled C shell, presented as a terminal transcript.",
+    "kind": "Local execution transcript",
+    "width": 1440,
+    "height": 900
+  },
+  "virtual-meetings-system": {
+    "src": "/projects/virtual-meetings-system.webp",
+    "thumbnail": "/projects/virtual-meetings-system-small.webp",
+    "alt": "Actual VEMS menu output from a local C++ run with a synthetic demo account, presented as a terminal transcript.",
+    "caption": "Actual VEMS menu output from a local C++ run with a synthetic demo account, presented as a terminal transcript.",
+    "kind": "Local execution transcript",
+    "width": 1440,
+    "height": 900
+  }
+}
