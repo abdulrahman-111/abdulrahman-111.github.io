@@ -1,0 +1,251 @@
+<aside class="systems-status" aria-labelledby="systems-status-title">
+  <div class="systems-status__top">
+    <p id="systems-status-title"><span aria-hidden="true">●</span> Live status</p><time
+      data-cairo-clock>Cairo · Egypt</time
+    >
+  </div>
+  <p class="systems-status__label">CURRENT FOCUS</p>
+  <div class="systems-stage" aria-hidden="true">
+    <svg viewBox="0 0 420 180" fill="none">
+      <defs
+        ><linearGradient id="signal-color"
+          ><stop stop-color="#64ffda"></stop><stop offset="1" stop-color="#8ebcff"
+          ></stop></linearGradient
+        ></defs
+      >
+      <path
+        class="signal-track"
+        d="M20 90H100L140 35H280L320 90H400M100 90L140 145H280L320 90M140 35L210 90L280 145M140 145L210 90L280 35"
+      ></path>
+      <path class="signal-flow" d="M20 90H100L140 35H280L320 90H400"></path>
+      <path class="signal-flow signal-flow--ai" d="M20 90H100L140 145H280L320 90H400"></path>
+      {
+        [
+          [100, 90],
+          [140, 35],
+          [280, 35],
+          [210, 90],
+          [140, 145],
+          [280, 145],
+          [320, 90],
+        ].map(([cx, cy]) => <circle cx={cx} cy={cy} r="5" />)
+      }
+      <text x="210" y="94" text-anchor="middle">AG</text>
+    </svg>
+    <span class="stage-label stage-label--cloud">CI/CD → Kubernetes</span><span
+      class="stage-label stage-label--ai">Data → Model → Evaluation</span
+    >
+  </div>
+  <div class="focus-row">
+    <span class="focus-dot" aria-hidden="true"></span><div>
+      <h2>DevOps Engineer</h2><p>Azouz Tech Group · infrastructure & delivery</p>
+    </div>
+  </div>
+  <div class="focus-row">
+    <span class="focus-dot focus-dot--ai" aria-hidden="true"></span><div>
+      <h2>AI research</h2><p>Nile University · image analysis & visual attention</p>
+    </div>
+  </div>
+  <div class="systems-status__bottom">
+    <a href="/about/#experience">Experience and background →</a><button
+      type="button"
+      data-motion-toggle
+      hidden
+      aria-pressed="false">Pause animation</button
+    >
+  </div>
+  <p class="status-note">Live Cairo clock · work focus updated December 2026</p>
+</aside>
+<script>
+  const panel = document.querySelector<HTMLElement>('.systems-status');
+  const clock = panel?.querySelector<HTMLTimeElement>('[data-cairo-clock]');
+  if (clock) {
+    const format = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Cairo',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const update = () => {
+      const now = new Date();
+      clock.dateTime = now.toISOString();
+      clock.textContent = `${format.format(now)} · Cairo`;
+    };
+    update();
+    setInterval(() => {
+      if (!document.hidden) update();
+    }, 30_000);
+    document.addEventListener('visibilitychange', update);
+  }
+  const toggle = panel?.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+  if (panel && toggle) {
+    toggle.hidden = false;
+    let inViewport = false;
+    const syncMotion = () => panel.classList.toggle('is-outside', document.hidden || !inViewport);
+    new IntersectionObserver(([entry]) => {
+      inViewport = Boolean(entry?.isIntersecting);
+      syncMotion();
+    }).observe(panel);
+    document.addEventListener('visibilitychange', syncMotion);
+    toggle.addEventListener('click', () => {
+      const paused = panel.classList.toggle('is-paused');
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.textContent = paused ? 'Play animation' : 'Pause animation';
+    });
+  }
+</script>
+<style>
+  .systems-status {
+    min-width: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 1.25rem;
+    background: linear-gradient(145deg, #142b46, #0d2038);
+    box-shadow: 0 1.5rem 4rem #020c1b40;
+  }
+  .systems-status__top,
+  .systems-status__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .systems-status__top p {
+    margin: 0;
+    font-weight: 700;
+  }
+  .systems-status__top span {
+    color: var(--color-accent);
+    margin-right: 0.4rem;
+  }
+  time,
+  .systems-status__label,
+  .status-note {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+  }
+  .systems-status__label {
+    margin: 1.5rem 0 0;
+    letter-spacing: 0.12em;
+  }
+  .systems-stage {
+    position: relative;
+    margin-block: 0.5rem 1.5rem;
+    padding-block: 1rem;
+    overflow: hidden;
+  }
+  svg {
+    width: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .signal-track {
+    stroke: #345170;
+    stroke-width: 1;
+  }
+  .signal-flow {
+    stroke: url(#signal-color);
+    stroke-width: 2;
+    stroke-dasharray: 24 420;
+    animation: none;
+  }
+  :global(.has-js) .signal-flow {
+    animation: signal 4s linear infinite;
+  }
+  .signal-flow--ai {
+    animation-delay: -2s;
+  }
+  circle {
+    fill: #0d2038;
+    stroke: #64ffda;
+    stroke-width: 2;
+  }
+  text {
+    fill: #e6f1ff;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .stage-label {
+    position: absolute;
+    font: 0.7rem var(--font-mono);
+    padding: 0.35rem 0.5rem;
+    border: 1px solid #345170;
+    border-radius: 0.4rem;
+    background: #0d2038;
+  }
+  .stage-label--cloud {
+    top: 0;
+    left: 0;
+    color: var(--color-accent);
+  }
+  .stage-label--ai {
+    bottom: 0;
+    right: 0;
+    color: #8ebcff;
+  }
+  .focus-row {
+    display: flex;
+    align-items: start;
+    gap: 0.75rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--color-border);
+  }
+  .focus-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    margin-top: 0.6rem;
+    background: var(--color-accent);
+    border-radius: 50%;
+  }
+  .focus-dot--ai {
+    background: #8ebcff;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .focus-row p {
+    margin: 0.25rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+  .systems-status__bottom a {
+    color: var(--color-accent);
+    font-size: 0.875rem;
+  }
+  button {
+    padding: 0.4rem 0.6rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .status-note {
+    margin: 1rem 0 0;
+    font-size: 0.65rem;
+  }
+  .is-paused .signal-flow,
+  .is-outside .signal-flow {
+    animation-play-state: paused;
+  }
+  @keyframes signal {
+    to {
+      stroke-dashoffset: -444;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.has-js) .signal-flow {
+      animation: none;
+      stroke-dasharray: none;
+      opacity: 0.4;
+    }
+    button {
+      display: none;
+    }
+  }
+</style>

@@ -1,4 +1,5 @@
 ---
+import ImageViewer from '../components/ImageViewer.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SocialRail from '../components/SocialRail.astro';
@@ -78,6 +79,7 @@ const jsonLd = structuredData
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
+    <ImageViewer />
     <SiteFooter />
     <script>
       import '../scripts/reveal';

@@ -1,0 +1,78 @@
+<dialog class="image-viewer" aria-label="Image preview">
+  <form method="dialog"><button type="submit" autofocus>Close preview ×</button></form>
+  <a class="image-viewer__original" href="/" target="_blank" rel="noreferrer"
+    >Open full-size image</a
+  >
+  <img alt="" width="1440" height="960" />
+  <p></p>
+</dialog>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.image-viewer');
+  if (viewer) {
+    let trigger: HTMLAnchorElement | null = null;
+    document.querySelectorAll<HTMLAnchorElement>('a[data-image-viewer]').forEach((link) =>
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        trigger = link;
+        const img = viewer.querySelector('img')!;
+        img.src = link.href;
+        viewer.querySelector<HTMLAnchorElement>('.image-viewer__original')!.href = link.href;
+        img.alt =
+          link.querySelector('img')?.alt ?? link.getAttribute('aria-label') ?? 'Project preview';
+        viewer.querySelector('p')!.textContent = img.alt;
+        viewer.showModal();
+      }),
+    );
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener('close', () => trigger?.focus());
+  }
+</script>
+<style>
+  dialog {
+    width: min(95vw, 80rem);
+    max-height: 92dvh;
+    padding: 1rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 1rem;
+    background: var(--color-canvas);
+    color: var(--color-text);
+  }
+  dialog::backdrop {
+    background: #020c1be6;
+  }
+  form {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.75rem;
+  }
+  button {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-accent);
+    border-radius: 0.5rem;
+    color: var(--color-accent);
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+  .image-viewer__original {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-bottom: 0.75rem;
+    color: var(--color-accent);
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 70dvh;
+    object-fit: contain;
+  }
+  p {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+</style>

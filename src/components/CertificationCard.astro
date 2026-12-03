@@ -19,13 +19,22 @@ const issued = certification.issued
 ---
 
 <article class="credential-card">
-  <img
-    src={certification.previewPath}
-    alt={`${certification.name} certificate preview with private identifiers redacted`}
-    loading="lazy"
-    width="1200"
-    height="900"
-  />
+  <a
+    class="credential-card__preview"
+    href={certification.previewPath}
+    aria-label={`Enlarge ${certification.name} certificate`}
+    data-image-viewer
+  >
+    <img
+      src={certification.previewPath}
+      alt={`${certification.name} certificate preview with private identifiers redacted`}
+      loading={certification.featured ? 'eager' : 'lazy'}
+      decoding="async"
+      width="1200"
+      height="900"
+    />
+    <span class="credential-card__zoom">View certificate ↗</span>
+  </a>
   <div class="credential-card__body">
     <p class="credential-card__meta">{certification.issuer}{issued && ` · ${issued}`}</p>
     <Heading>{certification.name}</Heading>
@@ -63,6 +72,21 @@ const issued = certification.issued
     box-shadow: 0 0.75rem 2rem rgb(2 12 27 / 25%);
   }
 
+  .credential-card__preview {
+    position: relative;
+    display: block;
+  }
+  .credential-card__zoom {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0.4rem;
+    background: var(--color-canvas);
+    color: var(--color-accent);
+    font-size: 0.75rem;
+  }
   .credential-card img {
     display: block;
     width: 100%;
