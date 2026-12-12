@@ -18,7 +18,11 @@ const issued = certification.issued
   : undefined;
 ---
 
-<article class="credential-card">
+<article
+  class="credential-card"
+  data-credential
+  data-search={`${certification.name} ${certification.issuer} ${certification.skills.join(' ')}`.toLowerCase()}
+>
   <a
     class="credential-card__preview"
     href={certification.previewPath}
@@ -33,10 +37,22 @@ const issued = certification.issued
       width="1200"
       height="900"
     />
-    <span class="credential-card__zoom">View certificate ↗</span>
+    <span class="credential-card__zoom">View certificate →</span>
   </a>
   <div class="credential-card__body">
-    <p class="credential-card__meta">{certification.issuer}{issued && ` · ${issued}`}</p>
+    <p class="credential-card__meta">{certification.issuer}{issued && ` · Issued ${issued}`}</p>
+    {
+      certification.expires && (
+        <p class="credential-card__meta">
+          Expires{' '}
+          {certification.expires.toLocaleDateString('en-US', {
+            month: 'short',
+            year: 'numeric',
+            timeZone: 'UTC',
+          })}
+        </p>
+      )
+    }
     <Heading>{certification.name}</Heading>
     <ul aria-label="Credential skills">
       {certification.skills.map((skill) => <li>{skill}</li>)}
@@ -44,7 +60,7 @@ const issued = certification.issued
     {
       certification.verificationUrl && (
         <a href={certification.verificationUrl}>
-          Public verification <span aria-hidden="true">↗</span>
+          Public verification <span aria-hidden="true">→</span>
         </a>
       )
     }
@@ -91,6 +107,9 @@ const issued = certification.issued
     display: block;
     width: 100%;
     height: auto;
+    max-width: 19rem;
+    margin-inline: auto;
+    object-fit: contain;
     border-bottom: 1px solid var(--color-border);
     background: var(--color-canvas);
   }

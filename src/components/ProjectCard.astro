@@ -12,7 +12,7 @@ const { project, headingLevel: Heading = 'h2' } = Astro.props;
 const media = mediaData[project.id as keyof typeof mediaData];
 ---
 
-<article class="project-card">
+<article class="project-card" data-domain={project.data.domain}>
   {
     media && (
       <a
@@ -39,6 +39,11 @@ const media = mediaData[project.id as keyof typeof mediaData];
     <span>{project.data.status ?? project.data.period}</span>
     <span>{project.data.collaborative ? 'Collaborative' : 'Solo'}</span>
   </div>
+  {
+    project.id === 'cityfix' && (
+      <span class="project-card__award">1st place · SolveThe17 2.0 Hackathon</span>
+    )
+  }
   <Heading><a href={`/projects/${project.id}/`}>{project.data.title}</a></Heading>
   <p>{project.data.summary}</p>
   {
@@ -49,6 +54,32 @@ const media = mediaData[project.id as keyof typeof mediaData];
     )
   }
   <TagList tags={project.data.tags.slice(0, 4)} />
+  <details class="project-card__preview">
+    <summary>Quick preview</summary>
+    <p>{media?.caption}</p>
+    {
+      project.id === 'taxiflow' && (
+        <p>Only a placeholder is public. The implementation is unavailable.</p>
+      )
+    }
+    {
+      project.data.contribution.length > 1 && (
+        <p>
+          <strong>Contribution:</strong> {project.data.contribution[1]}
+        </p>
+      )
+    }
+    <div>
+      {project.data.demoUrl && <a href={project.data.demoUrl}>Live demo</a>}
+      {
+        project.data.repoUrl && (
+          <a href={project.data.repoUrl}>
+            {project.id === 'taxiflow' ? 'Repository placeholder' : 'Source code'}
+          </a>
+        )
+      }
+    </div>
+  </details>
   <a
     class="project-card__link"
     href={`/projects/${project.id}/`}
@@ -57,6 +88,38 @@ const media = mediaData[project.id as keyof typeof mediaData];
 </article>
 
 <style>
+  .project-card__preview {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+  .project-card__preview summary {
+    cursor: pointer;
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .project-card__preview p {
+    margin: var(--space-2) 0;
+  }
+  .project-card__preview div {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .project-card[data-domain='Web applications'] {
+    --domain: var(--color-accent);
+  }
+  .project-card[data-domain='Machine learning'] {
+    --domain: var(--violet);
+  }
+  .project-card[data-domain='Systems programming'] {
+    --domain: var(--color-text-muted);
+  }
+  .project-card__award {
+    color: var(--gold);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
   .project-card__image {
     display: block;
     position: relative;
@@ -85,6 +148,7 @@ const media = mediaData[project.id as keyof typeof mediaData];
     height: 100%;
     padding: var(--space-4);
     border: 1px solid var(--color-border);
+
     border-radius: var(--radius);
     background: var(--color-surface);
     box-shadow: 0 0.5rem 1.5rem rgb(2 12 27 / 16%);
@@ -110,6 +174,9 @@ const media = mediaData[project.id as keyof typeof mediaData];
     text-transform: uppercase;
   }
 
+  .project-card__meta span:first-child {
+    color: var(--domain, var(--blue));
+  }
   .project-card__meta span:not(:first-child)::before {
     margin-right: var(--space-2);
     color: var(--color-border-strong);
@@ -156,6 +223,38 @@ const media = mediaData[project.id as keyof typeof mediaData];
   @media (prefers-reduced-motion: reduce) {
     .project-card:is(:hover, :focus-within) {
       transform: none;
+    }
+  }
+  :global(project-discovery[data-view='list']) .project-card {
+    display: grid;
+    grid-template-columns: minmax(8rem, 22%) 1fr;
+    gap: 0.5rem 1.2rem;
+    align-items: start;
+  }
+  :global(project-discovery[data-view='list']) .project-card__image {
+    grid-row: 1/6;
+  }
+  :global(project-discovery[data-view='list']) .project-card > :not(.project-card__image) {
+    grid-column: 2;
+  }
+  :global(project-discovery[data-view='list']) .project-card .project-card__contribution,
+  :global(project-discovery[data-view='list']) .project-card :global(.tag-list) {
+    display: none;
+  }
+  @media (max-width: 36rem) {
+    :global(project-discovery[data-view='list']) .project-card {
+      display: flex;
+      padding: 1rem;
+    }
+    :global(project-discovery[data-view='list']) .project-card__image {
+      display: none;
+    }
+    .project-card {
+      padding: 1rem;
+      gap: 0.75rem;
+    }
+    .project-card__meta {
+      font-size: 0.71rem;
     }
   }
 </style>

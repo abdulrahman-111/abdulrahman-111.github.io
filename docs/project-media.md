@@ -15,7 +15,7 @@ Captured 3 December 2026. Project sources were cloned through GitHub and run in 
 
 ## Architecture illustrations
 
-The DevOps pipeline, TaxiFlow, and RV32I/miniOS use original SVG architectural diagrams. They are explicitly labeled as illustrations, not screenshots of deployed services. TaxiFlow remains CV-documented with incomplete public source; miniOS remains ongoing.
+The DevOps pipeline, TaxiFlow, and RV32I/miniOS use original SVG architectural diagrams. They are explicitly labeled as illustrations, not screenshots of deployed services. TaxiFlow has incomplete public source; miniOS remains ongoing.
 
 Images have 640px thumbnails and full-size WebP previews. The complete project image set is approximately 400 KB. Certificates reuse the existing 16 redacted source previews and now support keyboard-accessible enlargement.
 

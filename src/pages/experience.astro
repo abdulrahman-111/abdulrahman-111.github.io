@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import ExperienceTimeline from '../components/ExperienceTimeline.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { siteConfig } from '../data/site';
+---
+
+<BaseLayout
+  title={`Experience | ${siteConfig.name}`}
+  description="Professional, research, teaching, and training experience across DevOps, AI, cloud, and networking."
+>
+  <div class="experience page-shell">
+    <SectionHeader
+      eyebrow="Experience · Cairo"
+      title="Experience and internships"
+      description="I work on infrastructure at Azouz Tech Group and medical imaging at Nile University."
+    />
+    <div class="experience__heading">
+      <div>
+        <p class="eyebrow">Professional & research experience</p><h2>Roles and training</h2>
+      </div><a href="/about/">More about me →</a>
+    </div>
+    <ExperienceTimeline />
+    <nav class="section-nav" aria-label="Focused résumés">
+      <a href="/resume/devops-cloud-resume.pdf">DevOps résumé (PDF)</a><a
+        href="/resume/ml-ai-resume.pdf">ML/AI résumé (PDF)</a
+      >
+    </nav>
+    <ContactCta />
+  </div>
+</BaseLayout>
+<style>
+  .experience {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-6);
+  }
+  .experience__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: calc(-1 * var(--space-6));
+  }
+  .experience__heading h2 {
+    margin: 0.25rem 0 0;
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+  }
+</style>

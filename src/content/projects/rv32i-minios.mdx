@@ -16,22 +16,14 @@ collaborative: false
 contribution: []
 ---
 
-## From CPU design to operating systems
-
-This ongoing computer-engineering project connects a RISC-V RV32I CPU design with the foundations needed to build a small operating system. The CPU implementation and the miniOS work are at different stages.
-
 ## Completed CPU work
 
-I completed CPU implementations in Logisim and Verilog. RTL components include the program counter, control unit, ALU decoder, and instruction memory, alongside assembly and hexadecimal test programs.
-
-This work connects instruction execution and datapath control with concrete hardware implementations.
+I completed CPU implementations in Logisim and Verilog. The design includes a program counter, control unit, ALU decoder, and instruction memory. I wrote assembly and hexadecimal programs to exercise the CPU. The source isn’t public yet.
 
 ## miniOS: ongoing
 
-I am studying CPU scheduling concepts and algorithms in preparation for implementing a miniOS on the RISC-V design. The miniOS is ongoing work; a functioning kernel or scheduler implementation is not yet documented in the available project information.
+I’m studying CPU scheduling in preparation for implementing a miniOS on this RISC-V design. I’m still at the scheduling stage.
 
-## Next steps
+[Open the scheduling lab](/playground/?lab=scheduler#sandbox) and compare three processes with bursts of 5, 3, and 7 units. With all three ready at time zero, shortest job first finishes the three-unit process at time 3. First come, first served finishes it at time 8.
 
-The next stage is to connect the scheduling study to the CPU design, define the miniOS execution requirements, and document the implementation and validation as it develops.
-
-This project summary reflects the current master CV. A publicly accessible source repository is not currently available through the linked GitHub account.
+The lab runs in your browser. Running that scheduler on my CPU is a separate milestone.

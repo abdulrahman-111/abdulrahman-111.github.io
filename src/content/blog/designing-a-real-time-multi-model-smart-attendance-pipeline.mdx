@@ -13,9 +13,9 @@ category: ml-systems
 draft: false
 ---
 
-Putting several models behind one camera does not automatically create one coherent application. Face recognition, attention monitoring, and emotion analysis answer different questions. They may consume the same frame, but they have different preprocessing, latency, output labels, and evaluation metrics. A desktop interface and a database add two more clocks: what the user currently sees and what the system has durably recorded.
+A face identity from one camera frame can arrive after an emotion label from another. Displaying both as one current result would hide that timing difference. The Smart Attendance System project combines OpenCV and TensorFlow models, including PCA with SVM and EfficientNetB2, with a PySide6 interface and SQLite records.
 
-The Smart Attendance System project provides a concrete reference: OpenCV and TensorFlow support a real-time vision workflow, the model set includes PCA with SVM and EfficientNetB2, PySide6 provides the interface, and SQLite provides persistence. The engineering problem explored here is how to connect those parts without pretending every result arrives at the same time or carries the same certainty. This is a design analysis, not a claim of production-scale operation.
+This article examines how those components could coordinate frames, model outputs, and database writes. The patterns below are design analysis, not a claim about production-scale operation.
 
 ## Define separate contracts for separate model questions
 
@@ -127,7 +127,7 @@ Observability can remain modest and local: per-stage latency, queue depth, dropp
 
 ## Balance freshness, completeness, and resource use
 
-The central trade-off is a triangle:
+The scheduling policy balances three needs:
 
 - **Freshness:** prefer recent frames and discard outdated work.
 - **Completeness:** process every observation for later review.
@@ -139,6 +139,4 @@ The right policy should be visible in code and documentation. Frame dropping, mo
 
 ## Conclusion
 
-A real-time multi-model application succeeds when its boundaries are as carefully designed as its models. One component owns capture. Each inference task emits a typed, timestamped result. The UI consumes results without becoming the source of truth. SQLite records deliberate domain events inside explicit transactions.
-
-That structure does not remove uncertainty; it prevents uncertainty from leaking unnoticed between components. The result is a system that can say which model answered which question, for which frame, what the user saw, and whether anything was durably recorded.
+Frame and session identifiers let the interface reject stale results; a separate transaction confirms whether attendance was recorded. Those boundaries keep a model output, a displayed label, and a committed record distinguishable when one stage fails.

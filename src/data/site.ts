@@ -38,7 +38,7 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   name: 'Abdulrahman Gomaa Hassan',
-  role: 'ML Systems & DevOps Engineer',
+  role: 'DevOps Engineer & AI Researcher',
   tagline: 'I build intelligent systems—and the infrastructure behind them.',
   description:
     'Applied AI research and DevOps portfolio spanning chest X-ray analysis, circular statistics, model pipelines, cloud infrastructure, and Linux systems programming.',
@@ -52,12 +52,11 @@ export const siteConfig: SiteConfig = {
     medium: 'https://medium.com/@agofficial',
   },
   navigation: [
-    { label: 'Home', href: '/' },
     { label: 'Projects', href: '/projects/' },
     { label: 'Research', href: '/research/' },
     { label: 'Writing', href: '/blog/' },
-    { label: 'About', href: '/about/' },
-    { label: 'Credentials', href: '/certifications/' },
+    { label: 'Experience', href: '/experience/' },
+    { label: 'Playground', href: '/playground/' },
     { label: 'Résumé', href: '/resume/' },
   ],
   education: [

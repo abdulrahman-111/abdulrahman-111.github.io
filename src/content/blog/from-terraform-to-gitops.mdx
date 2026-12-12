@@ -14,11 +14,7 @@ featured: false
 draft: false
 ---
 
-An end-to-end delivery platform becomes difficult to reason about when every tool is allowed to change everything. Terraform can run scripts, CI can call `kubectl`, configuration management can create cloud resources, and a GitOps controller can be bypassed “just this once.” Each shortcut is convenient in isolation. Together, they erase the answer to a basic operating question: which system owns the desired state?
-
-The more durable design is a sequence of explicit boundaries. Terraform provisions infrastructure. Ansible configures the self-managed Kubernetes cluster. Jenkins validates the application artifact. Argo CD reconciles a Helm release. Runtime services then expose metrics and logs, while encrypted secret manifests follow the same declarative path as other configuration.
-
-This article explains that shape using the End-to-End DevOps Pipeline project as a concrete reference. It describes an engineering pattern and its trade-offs; it does not claim production scale.
+Jenkins can apply Kubernetes objects directly, but that gives CI and Argo CD competing ways to change a release. In the End-to-End DevOps Pipeline project, Terraform provisions AWS infrastructure, Ansible configures the cluster, Jenkins validates images, and Argo CD reconciles the Helm release. Each handoff has a different failure mode.
 
 ## Start with an ownership map
 
@@ -33,7 +29,7 @@ Before writing a pipeline, write down the state each tool is permitted to own.
 | Runtime signals        | Prometheus, Grafana, Loki | Metrics, dashboards, and logs              |
 | Deployable secrets     | Sealed Secrets            | Encrypted manifests safe for Git workflows |
 
-The table is more than documentation. It is a conflict-prevention mechanism. If Jenkins owns image production but also applies Kubernetes objects directly, Argo CD cannot tell whether a difference is intentional or drift. If both Terraform and Ansible create the same cluster resource, rerunning either system becomes risky.
+If Jenkins applies Kubernetes objects directly, Argo CD cannot tell whether a difference is intentional or drift. If Terraform and Ansible both create the same cluster resource, rerunning either system becomes risky.
 
 A useful review question is: “If this value changes, which repository and which controller are responsible for converging it?” More than one answer signals an unclear boundary.
 
@@ -119,11 +115,15 @@ Namespaces and Horizontal Pod Autoscaling belong in that same release model. The
 
 ## Treat stateful initialization as a separate transition
 
-Kubernetes can create MongoDB workloads, but “pods exist” and “replica set is initialized” are different states. The reference system handles initialization with an Argo CD PostSync operation.
+The [MongoDB seed job](https://github.com/nhahub/NHA-4-147/blob/main/k8s/k8s/mongo/seed-job.yaml) runs after Argo CD syncs the workloads. Its init container polls MongoDB for a primary. Only then does the second container run the seed script.
 
-That hook needs restart-safe behavior. Reconciliation can repeat after a retry or later change, so initialization should detect an already configured replica set and finish without corrupting it. It should also fail loudly when the database is reachable but not ready for the requested operation.
+One line changes what a green check means here.
 
-This pattern is useful for actions that logically follow a release but are not ordinary continuously reconciled resources. It should remain narrow. Turning every application migration into an unbounded hook makes release status depend on opaque imperative work and complicates rollback.
+```sh
+timeout 90 npm run seed || true
+```
+
+If the command times out, the shell still returns success. I’d check the expected records before trusting the job status. For a release that depends on that data, I’d also let the command fail and make a retry safe for records that already exist.
 
 ## Build observability and secret handling into the platform
 
@@ -146,10 +146,6 @@ An end-to-end path should be tested at its boundaries, not only through a succes
 - Metrics or logs disappear. The absence of telemetry should trigger investigation rather than imply a quiet system.
 - A sealed manifest cannot be decrypted. Deployment should fail without printing the underlying secret.
 
-These checks reveal the central trade-off of a multi-tool platform: more specialized controllers improve separation, but every handoff becomes a contract that must be observable and recoverable.
+## A failure you can try
 
-## Conclusion
-
-The route from Terraform to GitOps is not a race to connect the largest number of tools. It is an exercise in assigning ownership. Provisioning, configuration, artifact validation, release reconciliation, stateful initialization, telemetry, and secret handling each need a clear desired state and a visible failure boundary.
-
-When those boundaries hold, reruns become safer and incidents become easier to locate. When they blur, automation can still look impressive while making the system harder to understand. The best pipeline is the one that can explain who changes what, what evidence authorizes the transition, and how a failed transition is recovered.
+[Open the pipeline simulation](/playground/?lab=pipeline#sandbox) and fail the tests first. No image should be published. Then clear that fault and fail the health check. This time the new version has already reached the cluster, so you need a rollback. The two failures need different responses even though both runs end in red.

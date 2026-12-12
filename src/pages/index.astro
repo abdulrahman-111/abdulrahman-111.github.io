@@ -1,344 +1,507 @@
 ---
 import { getCollection } from 'astro:content';
-import ProjectLab from '../components/ProjectLab.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Activity from '../components/Activity.astro';
 import SystemsStatus from '../components/SystemsStatus.astro';
 import OpeningSequence from '../components/OpeningSequence.astro';
-import CertificationCard from '../components/CertificationCard.astro';
 import ContactCta from '../components/ContactCta.astro';
-import PostCard from '../components/PostCard.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import certificationsData from '../data/certifications.json';
-import { siteConfig } from '../data/site';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import credentials from '../data/certifications.json';
+import media from '../data/project-media.json';
+import { siteConfig as site } from '../data/site';
 import { getPublishedEntries } from '../lib/content';
-import { certificationSchema } from '../lib/content-schemas';
-
-const allProjects = await getCollection('projects');
-const featuredProjects = allProjects
-  .filter((project) => project.data.featured)
-  .sort((a, b) => a.data.rank - b.data.rank)
-  .slice(0, 3);
-const posts = getPublishedEntries(await getCollection('blog'), import.meta.env.PROD);
-const featuredPost = posts.find((post) => post.data.featured) ?? posts[0];
-const supportingPosts = posts.filter((post) => post.id !== featuredPost?.id).slice(0, 2);
-const featuredCredentials = certificationSchema
-  .array()
-  .parse(certificationsData)
-  .filter((credential) => credential.featured)
-  .slice(0, 3);
+const projects = await getCollection('projects');
+const selected = [
+  [
+    'end-to-end-devops-pipeline',
+    'Cloud infrastructure',
+    'Jenkins builds the image. Argo CD deploys it. What happens if the database seed job fails?',
+  ],
+  [
+    'cityfix',
+    '1st place · SolveThe17 2.0',
+    'Two collectors accept one pickup. The first gets the job and the second gets a conflict.',
+  ],
+  [
+    'smart-attendance-system',
+    'Computer vision',
+    'I built the facial-expression classifier and the SQLite layer for a classroom prototype.',
+  ],
+] as const;
+const posts = getPublishedEntries(await getCollection('blog'), import.meta.env.PROD).slice(0, 3);
 ---
 
-<BaseLayout title={`${siteConfig.name} — ${siteConfig.role}`} description={siteConfig.description}>
+<BaseLayout title={site.name + ' — ' + site.role} description={site.description}>
   <OpeningSequence />
-  <section class="hero page-shell" aria-labelledby="hero-title">
-    <div class="hero__copy">
-      <p class="hero__intro" data-reveal>Abdulrahman Gomaa Hassan · Cairo, Egypt</p>
-      <h1 id="hero-title">{siteConfig.tagline}</h1>
-      <p class="hero__summary">
-        DevOps Engineer and Computer Engineering undergraduate working on cloud infrastructure,
-        CI/CD, and applied AI research. My projects span Kubernetes delivery, NLP applications,
-        computer vision, and Linux systems programming.
-      </p>
-      <div class="hero__actions">
-        <a class="button-link button-link--primary" href="/projects/">View projects</a>
-        <a class="button-link button-link--secondary" href="/resume/">Choose a résumé</a>
-        <a class="hero__contact" href="#sandbox">Try the interactive lab →</a>
+  <script is:inline>
+    const oldLab = new URLSearchParams(location.search).get('lab');
+    if (['pipeline', 'peers', 'scheduler'].includes(oldLab))
+      location.replace('/playground/?lab=' + oldLab + '#sandbox');
+  </script>
+  <div class="mast">
+    <section class="hero page-shell" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <p class="eyebrow" data-reveal><span class="pulse"></span>Cairo, Egypt</p>
+        <h1 id="hero-title">Abdulrahman <br />Gomaa Hassan</h1>
+        <p class="role">DevOps Engineer <span>&amp;</span> AI Researcher</p>
+        <p class="summary">
+          I automate deployments at Azouz Tech Group. At Nile University, I study how image
+          enhancement affects pneumonia detection.
+        </p>
+        <div class="hero__actions">
+          <a class="button-link button-link--primary" href="/projects/">Explore work →</a><a
+            class="button-link button-link--secondary"
+            href="/resume/">View résumés</a
+          >
+        </div>
       </div>
-    </div>
-    <SystemsStatus />
-  </section>
-
+      <SystemsStatus />
+    </section>
+  </div>
   <div class="home page-shell">
     <nav class="audience-paths" aria-label="Explore by interest">
-      <a href="/projects/"
-        ><span class="audience-paths__count">{allProjects.length} projects</span><strong
-          >Explore the engineering</strong
-        ><span>Cloud delivery, web applications, ML, and systems.</span></a
+      <a href="/projects/"><b>{projects.length}</b> Projects</a>
+      <a href="/research/"><b>{site.research.length}</b> Submitted papers</a>
+      <a href="/projects/cityfix/" class="award" aria-label="1st Place SolveThe17 2.0"
+        ><b>1st</b> SolveThe17 2.0</a
       >
-      <a href="/research/"
-        ><span class="audience-paths__count"
-          >{siteConfig.research.length} submitted manuscripts</span
-        ><strong>Explore the research</strong><span
-          >Medical imaging, model attention, and circular statistics.</span
-        ></a
-      >
-      <a href="/about/#experience"
-        ><span class="audience-paths__count">Experience & internships</span><strong
-          >Get to know my background</strong
-        ><span>Current roles, teaching, training, and community leadership.</span></a
-      >
+      <a href="/certifications/"><b>{credentials.length}</b> Credentials</a>
     </nav>
-    <section class="home-section" data-reveal aria-labelledby="featured-projects-title">
-      <p class="eyebrow">Selected work</p>
-      <h2 id="featured-projects-title">From infrastructure to useful applications.</h2>
-      <div class="project-grid">
-        {featuredProjects.map((project) => <ProjectCard project={project} />)}
+    <section class="home-section" aria-labelledby="work">
+      <div class="line">
+        <h2 id="work">Selected work</h2><a href="/projects/">All projects →</a>
       </div>
-      <a class="section-link" href="/projects/">Browse all projects by area</a>
+      <div class="work">
+        {
+          selected.map(([id, area, summary]) => {
+            const project = projects.find((p) => p.id === id)!;
+            const visual = media[id];
+            return (
+              <a class="feature" href={'/projects/' + id + '/'}>
+                <>
+                  <div class="shot">
+                    <>
+                      <img
+                        src={visual.thumbnail}
+                        alt={visual.alt}
+                        width={visual.width}
+                        height={visual.height}
+                        loading="lazy"
+                      />
+                      <small>{visual.kind}</small>
+                    </>
+                  </div>
+                  <div class="info">
+                    <>
+                      <span>{area}</span>
+                      <h3>{project.data.title} →</h3>
+                      <p>{summary}</p>
+                    </>
+                  </div>
+                </>
+              </a>
+            );
+          })
+        }
+      </div>
     </section>
-
-    <ProjectLab />
-
-    <section class="home-section home-section--award" data-reveal aria-labelledby="awards-title">
-      <p class="eyebrow">Recognition</p>
-      <h2 id="awards-title">Hackathon winner.</h2>
-      {
-        siteConfig.awards.map((award) => (
-          <a class="award" href={award.href}>
-            <strong>{award.title}</strong>
-            <div>
-              <h3>
-                {award.event} · {award.year}
-              </h3>
-              <p>{award.detail}</p>
+    <section class="lab" id="sandbox">
+      <div>
+        <p class="eyebrow">Interactive playground</p><h2>What happens when a release fails?</h2><p>
+          Break a simulated build, inspect the logs and roll back a deployment.
+        </p><a class="button-link" href="/playground/">Open playground →</a>
+      </div>
+      <div class="paths">
+        {
+          [
+            ['pipeline', 'Delivery pipeline'],
+            ['scheduler', 'CPU scheduling'],
+            ['terminal', 'Portfolio terminal'],
+            ['peers', 'Peer matching'],
+            ['ai', 'Text classification'],
+          ].map(([id, name], i) => (
+            <a href={'/playground/?lab=' + id + '#sandbox'}>
+              <span>0{i + 1}</span>
+              {name}
+              <b>→</b>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+    <div class="split">
+      <section>
+        <p class="eyebrow">Experience</p><h2>Current roles</h2>{
+          site.experience.slice(0, 2).map((job) => (
+            <div class="item">
+              <>
+                <strong>{job.role}</strong>
+                <p>{job.organization}</p>
+              </>
             </div>
-            <span>Explore the project</span>
-          </a>
+          ))
+        }<a href="/experience/">Experience & internships →</a>
+      </section>
+      <section>
+        <p class="eyebrow">Research</p><h2>First-author manuscripts</h2>{
+          site.research.map((paper, i) => (
+            <div class="item">
+              <>
+                <a href={'/research/#paper-' + (i + 1)}>
+                  {i === 0
+                    ? 'Image enhancement and pneumonia detection'
+                    : 'Modeling circular data with a wrapped distribution'}
+                </a>
+                <p>
+                  {paper.status} · {paper.year}
+                </p>
+              </>
+            </div>
+          ))
+        }<a href="/research/#research">Read research details</a>
+      </section>
+    </div>
+    <Activity />
+    <section class="home-section">
+      <p class="eyebrow">Writing</p><div class="line">
+        <h2>Engineering notes</h2><a href="/blog/">All articles →</a>
+      </div>
+      {
+        posts.map((post) => (
+          <div class="note">
+            <>
+              <h3>
+                <a href={'/blog/' + post.id + '/'}>{post.data.title}</a>
+              </h3>
+              <span>→</span>
+            </>
+          </div>
         ))
       }
     </section>
-
-    <section class="home-section" data-reveal aria-labelledby="research-title">
-      <p class="eyebrow">Research</p>
-      <h2 id="research-title">Applied AI and circular statistics.</h2>
-      <div class="research-grid">
-        {
-          siteConfig.research.map((paper, index) => (
-            <article class="research-preview">
-              <p class="status-label">
-                {paper.status} · {paper.year} · First author
-              </p>
-              <h3>
-                <a href={`/research/#paper-${index + 1}`}>{paper.title}</a>
-              </h3>
-              <p>{paper.contribution.replace('First author. ', '')}</p>
-            </article>
-          ))
-        }
-      </div>
-      <a class="section-link" href="/research/#research">Read research details</a>
-    </section>
-
-    <section class="home-section" data-reveal aria-labelledby="writing-title">
-      <p class="eyebrow">Writing</p>
-      <h2 id="writing-title">Notes from building the systems.</h2>
-      <p class="about-copy">
-        Project stories and practical lessons from the code, models, and tools I work with.
-      </p>
-      {featuredPost && <PostCard post={featuredPost} featured />}
-      <div class="post-grid">
-        {supportingPosts.map((post) => <PostCard post={post} headingLevel="h3" />)}
-      </div>
-    </section>
-
-    <section class="home-section" data-reveal aria-labelledby="credentials-title">
-      <p class="eyebrow">Credentials</p>
-      <h2 id="credentials-title">Verified learning.</h2>
-      <div class="credential-grid">
-        {
-          featuredCredentials.map((certification) => (
-            <CertificationCard certification={certification} />
-          ))
-        }
-      </div>
-    </section>
-
     <ContactCta />
-  </div>
-</BaseLayout>
-
+  </div></BaseLayout
+>
 <style>
-  .audience-paths {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
-  }
-  .audience-paths a {
-    display: grid;
-    align-content: start;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius);
-    text-decoration: none;
-    transition:
-      border-color 180ms ease,
-      background-color 180ms ease;
-  }
-  .audience-paths a:hover {
-    border-color: var(--color-accent);
-    background: var(--color-accent-soft);
-  }
-  .audience-paths strong {
-    font-size: 1.1rem;
-  }
-  .audience-paths a > span:last-child {
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-  }
-  .audience-paths__count {
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-  }
-  .hero__contact {
-    align-self: center;
-    display: inline-flex;
-    align-items: center;
-    min-height: 3rem;
-    padding-inline: 0.5rem;
-    color: var(--color-text);
-    font-size: 0.95rem;
+  .mast {
+    background: radial-gradient(
+      ellipse at 73% 52%,
+      color-mix(in srgb, var(--blue) 7%, transparent),
+      transparent 54%
+    );
   }
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 1fr);
+    grid-template-columns: 1.05fr 1fr;
     align-items: center;
-    gap: var(--space-6);
-    padding-block: clamp(var(--space-6), 7vw, 6rem);
+    gap: 3%;
+    padding-block: clamp(3rem, 5vw, 5rem);
   }
-
-  .award {
+  .hero h1 {
+    font-size: clamp(3.3rem, 5.6vw, 5rem);
+    letter-spacing: -0.067em;
+    line-height: 0.99;
+    margin: 1.35rem 0;
+  }
+  .eyebrow,
+  .info span {
+    font: 600 0.75rem var(--font-mono);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .pulse {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--color-accent);
+    border-radius: 50%;
+    margin-right: 0.75rem;
+    box-shadow: 0 0 0 5px var(--color-accent-soft);
+  }
+  .role {
+    font: 600 clamp(1.2rem, 2.1vw, 1.75rem) var(--font-display);
+    color: var(--color-accent);
+    letter-spacing: -0.04em;
+    margin: 0;
+  }
+  .role span {
+    color: var(--color-text-muted);
+  }
+  .summary {
+    max-width: 47ch;
+    font-size: 1.04rem;
+    color: var(--color-text-muted);
+    margin: 1.3rem 0 1.7rem;
+  }
+  .hero__actions,
+  .line,
+  .note,
+  .paths a {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    text-decoration: none;
-  }
-  .award > strong {
-    color: var(--color-accent);
-    font-size: 2rem;
-  }
-  .award h3,
-  .award p {
-    margin: 0;
-  }
-  .award p {
-    color: var(--color-text-muted);
-  }
-  .award > span {
-    margin-left: auto;
-    color: var(--color-accent);
-  }
-  .section-link {
-    justify-self: start;
-    color: var(--color-accent);
-  }
-  .research-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-  }
-  .research-preview {
-    padding: var(--space-4);
-    border-left: 2px solid var(--color-accent);
-    background: var(--color-surface);
-  }
-  .research-preview h3 {
-    margin: var(--space-3) 0;
-    font-size: 1.2rem;
-    line-height: 1.45;
-  }
-  .research-preview h3 a {
-    text-decoration: none;
-  }
-  .research-preview > p:last-child {
-    margin-bottom: 0;
-    color: var(--color-text-muted);
-  }
-  .hero__intro {
-    margin: 0;
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-  }
-
-  h1 {
-    max-width: 18ch;
-    margin: var(--space-3) 0 var(--space-4);
-    font-size: clamp(2.65rem, 5.2vw, 4.6rem);
-    letter-spacing: -0.045em;
-    line-height: 1.08;
-  }
-
-  .hero__summary,
-  .about-copy {
-    max-width: 43rem;
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: clamp(1.05rem, 2vw, 1.25rem);
-  }
-
-  .hero__actions {
-    display: flex;
+    gap: 0.75rem;
     flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-5);
   }
-
+  .hero__actions a {
+    padding-inline: 1.25rem;
+  }
   .home {
     display: grid;
-    gap: clamp(3.5rem, 7vw, 6rem);
-    padding-bottom: var(--space-7);
+    gap: clamp(3rem, 5vw, 5rem);
+    padding-bottom: 3rem;
   }
-
-  .home-section {
+  .audience-paths {
     display: grid;
-    gap: var(--space-3);
+    grid-template-columns: repeat(4, 1fr);
+    border-block: 1px solid var(--color-border-strong);
+    padding-block: 1.35rem;
   }
-
-  .home-section.home-section--award h2 {
-    font-size: 1.5rem;
+  .audience-paths a {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    text-decoration: none;
+    font-weight: 500;
   }
-
-  .home-section h2 {
-    max-width: 22ch;
-    margin: 0;
-    font-size: clamp(1.9rem, 5vw, 3.2rem);
-    line-height: 1.18;
+  .audience-paths a + a {
+    border-left: 1px solid var(--color-border);
   }
-
-  .project-grid,
-  .post-grid,
-  .credential-grid {
+  .audience-paths b {
+    font: 700 2rem var(--font-display);
+    letter-spacing: -0.05em;
+    color: var(--blue);
+  }
+  .audience-paths a:nth-child(2) b,
+  .split section + section .eyebrow,
+  .feature:last-child span {
+    color: var(--violet);
+  }
+  .award b,
+  .feature:nth-child(2) span {
+    color: var(--gold);
+  }
+  .audience-paths a:last-child b {
+    color: var(--color-accent);
+  }
+  h2 {
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    margin: 0.6rem 0;
+    letter-spacing: -0.05em;
+  }
+  .line,
+  .note {
+    justify-content: space-between;
+  }
+  .line {
+    margin-bottom: 1rem;
+  }
+  .line a,
+  .split section > a {
+    font-size: 0.92rem;
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .line a:hover,
+  .split a:hover,
+  .note a:hover {
+    text-decoration: underline;
+  }
+  .work {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: 1.25rem;
   }
-
-  .post-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .feature,
+  .lab {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    overflow: hidden;
+    text-decoration: none;
   }
-
-  @media (max-width: 60rem) {
-    .hero {
+  .feature {
+    transition: border-color 0.2s;
+  }
+  .feature:hover {
+    border-color: var(--color-accent);
+  }
+  .shot {
+    position: relative;
+    background: #0d2038;
+    overflow: hidden;
+  }
+  .shot img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.78;
+    object-fit: contain;
+    transition: transform 0.4s;
+  }
+  .feature:hover img {
+    transform: scale(1.03);
+  }
+  .shot small {
+    position: absolute;
+    bottom: 0.55rem;
+    left: 0.55rem;
+    background: #081321ef;
+    padding: 0.22rem 0.55rem;
+    border-radius: 0.4rem;
+    font-size: 0.68rem;
+    color: white;
+  }
+  .info {
+    padding: 1.25rem;
+  }
+  .info span {
+    font-size: 0.7rem;
+    color: var(--blue);
+  }
+  .info h3,
+  .note h3 {
+    margin: 0.5rem 0;
+    font-size: 1.35rem;
+  }
+  .info p,
+  .lab p:not(.eyebrow),
+  .item p {
+    color: var(--color-text-muted);
+    font-size: 0.94rem;
+    line-height: 1.6;
+    margin: 0.4rem 0;
+  }
+  .lab,
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7%;
+  }
+  .lab {
+    padding: clamp(1.25rem, 4vw, 3rem);
+    align-items: center;
+    background:
+      linear-gradient(120deg, var(--color-accent-soft), transparent), var(--color-surface);
+  }
+  .lab .button-link {
+    margin-top: 1rem;
+  }
+  .paths a,
+  .note,
+  .item {
+    padding: 0.88rem 0;
+    border-bottom: 1px solid var(--color-border-strong);
+    text-decoration: none;
+  }
+  .paths a span {
+    font: 0.8rem var(--font-mono);
+    color: var(--color-accent);
+  }
+  .paths b {
+    margin-left: auto;
+  }
+  .item a,
+  .note a {
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .split section > a {
+    display: inline-block;
+    margin-top: 1rem;
+  }
+  .note h3 {
+    flex: 1;
+    font-size: 1.18rem;
+  }
+  .note span {
+    color: var(--color-accent);
+  }
+  @media (max-width: 54rem) {
+    .hero,
+    .lab,
+    .split,
+    .work {
       grid-template-columns: 1fr;
+      gap: 1.5rem;
     }
-    .project-grid,
-    .post-grid,
-    .credential-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .hero {
+      padding: 2rem 0 1rem;
     }
-  }
-
-  @media (max-width: 44rem) {
+    .hero h1 {
+      font-size: clamp(2.6rem, 10.8vw, 4rem);
+      margin: 0.75rem 0;
+    }
+    .summary {
+      font-size: 0.94rem;
+      margin: 0.8rem 0 1rem;
+    }
+    .hero__actions a {
+      font-size: 0.86rem;
+      padding-inline: 0.8rem;
+    }
     .audience-paths {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem 0;
+      padding-block: 1rem;
     }
-    .hero {
-      padding-block: var(--space-6);
+    .audience-paths a {
+      font-size: 0.8rem;
+      gap: 0.5rem;
+      justify-content: start;
     }
-    .research-grid {
-      grid-template-columns: 1fr;
+    .audience-paths b {
+      font-size: 1.35rem;
     }
-    .project-grid,
-    .post-grid,
-    .credential-grid {
-      grid-template-columns: 1fr;
+    .audience-paths a:nth-child(odd) {
+      border: 0;
+    }
+    .audience-paths a:nth-child(even) {
+      padding-left: 0.65rem;
+    }
+    .home {
+      gap: 2.25rem;
+    }
+    .feature {
+      display: grid;
+      grid-template-columns: 34% 1fr;
+    }
+    .shot {
+      display: flex;
+      align-items: center;
+    }
+    .shot small {
+      display: none;
+    }
+    .info {
+      padding: 0.9rem;
+    }
+    .info h3 {
+      font-size: 1.13rem;
+    }
+    .info p {
+      font-size: 0.83rem;
+    }
+    .info span {
+      font-size: 0.63rem;
+    }
+    .line a {
+      font-size: 0.83rem;
+    }
+    .line h2 {
+      font-size: 1.55rem;
+    }
+  }
+  @media (max-width: 23rem) {
+    .audience-paths a {
+      font-size: 0.71rem;
+    }
+    .hero__actions a {
+      padding-inline: 0.6rem;
+    }
+    .info p {
+      display: none;
     }
   }
 </style>

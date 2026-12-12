@@ -13,54 +13,47 @@ featured: true
 draft: false
 ---
 
-Our CityFix / CityCycle team won **first place at SolveThe17 2.0**, hosted by the IEEE EUI Student Branch. The project brought together a mobile application, citizen-facing workflows, a Command Center, a shared backend, and smart-bin simulations around a practical question: how can a city connect the people reporting problems with the people doing the work?
+import PickupExample from '../../components/PickupExample.astro';
 
-This is the engineering journey behind that result: the problem we focused on, my contributions, the prototype we built together, and what still needs work.
+Two collectors see the same pickup request. Both tap **Accept**. Which one should leave for the household?
 
-## Starting with a city-wide idea
+That’s one of the questions behind CityCycle, the recycling part of CityFix. Our team won **first place at SolveThe17 2.0**, hosted by the IEEE EUI Student Branch. We entered Track 4, “Unlocking Egypt’s Waste Economy.”
 
-CityFix is a smart-city platform for Egyptian cities. Its scope includes incident reporting, municipal service requests, operations, maps, and AI assistance. That is a broad vision, so explaining the platform requires a concrete workflow that people can follow.
+## The two screens I worked on
 
-CityCycle, the waste-and-recycling part of CityFix, provided that workflow. It addresses the hackathon’s Track 4, “Unlocking Egypt’s Waste Economy,” by connecting households, collectors, recycling records, and smart-bin telemetry.
+I worked on the household and collector interfaces in React Native, Expo, and TypeScript. On the household side, you request a pickup and later confirm the weight. On the collector side, you accept the job, weigh the material, and enter how much you paid.
 
-A household requests a pickup. A collector accepts the job, weighs the material, and records what was paid. The household confirms the weight. The Command Center brings those activities together with bin readings and operational views.
+Those screens show different parts of the same record. If both collectors leave for one pickup, a confirmation screen on the household’s phone won’t fix the wasted trip.
 
-That sequence makes the platform easier to understand: each screen exists because someone needs to take a specific next step.
+## Who gets the pickup?
 
-## My part in the team
+The shared FastAPI backend accepts the first request and returns `409 Conflict` to the second collector. You can see the rule in [our pickup tests](https://github.com/abdulrahman-111/cityFix/blob/main/backend/tests/test_citycycle.py). Look for `test_first_accept_wins_and_weighing_rules`.
 
-I contributed to ideation, the mobile application, frontend development, smart-bin prototyping, and integration across the platform.
+<PickupExample />
 
-My interface work used **React Native, Expo, and TypeScript** for citizen and collector workflows. Those interfaces needed to connect with the wider system: pickup requests, collector actions, material weights, and recorded payments all belong to the same recycling process.
+## A price can change after a pickup
 
-The backend, administrative screens, AI features, and hardware work were part of a team-built platform. My contribution connects to those components without making the whole system my individual work.
+Suppose a district updates its recycling prices on Monday. If someone opens Sunday’s receipt, which price should they see?
 
-## Turning features into a connected workflow
+CityCycle saves the price in effect when the collector weighs the material. The record also keeps the amount actually paid. In our test data, the material is worth **51.50 EGP** and the recorded payout is **48 EGP**. Those are two separate fields for a reason. The app records the exchange without moving any money.
 
-The interesting engineering problem was the handoff between participants. A pickup request becomes a collector’s job; a weighing becomes a record the household can confirm; operational records become information the Command Center can inspect.
+## What we could show with a simulator
 
-CityFix uses a shared FastAPI backend for mobile, citizen-web, and Command Center clients. In CityCycle, a weighing keeps the district price that applied when the record was created. This makes the historical record meaningful even if the price list changes later.
+I also helped prototype smart bins and connect the interfaces to the rest of the project. We used simulated readings to show how a bin’s fill level could appear in the Command Center.
 
-Payments are recorded amounts. The prototype does not transfer money or integrate a payment provider. That distinction matters when presenting what the application actually does.
+<figure>
+  <img
+    src="/projects/cityfix.webp"
+    width="1440"
+    height="960"
+    loading="lazy"
+    alt="Arabic CityFix smart-bin simulator with controls for the bin and its readings"
+  />
+  <figcaption>
+    CityFix running locally in mock mode. The readings come from the simulator.
+  </figcaption>
+</figure>
 
-## Bringing smart bins into the prototype
+The next test I’d run is the same pickup on three devices, with mock mode off. I’d have two collectors accept at nearly the same time, then check what the household sees after the winning collector submits the weight twice on a poor connection. The backend has rules for both cases. I want to see whether the people holding the phones can tell what happened.
 
-The hardware work includes browser and PC simulators, ESP32 Wokwi prototypes, and design documents. Simulated bin readings let us explore how fill levels could appear in the Command Center and support collection planning.
-
-This was simulation and prototyping work, rather than a validated physical installation. The repository also includes route-preview and fill-forecast components, with production behavior still requiring verification.
-
-For me, the useful lesson is to keep a demonstration understandable while being precise about its maturity. A simulated device can explain a data flow well, but that does not establish that a physical device has been built and tested.
-
-## The first-place result
-
-Winning first place at SolveThe17 2.0 is a milestone I am proud to share. It recognizes a collaborative project that brought software, operational workflows, and hardware prototyping into one smart-city concept.
-
-The award is also a useful point to pause and examine the work. The strongest portfolio story is more than a list of technologies: it explains the problem, follows the user’s workflow, identifies each contribution, and shows which parts are tested, simulated, or still incomplete.
-
-## What comes next
-
-The repository documents backend tests for recycling operations, bins, route optimization, and forecasting. The mobile and citizen-web interfaces use mock mode by default, and live end-to-end behavior remains to be independently verified.
-
-The next validation steps are to exercise the complete flow against the backend, verify deployment behavior, and test a physical smart-bin build before making field-readiness claims. Those are future steps, rather than completed outcomes.
-
-[Explore the CityFix / CityCycle case study](/projects/cityfix/) for my contribution and the prototype’s architecture, or [browse the repository](https://github.com/abdulrahman-111/cityFix) for the implementation and evidence notes.
+[Explore the CityFix / CityCycle case study](/projects/cityfix/) or [check the test data and reproduction commands](https://github.com/abdulrahman-111/cityFix/blob/main/docs/evidence.md).

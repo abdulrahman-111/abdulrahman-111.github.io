@@ -19,9 +19,9 @@ const projects = (await getCollection('projects')).sort(
 >
   <section class="projects page-shell">
     <SectionHeader
-      eyebrow="Selected work & experiments"
-      title="Find the work that matters to you."
-      description="Explore what I built, the decisions behind it, and the available code. Team projects include my specific contributions and prototype limitations."
+      eyebrow="Engineering portfolio"
+      title="Projects"
+      description="Browse by area or search for a tool, language, or framework."
     />
     <ProjectDiscovery total={projects.length}>
       <nav id="all-projects" class="project-domains" aria-label="Project areas">
@@ -52,6 +52,23 @@ const projects = (await getCollection('projects')).sort(
                     <div
                       data-project-item
                       data-area={slugify(domain)}
+                      data-rank={project.data.rank}
+                      data-featured={Number(project.data.featured)}
+                      data-year={Math.max(
+                        0,
+                        ...(project.data.period.match(/20[0-9][0-9]/g) ?? []).map(Number),
+                      )}
+                      data-title={project.data.title}
+                      data-ownership={project.data.collaborative ? 'team' : 'solo'}
+                      data-demo={String(Boolean(project.data.demoUrl))}
+                      data-source={String(
+                        Boolean(project.data.repoUrl) && project.id !== 'taxiflow',
+                      )}
+                      data-lab={String(
+                        ['warsha-hub', 'rv32i-minios', 'end-to-end-devops-pipeline'].includes(
+                          project.id,
+                        ),
+                      )}
                       data-search={[
                         project.data.title,
                         project.data.summary,
@@ -82,10 +99,13 @@ const projects = (await getCollection('projects')).sort(
 
   .project-domains {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
     gap: var(--space-2);
   }
   .project-domains a {
+    flex: 0 0 auto;
     padding: 0.65rem 1rem;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-pill);
@@ -114,6 +134,27 @@ const projects = (await getCollection('projects')).sort(
   .project-group > h2 {
     margin: 0 0 var(--space-4);
     font-size: clamp(1.6rem, 4vw, 2.2rem);
+  }
+  project-discovery[data-view='list'] .projects__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (max-width: 40rem) {
+    .projects {
+      gap: var(--space-3);
+      padding-block: var(--space-3);
+    }
+    .projects :global(.section-header h1) {
+      font-size: 2rem;
+      margin-block: var(--space-1) var(--space-2);
+    }
+    .projects :global(.section-header > p:last-child) {
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    .project-group > h2 {
+      margin-bottom: var(--space-2);
+      font-size: 1.4rem;
+    }
   }
   .projects__grid {
     display: grid;

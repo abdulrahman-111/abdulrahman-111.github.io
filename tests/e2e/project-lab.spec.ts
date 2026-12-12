@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('pipeline gate blocks downstream deployment and can recover', async ({ page }) => {
-  await page.goto('/#sandbox');
+  await page.goto('/playground/#sandbox');
   await page.getByLabel('Inject a failing test').check();
   await page.getByRole('button', { name: 'Run pipeline' }).click();
   await expect(page.locator('[data-pipeline-status]')).toContainText('Tests failed');
@@ -12,7 +12,7 @@ test('pipeline gate blocks downstream deployment and can recover', async ({ page
 });
 
 test('peer and scheduling simulations respond to user inputs', async ({ page }) => {
-  await page.goto('/#sandbox');
+  await page.goto('/playground/#sandbox');
   await page.getByRole('button', { name: /Peer recommendations/ }).click();
   await page.getByLabel('ML', { exact: true }).uncheck();
   await page.getByLabel('Python', { exact: true }).uncheck();
@@ -71,16 +71,17 @@ test('opening sequence ends and is not repeated within a session', async ({ page
 test('project and certificate images remain accessible without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/');
-  await expect(page.locator('[data-lab-panel]')).toHaveCount(3);
+  await page.goto('/playground/');
+  await expect(page.locator('[data-lab-panel]')).toHaveCount(5);
   await expect(page.locator('[data-lab-panel="scheduler"]')).toBeVisible();
+  await page.goto('/certifications/');
   await page.locator('a[data-image-viewer]').first().click();
   await expect(page).toHaveURL(/\.webp$/);
   await context.close();
 });
 
 test('running the pipeline preserves stage layout and distinct state colors', async ({ page }) => {
-  await page.goto('/#sandbox');
+  await page.goto('/playground/#sandbox');
   const stage = page.locator('[data-pipeline-stages] li').first();
   const padding = await stage.evaluate((el) => getComputedStyle(el).padding);
   await page.getByLabel('Inject a failing test').check();

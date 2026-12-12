@@ -2,6 +2,23 @@
   <div class="opening-sequence__mark">AG<span>BUILD · DEPLOY · RESEARCH</span></div><div
     class="opening-sequence__code"
   >
+    <svg viewBox="0 0 300 52" width="260" fill="none" stroke="currentColor" stroke-width="2"
+      ><path
+        pathLength="1"
+        d="M10 26H90L122 8H200L229 26H290M90 26L122 44H200L229 26M122 8L200 44M122 44L200 8"
+      ></path>{
+        [
+          [10, 26],
+          [90, 26],
+          [122, 8],
+          [122, 44],
+          [200, 8],
+          [200, 44],
+          [229, 26],
+          [290, 26],
+        ].map(([cx, cy]) => <circle cx={cx} cy={cy} r="4" fill="var(--color-canvas)" />)
+      }</svg
+    >
     git push&nbsp; → &nbsp;build&nbsp; → &nbsp;deploy<br />data&nbsp; → &nbsp;model&nbsp; →
     &nbsp;evaluate
   </div>
@@ -14,7 +31,9 @@
         sessionStorage.setItem('portfolio-intro-seen', '1');
         intro.classList.add('is-playing');
         const finish = () => intro.remove();
-        intro.addEventListener('animationend', finish, { once: true });
+        intro.addEventListener('animationend', (event) => {
+          if (event.target === intro) finish();
+        });
         window.addEventListener('keydown', finish, { once: true });
         setTimeout(finish, 1500);
       }
@@ -30,14 +49,14 @@
     inset: 0;
     z-index: 40;
     pointer-events: none;
-    background: #0a192ff5;
+    background: var(--color-canvas);
     color: var(--color-accent);
     place-content: center;
     text-align: center;
   }
   .opening-sequence.is-playing {
     display: grid;
-    animation: opening 1.2s ease-out both;
+    animation: opening 1.38s ease-out both;
   }
   .opening-sequence__mark {
     font-size: clamp(4rem, 15vw, 7rem);
@@ -54,9 +73,26 @@
     font: 0.8rem/2 var(--font-mono);
     color: var(--color-text-muted);
   }
+  svg {
+    display: block;
+    margin: 0 auto 1rem;
+    color: var(--color-accent);
+  }
+  svg path {
+    stroke-dasharray: 1;
+    animation: branch 0.85s ease both;
+  }
+  @keyframes branch {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
   @keyframes opening {
     0%,
-    35% {
+    62% {
       opacity: 1;
       clip-path: inset(0);
     }

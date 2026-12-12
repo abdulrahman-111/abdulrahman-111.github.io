@@ -1,0 +1,80 @@
+{
+  "updatedAt": "2026-12-12T01:21:21.169Z",
+  "publicRepos": 21,
+  "recentCommit": {
+    "repository": "DarSak",
+    "message": "Record browser workflow acceptance and regression evidence (#138) (#208)",
+    "url": "https://github.com/abdulrahman-111/DarSak/commit/4c53fa222b814b8fc12157467c0fa76021b8b422",
+    "date": "2026-11-07T16:40:21Z"
+  },
+  "lastDeployment": {
+    "date": "2026-12-03T16:23:56Z",
+    "url": "https://github.com/abdulrahman-111/abdulrahman-111.github.io/actions/runs/47149781658"
+  },
+  "events": [
+    {
+      "date": "2026-12-03",
+      "type": "PushEvent"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "CreateEvent"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "CreateEvent"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "PushEvent"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "PullRequestEvent"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "PullRequestEvent"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "PullRequestEvent"
+    },
+    {
+      "date": "2026-12-03",
+      "type": "PullRequestEvent"
+    },
+    {
+      "date": "2026-12-02",
+      "type": "WatchEvent"
+    },
+    {
+      "date": "2026-11-24",
+      "type": "CreateEvent"
+    },
+    {
+      "date": "2026-11-24",
+      "type": "PushEvent"
+    },
+    {
+      "date": "2026-11-24",
+      "type": "PullRequestEvent"
+    },
+    {
+      "date": "2026-11-24",
+      "type": "PullRequestEvent"
+    },
+    {
+      "date": "2026-11-23",
+      "type": "ForkEvent"
+    },
+    {
+      "date": "2026-11-22",
+      "type": "CreateEvent"
+    },
+    {
+      "date": "2026-11-21",
+      "type": "MemberEvent"
+    }
+  ]
+}

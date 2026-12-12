@@ -1,0 +1,64 @@
+<div class="pickup">
+  <strong>One pickup, two collectors</strong>
+  <p>
+    Try accepting the same request twice. This browser example follows the backend test for
+    competing requests.
+  </p>
+  <div hidden data-pickup-controls>
+    <button data-collector="A">Accept as A</button>
+    <button data-collector="B">Accept as B</button>
+    <button data-clear-pickup>Reset</button>
+  </div>
+  <output aria-live="polite"
+    >The first collector gets the job. A second collector receives HTTP 409.</output
+  >
+</div>
+<script>
+  const controls = document.querySelector<HTMLElement>('[data-pickup-controls]');
+  if (controls) {
+    controls.hidden = false;
+    const status = controls.parentElement!.querySelector('output')!;
+    let owner = '';
+    const reset = () => {
+      owner = '';
+      status.textContent = 'Pickup open. Neither collector has accepted.';
+    };
+    reset();
+    controls.querySelector('[data-clear-pickup]')!.addEventListener('click', reset);
+    const collectors = controls.querySelectorAll<HTMLButtonElement>('[data-collector]');
+    for (const button of collectors)
+      button.addEventListener('click', () => {
+        const next = button.dataset.collector!;
+        if (!owner) {
+          owner = next;
+          status.textContent = 'Assigned to ' + owner + '. Now try the other collector.';
+        } else if (owner === next)
+          status.textContent = 'You’re looking at the assigned collector. Try the other one.';
+        else
+          status.textContent =
+            '409 Conflict for ' + next + '. Collector ' + owner + ' keeps the pickup.';
+      });
+  }
+</script>
+<style>
+  .pickup {
+    padding: 1.25rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+  button {
+    padding: 0.55rem 0.8rem;
+    border-radius: 0.5rem;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-accent);
+    margin: 0.25rem 0.25rem 0.25rem 0;
+  }
+  output {
+    display: block;
+    margin-top: 0.8rem;
+    color: var(--color-text);
+    font: 0.88rem/1.6 var(--font-mono);
+  }
+</style>
