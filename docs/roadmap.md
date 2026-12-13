@@ -57,3 +57,26 @@ On December 13, a cold mobile Lighthouse run against the local static build scor
 All 11 case studies now include a labeled diagram, compact phone layout, text connections, an SVG preview and editable draw.io source. The [diagram guide](project-media.md#editable-architecture-diagrams) connects each view to its evidence. The combined file decoded as 11 separate mxGraph models with 57 connected edges. At 320 and 1440 pixels the 60 HTML pages passed the width and landmark checks.
 
 For the field assessment, add a fourth task. Ask a reader to trace the path from a Jenkins image tag to a running workload, then find and download the editable diagram. Record whether they can explain which service reconciles the release.
+
+### Playground assessment · December 13
+
+[Previous layout](screenshots/playground-before.webp) · [New pipeline](screenshots/playground.webp) · [Phone layout](screenshots/playground-mobile.webp) · [Light theme](screenshots/playground-light.webp)
+
+1. Choose a lab. The old labels wrapped across rows. Five icon buttons keep the full choice visible at 320 px, with concise labels on phones.
+2. Run a release. Previously the stage names looked like six independent boxes. Connected icons now show the order, and each stage has a text status. The inspector works before and after a run.
+3. Inject a test failure, then switch to a health failure. Changing scenarios clears the previous run. A health failure offers rollback and returns keyboard focus to the run button after recovery.
+4. Inspect the [CPU schedule](screenshots/playground-cpu.webp). A proportional strip shows the whole run. The time slices below it can be scrolled with arrow keys. This fixes the focus issue found in the first mobile accessibility check.
+5. Compare [peer scores](screenshots/playground-peers.webp), recall a [terminal](screenshots/playground-terminal.webp) draft and try [sentiment scoring](screenshots/playground-text.webp) with negation. The last example shows a limitation of simple word counting.
+
+| Cold mobile lab measurement | Target | Homepage | Playground |
+| --- | --- | --- | --- |
+| Lighthouse performance | ≥95 | 98 | 99 |
+| Accessibility, best practices, SEO | 100 each | 100 each | 100 each |
+| Largest contentful paint | <2.5 s | 2.25 s | 2.10 s |
+| Cumulative layout shift | <0.1 | 0 | 0 |
+| Total blocking time | Diagnostic | 0 ms | 0 ms |
+| Compressed scripts including inline data | <75 KB | 7,108 bytes | 10,155 bytes |
+
+These are individual Lighthouse runs against the local static build. Script sizes sum individually gzipped script elements and their referenced files. The automated results meet the lab budgets. A subjective design score still needs a human review. Field INP requires real visits, and the usability tasks above still need participants. No tracking was added.
+
+The final local suite passed 44 unit tests and 100 browser tests. Separate 320 px accessibility checks covered all five labs in light and dark mode.
