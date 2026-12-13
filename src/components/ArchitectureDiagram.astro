@@ -229,7 +229,7 @@ const diagram = diagrams[projectId];
       aria-label={diagram.label}
     >
       <figcaption>
-        {diagram.label} <span>· Select a stage to explore</span>
+        {diagram.label} <span>· Expand a note</span>
       </figcaption>
       <ol aria-label={diagram.label}>
         {diagram.nodes.map((node, index) => (
@@ -255,6 +255,7 @@ const diagram = diagrams[projectId];
 <style>
   .architecture {
     margin: 0;
+    border-radius: 1rem;
     padding: var(--space-4);
     border: 1px solid var(--color-border-strong);
     background: var(--color-surface);

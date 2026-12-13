@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import mediaData from '../../data/project-media.json';
+import ArchitectureMap from '../../components/ArchitectureMap.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
@@ -81,6 +82,7 @@ const related = (await getCollection('projects'))
       }
       <TagList tags={project.data.tags} />
       <div class="project-hero__actions">
+        <a href="#architecture" class="button-link button-link--secondary">View architecture ↓</a>
         {
           ['end-to-end-devops-pipeline', 'warsha-hub', 'rv32i-minios'].includes(project.id) && (
             <a
@@ -108,35 +110,28 @@ const related = (await getCollection('projects'))
       </div>
     </header>
 
-    <section class="project-visual page-shell" aria-label="Project architecture" data-reveal>
-      {
-        media ? (
+    {
+      media && media.kind !== 'Architecture illustration' && (
+        <section class="project-visual page-shell" aria-label="Project preview" data-reveal>
           <figure class="project-capture">
-            <>
-              <a
-                href={media.src}
-                data-image-viewer
-                aria-label={`Enlarge ${project.data.title} preview`}
-              >
-                <img
-                  src={media.src}
-                  alt={media.alt}
-                  width={media.width}
-                  height={media.height}
-                  decoding="async"
-                />
-              </a>
-              <figcaption>{media.caption} · Select image to enlarge.</figcaption>
-            </>
+            <a
+              href={media.src}
+              data-image-viewer
+              aria-label={`Enlarge ${project.data.title} preview`}
+            >
+              <img
+                src={media.src}
+                alt={media.alt}
+                width={media.width}
+                height={media.height}
+                decoding="async"
+              />
+            </a>
+            <figcaption>{media.caption} · Select image to enlarge.</figcaption>
           </figure>
-        ) : project.data.image ? (
-          <img src={project.data.image} alt={`${project.data.title} project view`} />
-        ) : (
-          <ArchitectureDiagram projectId={project.id} />
-        )
-      }
-    </section>
-
+        </section>
+      )
+    }
     {
       demo && (
         <section class="demo page-shell" aria-labelledby="demo-heading">
@@ -161,14 +156,10 @@ const related = (await getCollection('projects'))
         </section>
       )
     }
-    {
-      (media || project.data.image) && (
-        <section class="project-visual page-shell" aria-label="System overview">
-          <ArchitectureDiagram projectId={project.id} />
-        </section>
-      )
-    }
-
+    <ArchitectureMap slug={project.id} />
+    <section class="project-visual page-shell" aria-label="System overview">
+      <ArchitectureDiagram projectId={project.id} />
+    </section>
     <div class="project-reading page-shell">
       <aside class="project-reading__nav"><TableOfContents headings={headings} /></aside>
       <div class="project-prose" data-reveal><Content /></div>
