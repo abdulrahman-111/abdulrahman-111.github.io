@@ -1,13 +1,10 @@
 <section class="project-lab" id="sandbox" aria-labelledby="lab-title">
   <div class="lab-heading">
     <div>
-      <p class="eyebrow">Interactive lab</p><h2 id="lab-title">Explore how the systems work.</h2>
+      <p class="eyebrow">Interactive lab</p><h1 id="lab-title">Playground</h1>
     </div><span class="lab-badge">Runs in your browser · no sign-in</span>
   </div>
-  <p class="lab-intro">
-    Small, interactive explanations inspired by my projects. These are educational simulations, not
-    the full applications or production services.
-  </p>
+  <p class="lab-intro">Simulate a failed deployment, compare CPU schedules, or try a command.</p>
   <div class="lab-controls" hidden data-lab-controls role="group" aria-label="Choose a sandbox">
     <button type="button" data-lab-select="pipeline" aria-pressed="true"
       >01 · Delivery pipeline</button
@@ -18,6 +15,10 @@
     <button type="button" data-lab-select="scheduler" aria-pressed="false"
       >03 · CPU scheduling</button
     >
+    <button type="button" data-lab-select="terminal" aria-pressed="false"
+      >04 · Portfolio terminal</button
+    >
+    <button type="button" data-lab-select="ai" aria-pressed="false">05 · AI sample</button>
   </div>
   <div class="lab-panel" data-lab-panel="pipeline">
     <div>
@@ -26,14 +27,20 @@
       </p><a href="/projects/end-to-end-devops-pipeline/">DevOps pipeline case study →</a>
     </div>
     <div class="lab-workbench">
-      <label><input type="checkbox" data-fail-tests /> Inject a failing test</label><button
-        class="button-link"
-        type="button"
-        data-run-pipeline
-        hidden>Run pipeline</button
-      ><ol class="pipeline-stages" data-pipeline-stages>
+      <label><input type="checkbox" data-fail-tests /> Inject a failing test</label><label
+        ><input type="checkbox" data-fail-health /> Inject a failed health check</label
+      ><button class="button-link" type="button" data-run-pipeline hidden>Run pipeline</button><ol
+        class="pipeline-stages"
+        data-pipeline-stages
+      >
         <li>Commit</li><li>Tests</li><li>Image</li><li>GitOps</li><li>Deploy</li><li>Healthy</li>
-      </ol><p role="status" data-pipeline-status>Choose a scenario, then run the simulation.</p>
+      </ol><p role="status" data-pipeline-status>
+        Choose a scenario, then run the simulation.
+      </p><button type="button" data-rollback hidden>Roll back release</button><p
+        data-pipeline-log
+        aria-live="polite"
+      >
+      </p>
     </div>
   </div>
   <div class="lab-panel" data-lab-panel="peers">
@@ -66,13 +73,33 @@
   <div class="lab-panel" data-lab-panel="scheduler">
     <div>
       <h3>Give each process a turn</h3><p>
-        Explore round-robin CPU scheduling with three processes needing 5, 3, and 7 time units. All
-        arrive at time zero; context-switch cost is omitted. This illustrates my ongoing miniOS
+        Compare FCFS, non-preemptive shortest job first, and round-robin scheduling. Edit arrival
+        and burst times; context-switch cost is omitted. This illustrates my ongoing miniOS
         preparation, not an implemented kernel.
       </p><a href="/projects/rv32i-minios/">RV32I / miniOS case study →</a>
     </div>
     <div class="lab-workbench">
-      <label for="quantum">Time quantum: <output data-quantum-value>2</output> units</label><input
+      <fieldset class="process-inputs">
+        <legend>Processes (time units)</legend>{
+          [5, 3, 7].map((burst, i) => (
+            <div>
+              <>
+                <strong>P{i + 1}</strong>
+                <label>
+                  Arrival <input data-arrival type="number" min="0" max="20" value="0" />
+                </label>
+                <label>
+                  Burst <input data-burst type="number" min="1" max="20" value={burst} />
+                </label>
+              </>
+            </div>
+          ))
+        }
+      </fieldset><label for="algorithm">Algorithm</label><select id="algorithm"
+        ><option value="rr">Round robin</option><option value="fcfs"
+          >First come, first served</option
+        ><option value="sjf">Shortest job first</option></select
+      ><label for="quantum">Time quantum: <output data-quantum-value>2</output> units</label><input
         id="quantum"
         type="range"
         min="1"
@@ -83,7 +110,46 @@
         role="status"
       >
         Enable JavaScript to explore the schedule.
+      </p><div data-schedule-metrics></div>
+    </div>
+  </div>
+  <div class="lab-panel" data-lab-panel="terminal">
+    <div>
+      <h3>Explore a simulated terminal</h3><p>
+        Try a few commands to explore this portfolio. This is a local simulation; it does not
+        execute shell commands.
       </p>
+    </div><div class="lab-workbench">
+      <p>Type <code>help</code> to get started.</p><form data-terminal-form>
+        <label for="terminal-command">Command</label><input
+          id="terminal-command"
+          autocomplete="off"
+        /><button type="submit">Run</button>
+      </form><pre data-terminal-output aria-live="polite"></pre>
+    </div>
+  </div>
+  <div class="lab-panel" data-lab-panel="ai">
+    <div>
+      <h3>Can a word count detect sentiment?</h3><p>
+        Try “not helpful”. The word counter sees “helpful” and misses the negation. Compare that
+        result with the negative example.
+      </p>
+    </div><div class="lab-workbench">
+      <label for="ai-text">Sample text</label><textarea id="ai-text" rows="3"
+        >This is helpful and easy</textarea
+      ><button type="button" data-ai-run>Analyze sample</button><p data-ai-result role="status">
+      </p><p>
+        Scoring: each occurrence of good, great, helpful, love, or easy adds one positive point;
+        bad, slow, broken, hate, or difficult adds one negative point. The larger count wins; ties
+        are neutral.
+      </p><button type="button" data-ai-example>Try a negative example</button><div
+        class="ai-bars"
+        aria-label="Word counts"
+      >
+        <label>Positive <meter data-ai-positive min="0" max="10" value="0"></meter></label><label
+          >Negative <meter data-ai-negative min="0" max="10" value="0"></meter></label
+        >
+      </div>
     </div>
   </div>
   <noscript
@@ -94,7 +160,14 @@
   >
 </section>
 <script>
-  import { pipelineResult, recommendPeers, scheduleRoundRobin } from '../lib/sandbox';
+  import {
+    simulatePipeline,
+    recommendPeers,
+    scheduleProcesses,
+    scheduleMetrics,
+    portfolioCommand,
+    classifySample,
+  } from '../lib/sandbox';
   const lab = document.querySelector<HTMLElement>('.project-lab');
   if (lab) {
     const buttons = [...lab.querySelectorAll<HTMLButtonElement>('[data-lab-select]')];
@@ -106,20 +179,32 @@
       panels.forEach((panel) => (panel.hidden = panel.dataset.labPanel !== name));
     };
     buttons.forEach((button) =>
-      button.addEventListener('click', () => select(button.dataset.labSelect!)),
+      button.addEventListener('click', () => {
+        const name = button.dataset.labSelect!;
+        select(name);
+        const url = new URL(location.href);
+        url.searchParams.set('lab', name);
+        history.pushState({}, '', url);
+      }),
     );
     lab.querySelector<HTMLElement>('[data-lab-controls]')!.hidden = false;
     const requested = new URL(location.href).searchParams.get('lab');
     select(
       buttons.some((button) => button.dataset.labSelect === requested) ? requested! : 'pipeline',
     );
+    window.addEventListener('popstate', () => {
+      const name = new URL(location.href).searchParams.get('lab');
+      select(buttons.some((button) => button.dataset.labSelect === name) ? name! : 'pipeline');
+    });
     const run = lab.querySelector<HTMLButtonElement>('[data-run-pipeline]')!;
     run.hidden = false;
     run.addEventListener('click', () => {
       const failed = lab.querySelector<HTMLInputElement>('[data-fail-tests]')!.checked;
       const stages = lab.querySelector<HTMLOListElement>('[data-pipeline-stages]')!;
       const items = [...stages.querySelectorAll('li')];
-      pipelineResult(failed).forEach((stage, index) => {
+      const healthFailed = lab.querySelector<HTMLInputElement>('[data-fail-health]')!.checked;
+      const failure = failed ? 'tests' : healthFailed ? 'health' : 'none';
+      simulatePipeline(failure).forEach((stage, index) => {
         const item = items[index];
         if (!item) return;
         item.dataset.state = stage.state;
@@ -127,7 +212,21 @@
       });
       lab.querySelector('[data-pipeline-status]')!.textContent = failed
         ? 'Tests failed. Image, GitOps, deployment, and health checks are blocked; the previous release stays in place.'
-        : 'All six stages passed in this simulation. The release is healthy.';
+        : healthFailed
+          ? 'Health check failed after deployment. Roll back to the previous release.'
+          : 'All six stages passed in this simulation. The release is healthy.';
+      lab.querySelector<HTMLElement>('[data-rollback]')!.hidden = !healthFailed || failed;
+      lab.querySelector('[data-pipeline-log]')!.textContent = failed
+        ? 'Log: test gate failed; deployment skipped.'
+        : healthFailed
+          ? 'Log: deployment completed; health probe failed.'
+          : 'Log: health probe passed.';
+    });
+    lab.querySelector<HTMLButtonElement>('[data-rollback]')!.addEventListener('click', (event) => {
+      (event.currentTarget as HTMLButtonElement).hidden = true;
+      lab.querySelector('[data-pipeline-status]')!.textContent =
+        'Rollback complete. The previous release is active.';
+      lab.querySelector('[data-pipeline-log]')!.textContent = 'Log: restored previous release.';
     });
     const skills = [...lab.querySelectorAll<HTMLInputElement>('[data-peer-skill]')];
     const updatePeers = () => {
@@ -152,19 +251,73 @@
     const updateSchedule = () => {
       const value = Number(quantum.value);
       lab.querySelector('[data-quantum-value]')!.textContent = String(value);
-      const slices = scheduleRoundRobin([5, 3, 7], value);
+      const algorithm = lab.querySelector<HTMLSelectElement>('#algorithm')!.value as
+        'rr' | 'fcfs' | 'sjf';
+      quantum.disabled = algorithm !== 'rr';
+      const bursts = [...lab.querySelectorAll<HTMLInputElement>('[data-burst]')].map((input) =>
+        input.value === '' ? NaN : Number(input.value),
+      );
+      const arrivals = [...lab.querySelectorAll<HTMLInputElement>('[data-arrival]')].map((input) =>
+        input.value === '' ? NaN : Number(input.value),
+      );
+      const slices = scheduleProcesses(bursts, algorithm, value, arrivals);
+      lab.querySelector('[data-schedule-metrics]')!.textContent = scheduleMetrics(
+        bursts,
+        slices,
+        arrivals,
+      )
+        .map((m) => `P${m.process + 1}: waiting ${m.waiting}, turnaround ${m.turnaround}`)
+        .join(' · ');
       lab.querySelector('[data-schedule]')!.replaceChildren(
         ...slices.map((slice) => {
           const block = document.createElement('span');
           block.dataset.process = String(slice.process);
-          block.textContent = `P${slice.process + 1} · ${slice.start}–${slice.end}`;
+          block.style.flex = `0 0 ${(slice.end - slice.start) * 3}rem`;
+          block.setAttribute(
+            'aria-label',
+            `${slice.process < 0 ? 'Idle' : `Process ${slice.process + 1}`}, ${slice.start} to ${slice.end}`,
+          );
+          block.title = `${slice.process < 0 ? 'Idle' : `P${slice.process + 1}`}: ${slice.start}–${slice.end}`;
+          block.textContent = `${slice.process < 0 ? 'Idle' : `P${slice.process + 1}`} · ${slice.start}–${slice.end}`;
           return block;
         }),
       );
-      lab.querySelector('[data-schedule-summary]')!.textContent =
-        `${slices.length} CPU slices · ${Math.max(0, slices.filter((slice, index) => index > 0 && slice.process !== slices[index - 1]?.process).length)} process switches · 15 total time units.`;
+      lab.querySelector('[data-schedule-summary]')!.textContent = slices.length
+        ? `${slices.filter((s) => s.process >= 0).length} CPU slices · ${Math.max(0, slices.filter((slice, index) => index > 0 && slice.process >= 0 && slices[index - 1]!.process >= 0 && slice.process !== slices[index - 1]?.process).length)} process switches · ${slices.at(-1)!.end} total time units.`
+        : 'Enter whole-number arrivals from 0–20 and bursts from 1–20.';
     };
     quantum.addEventListener('input', updateSchedule);
+    lab
+      .querySelectorAll('[data-burst], [data-arrival]')
+      .forEach((input) => input.addEventListener('input', updateSchedule));
+    lab.querySelector('#algorithm')!.addEventListener('change', updateSchedule);
+    lab
+      .querySelector<HTMLFormElement>('[data-terminal-form]')!
+      .addEventListener('submit', (event) => {
+        event.preventDefault();
+        const input = lab.querySelector<HTMLInputElement>('#terminal-command')!;
+        const output = lab.querySelector<HTMLElement>('[data-terminal-output]')!;
+        const command = input.value.trim();
+        if (command.toLowerCase() === 'clear') output.textContent = '';
+        else output.textContent += `$ ${command}\n${portfolioCommand(command)}\n`;
+        input.value = '';
+      });
+    const analyze = () => {
+      const result = classifySample(lab.querySelector<HTMLTextAreaElement>('#ai-text')!.value);
+      lab.querySelector('[data-ai-result]')!.textContent =
+        `${result.label}: ${result.positive} positive and ${result.negative} negative words.`;
+      lab
+        .querySelectorAll('meter')
+        .forEach((meter) => (meter.max = Math.max(1, result.positive + result.negative)));
+      lab.querySelector<HTMLMeterElement>('[data-ai-positive]')!.value = result.positive;
+      lab.querySelector<HTMLMeterElement>('[data-ai-negative]')!.value = result.negative;
+    };
+    lab.querySelector('[data-ai-run]')!.addEventListener('click', analyze);
+    lab.querySelector('[data-ai-example]')!.addEventListener('click', () => {
+      lab.querySelector<HTMLTextAreaElement>('#ai-text')!.value = 'The app is slow and difficult';
+      analyze();
+    });
+    analyze();
     updateSchedule();
   }
 </script>
@@ -173,6 +326,30 @@
     min-width: 0;
     scroll-margin-top: 6rem;
   }
+  .lab-panel[hidden],
+  .lab-controls[hidden] {
+    display: none;
+  }
+  textarea,
+  select,
+  input:not([type='checkbox']):not([type='range']) {
+    max-width: 100%;
+    padding: 0.6rem;
+    background: var(--color-canvas);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0.35rem;
+  }
+  textarea {
+    width: 100%;
+  }
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ai-bars label {
+    display: block;
+  }
   .lab-heading {
     display: flex;
     flex-wrap: wrap;
@@ -180,7 +357,7 @@
     align-items: center;
     justify-content: space-between;
   }
-  h2 {
+  h1 {
     margin: 0.5rem 0;
     font-size: clamp(1.8rem, 4vw, 2.7rem);
     line-height: 1.2;
@@ -222,7 +399,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
     gap: 2rem;
     padding: clamp(1rem, 3vw, 2rem);
-    background: linear-gradient(130deg, #112240, #0d2038);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: 0 0 1rem 1rem;
   }
@@ -239,7 +416,7 @@
   .lab-workbench {
     min-width: 0;
     padding: 1rem;
-    background: #09192d;
+    background: var(--color-canvas);
     border: 1px solid var(--color-border);
     border-radius: 0.75rem;
   }
@@ -283,10 +460,12 @@
     font-size: 0.8rem;
   }
   [data-state='passed'] {
-    color: #64ffda;
+    color: var(--color-accent);
   }
   [data-state='failed'] {
-    color: #ffb3b3;
+    color: var(--color-text-strong);
+    border-color: currentColor;
+    text-decoration: underline;
   }
   [data-state='blocked'] {
     color: var(--color-text-muted);
@@ -297,11 +476,15 @@
   }
   .schedule {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    overflow-x: auto;
+    gap: 0.15rem;
   }
   .schedule :global(span) {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
     padding: 0.5rem;
+    animation: reveal-slice 300ms ease both;
     background: #183c48;
     color: #b6ffe9;
     border-radius: 0.35rem;
@@ -315,12 +498,93 @@
     background: #403557;
     color: #e1cdff;
   }
+  .process-inputs div {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+  }
+  .process-inputs input {
+    width: 4.5rem;
+  }
+  .ai-bars meter {
+    width: 70%;
+    height: 1.25rem;
+  }
+  @keyframes reveal-slice {
+    from {
+      opacity: 0;
+      transform: scaleX(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .schedule :global(span) {
+      animation: none;
+    }
+  }
   @media (max-width: 44rem) {
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lab-controls button {
+      padding: 0.5rem;
+      font-size: 0.8rem;
+      min-height: 2.75rem;
+    }
     .lab-panel {
       grid-template-columns: minmax(0, 1fr);
     }
     .pipeline-stages {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+  .lab-workbench button:not(.button-link) {
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-accent);
+    background: var(--color-surface);
+    border-radius: 0.55rem;
+    padding: 0.5rem 0.8rem;
+    margin: 0.5rem 0;
+    min-height: 44px;
+  }
+  .lab-workbench button:hover {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+  .lab-workbench select {
+    margin: 0.5rem 0 1rem;
+    display: block;
+  }
+  .lab-workbench input {
+    accent-color: var(--color-accent);
+  }
+  [data-terminal-form] {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  [data-terminal-form] input {
+    min-width: 0;
+    flex: 1 1 9rem;
+  }
+  [data-terminal-output] {
+    max-height: 18rem;
+    overflow: auto;
+  }
+  .schedule :global(span) {
+    font-size: 0.73rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .schedule :global([data-process='-1']) {
+    color: var(--color-text-muted);
+    background: var(--color-surface-raised);
   }
 </style>

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectLab from '../../components/ProjectLab.astro';
+import { siteConfig } from '../../data/site';
+---
+
+<BaseLayout
+  title={`Playground | ${siteConfig.name}`}
+  description="Explore interactive simulations of software systems and AI concepts."
+>
+  <div class="page-shell playground"><ProjectLab /></div>
+</BaseLayout>
+<style>
+  .playground {
+    padding-block: var(--space-6);
+  }
+</style>

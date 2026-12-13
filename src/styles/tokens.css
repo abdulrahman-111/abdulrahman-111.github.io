@@ -1,21 +1,23 @@
 :root {
   color-scheme: dark;
 
-  --color-canvas: #0a192f;
-  --color-surface: #112240;
+  --color-canvas: #080f1e;
+  --color-surface: #101c30;
   --color-surface-raised: #172a45;
   --color-border: #233554;
   --color-border-strong: #3b5278;
   --color-text: #ccd6f6;
-  --color-text-strong: #e6f1ff;
-  --color-text-muted: #a7b4cf;
-  --color-accent: #64ffda;
+  --color-text-strong: #f1f5f9;
+  --color-text-muted: #a8b7cc;
+  --color-accent: #42f5c8;
   --color-accent-soft: rgb(100 255 218 / 10%);
-  --color-focus: #64ffda;
+  --color-focus: #42f5c8;
 
   --font-sans:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 
   --space-1: 0.5rem;
   --space-2: 0.75rem;
@@ -32,4 +34,27 @@
   --radius-pill: 999px;
   --transition-fast: 180ms ease;
   --transition-medium: 320ms ease;
+}
+:root {
+  --blue: #84caff;
+  --violet: #c6adff;
+  --gold: #ffce73;
+  --font-display: 'Space Grotesk Variable', var(--font-sans);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-canvas: #f7f9fd;
+  --color-surface: white;
+  --color-surface-raised: #eaf1fa;
+  --color-border: #cedae9;
+  --color-border-strong: #95aac3;
+  --color-text: #253655;
+  --color-text-strong: #0c1932;
+  --color-text-muted: #465a73;
+  --color-accent: #006d59;
+  --color-accent-soft: #00785a10;
+  --color-focus: #006653;
+  --gold: #885000;
+  --violet: #7042b8;
+  --blue: #125a9c;
 }

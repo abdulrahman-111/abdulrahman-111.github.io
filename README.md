@@ -1,17 +1,35 @@
-# Systems Console Portfolio
+# Abdulrahman Gomaa Hassan · Engineering portfolio
 
-Recruiter-first portfolio and engineering blog for Abdulrahman Gomaa Hassan, built with Astro 6, TypeScript, local Markdown/MDX content, and project-owned CSS.
+Abdulrahman Gomaa Hassan’s portfolio and engineering blog, built with Astro, TypeScript, local Markdown/MDX, and project-owned CSS. It publishes static pages for projects, writing, experience, research, credentials, and interactive educational labs.
 
-## Local development
+![Homepage](docs/screenshots/home.webp)
+[Light mode](docs/screenshots/light.webp) · [Mobile layout](docs/screenshots/mobile.webp) · [Live site](https://abdulrahman-111.github.io/)
 
-Requirements: Node.js 22.23 or newer and npm.
+## Run locally
+
+Use Node.js 22.23 or newer and npm:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-The production site is fully static. It has no backend, database, analytics, cookies, frontend framework, or contact-form service.
+Open the local URL printed by Astro. For a production preview, run `npm run build` followed by `npm run preview`. The deployed site is static; the labs run in the browser and do not operate the systems they illustrate.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Content["Markdown / MDX content"] --> Schema["Astro content schemas"]
+  Data["Typed site data and media metadata"] --> Pages["Astro pages and components"]
+  Schema --> Pages
+  Assets["Public images, PDFs and fonts"] --> Pages
+  Pages --> Build["Static Astro build"]
+  Build --> PagesHost["GitHub Pages"]
+  Pages --> Browser["Progressive browser interactions"]
+```
+
+`src/content/` contains projects and posts; `src/lib/content-schemas.ts` validates their frontmatter. `src/data/` holds site, credential, and media records. Pages compose reusable components and layouts; `public/` contains assets copied into the build. See [authoring](docs/authoring.md) for content and asset procedures, [project media provenance](docs/project-media.md) for capture details, [activity](docs/activity.md) for activity data, and the [roadmap](docs/roadmap.md) for goals and performance targets.
 
 ## Quality checks
 
@@ -24,30 +42,22 @@ npm run build
 npm run test:e2e
 ```
 
-To use an existing Chromium installation, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/absolute/path/to/chromium` when running the browser suite. Otherwise, install Playwright’s Chromium as usual.
+The browser suite checks routes, assets, keyboard and focus behavior, accessibility, reduced motion, links, and responsive layouts. Install Playwright Chromium if needed, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an existing Chromium executable. Run `npx playwright install chromium` to install the bundled browser.
 
-The Playwright suite covers route families, local assets and downloads, keyboard navigation, visible focus, WCAG A/AA axe checks, internal links, reduced motion, and responsive overflow at 390×844, 768×1024, and 1440×900.
+The roadmap targets Lighthouse performance ≥95, accessibility and SEO 100, LCP under 2.5 seconds, CLS under 0.1, field INP under 200 ms, and initial compressed JavaScript under 75 KB. These are targets, not claims of measured results. Record test conditions and distinguish lab from field data; recheck after changes to fonts, images, navigation, or interactions.
 
-## Content
+## Motion and labs
 
-- Projects are grouped by engineering area using the `domain` field. Homepage selections use `featured` and `rank`. The project search supports shareable `?q=` queries and area hashes; all case studies and area links remain available without JavaScript.
-- `/research/` provides direct navigation to submitted manuscripts. The About page and research page share the same typed research records and presentation component.
-- Research manuscripts and hackathon awards live alongside experience in `src/data/site.ts`. Paper statuses are explicitly shown as submitted.
-- Projects and articles live in `src/content/` and are schema-validated by `src/content.config.ts`.
-- Site identity, education, experience, skills, public contact channels, and résumé records live in `src/data/site.ts`.
-- The complete CV source is `docs/resume/master-cv.tex`. Run `python scripts/build-resumes.py` with `pdflatex` installed to regenerate the complete PDF and both role-focused PDFs in `public/resume/`.
-- Credential metadata lives in `src/data/certifications.json`.
-- `scripts/build-certificate-previews.mjs` regenerates only the explicit allowlist of redacted WebP previews from locally available source PDFs. It never copies source certificate PDFs into the website.
+Content remains visible without reveal animation. Reduced-motion preferences suppress or shorten motion, and interactive animation controls allow visitors to pause where offered. Test both motion settings and keyboard access when changing interactions. The playground examples are simplified educational simulations with stated assumptions; they are not production services, model evaluations, or evidence of a deployed system.
 
 ## Deployment
 
-Pull requests run the full CI gate on Node.js 24. Pushes to `main` and manual dispatches use the official `withastro/action@v6` build/upload action and `actions/deploy-pages@v5`.
+Pull requests run CI on Node.js 24. Pushes to `main`, the daily activity refresh and manual dispatches use `withastro/action@v6` and `actions/deploy-pages@v5`. GitHub Pages must use GitHub Actions as its source. After deployment, check the homepage, canonical URLs, `/sitemap-index.xml`, `/rss.xml`, résumé downloads, and certificate and project assets on the deployed origin.
 
-Before the first publication:
+## Troubleshooting
 
-1. Rename the repository to `abdulrahman-111.github.io` and make it public.
-2. In **Settings → Pages**, select **GitHub Actions** as the source.
-3. Merge the feature branch into `main` or manually dispatch the deployment workflow.
-4. Verify the homepage, canonical URLs, `/sitemap-index.xml`, `/rss.xml`, résumé files, and certificate asset paths on the deployed origin.
-
-The deployment workflow deliberately does not rename repositories, change visibility, or alter Pages settings.
+- **Dependency or engine errors:** check `node --version`, use a supported Node version, and run `npm ci` from the repository root.
+- **Astro cannot write its configuration:** ensure the user configuration directory is writable, or set `XDG_CONFIG_HOME` to a writable directory such as `/tmp/astro-config` for the command.
+- **Browser tests cannot launch:** install Playwright Chromium or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` as above. Run the build first if testing the production preview.
+- **Missing media or schema errors:** check the asset path and frontmatter against [authoring](docs/authoring.md); local asset paths are case-sensitive. Check provenance before replacing captures.
+- **Résumé regeneration fails:** install `pdflatex`, then run `python scripts/build-resumes.py`; the source is `docs/resume/master-cv.tex`.

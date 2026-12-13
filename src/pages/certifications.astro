@@ -23,13 +23,20 @@ const groups = [
 >
   <section class="credentials page-shell">
     <SectionHeader
-      eyebrow="Verified training"
-      title="Credentials organized by engineering domain."
-      description="Professional certifications and completed training across machine learning, cloud infrastructure, systems programming, and networking. Browse credential previews and available verification links."
+      eyebrow="Training and credentials"
+      title="Certifications"
+      description="Search by issuer or skill. Select a certificate to inspect it."
     />
-    <nav class="section-nav" aria-label="Credential categories">
-      {groups.map(([category, label]) => <a href={`#${category}`}>{label}</a>)}
-    </nav>
+    <div hidden class="credential-controls" role="search" aria-label="Filter credentials">
+      <label for="credential-search">Search credentials or issuer</label>
+      <input id="credential-search" type="search" placeholder="e.g. AWS or NVIDIA" />
+      <label for="credential-domain">Domain</label>
+      <select id="credential-domain">
+        <option value="all">All domains</option>
+        {groups.map(([category, label]) => <option value={category}>{label}</option>)}
+      </select>
+      <p id="credential-count" aria-live="polite">{certifications.length} credentials</p>
+    </div>
     {
       groups.map(([category, label]) => {
         const entries = certifications.filter((entry) => entry.category === category);
@@ -38,7 +45,7 @@ const groups = [
             id={category}
             class="credential-group"
             aria-labelledby={`${category}-title`}
-            data-reveal
+            data-credential-group={category}
           >
             <div class="credential-group__heading">
               <>
@@ -59,11 +66,68 @@ const groups = [
   </section>
 </BaseLayout>
 
+<script>
+  document.querySelector<HTMLElement>('.credential-controls')!.hidden = false;
+  const search = document.querySelector<HTMLInputElement>('#credential-search');
+  const domain = document.querySelector<HTMLSelectElement>('#credential-domain');
+  const count = document.querySelector<HTMLElement>('#credential-count');
+  const groups = document.querySelectorAll<HTMLElement>('[data-credential-group]');
+  function filterCredentials() {
+    const query = search?.value.trim().toLowerCase() ?? '';
+    let total = 0;
+    groups.forEach((group) => {
+      let visible = 0;
+      group.querySelectorAll<HTMLElement>('[data-credential]').forEach((card) => {
+        const matches =
+          (domain?.value === 'all' || domain?.value === group.dataset.credentialGroup) &&
+          (card.dataset.search ?? '').includes(query);
+        card.hidden = !matches;
+        if (matches) visible++;
+      });
+      group.hidden = visible === 0;
+      const counter = group.querySelector('.eyebrow');
+      if (counter) counter.textContent = visible === 1 ? '1 record' : visible + ' records';
+      total += visible;
+    });
+    if (count) count.textContent = `${total} ${total === 1 ? 'credential' : 'credentials'} found`;
+  }
+  search?.addEventListener('input', filterCredentials);
+  domain?.addEventListener('change', filterCredentials);
+</script>
+
 <style>
   .credentials {
     display: grid;
     gap: var(--space-6);
     padding-block: var(--space-6);
+  }
+  .credential-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .credential-controls label {
+    font-weight: 600;
+  }
+  .credential-controls input,
+  .credential-controls select {
+    padding: 0.7rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .credential-controls input {
+    flex: 1 1 15rem;
+  }
+  .credential-controls p {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+  [hidden] {
+    display: none !important;
   }
   .credential-group {
     display: grid;
@@ -82,7 +146,7 @@ const groups = [
   }
   .credential-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: var(--space-3);
   }
 

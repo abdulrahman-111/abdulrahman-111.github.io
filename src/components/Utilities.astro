@@ -1,0 +1,340 @@
+---
+import { getCollection } from 'astro:content';
+import { siteConfig } from '../data/site';
+const [projects, posts] = await Promise.all([getCollection('projects'), getCollection('blog')]);
+const entries = [
+  ...siteConfig.navigation.map((page) => ({ title: page.label, detail: 'Page', href: page.href })),
+  ...['Home', 'About', 'Credentials'].map((title, i) => ({
+    title,
+    detail: 'Page',
+    href: ['/', '/about/', '/certifications/'][i],
+  })),
+  ...projects.map((project) => ({
+    title: project.data.title,
+    detail: `Project · ${project.data.summary}`,
+    href: `/projects/${project.id}/`,
+  })),
+  ...posts
+    .filter((post) => !import.meta.env.PROD || !post.data.draft)
+    .map((post) => ({
+      title: post.data.title,
+      detail: `Article · ${post.data.description}`,
+      href: `/blog/${post.id}/`,
+    })),
+  ...siteConfig.research.map((paper, index) => ({
+    title: paper.title,
+    detail: `Research · ${paper.status}`,
+    href: `/research/#paper-${index + 1}`,
+  })),
+  ...siteConfig.experience.map((item, index) => ({
+    title: `${item.role} · ${item.organization}`,
+    detail: `Experience · ${item.period} · ${item.summary}`,
+    href: '/experience/#role-' + (index + 1),
+  })),
+];
+---
+
+<dialog class="command-search" aria-labelledby="command-search-title">
+  <div class="command-search__head">
+    <div>
+      <p class="eyebrow">Explore the portfolio</p><h2 id="command-search-title">Search</h2>
+    </div><button type="button" data-command-close aria-label="Close search">×</button>
+  </div>
+  <label for="command-query">Search projects, writing, research, and experience</label>
+  <input
+    id="command-query"
+    type="search"
+    autocomplete="off"
+    placeholder="Try Docker, pneumonia, or Linux"
+  />
+  <p class="command-search__hint">Use ↑ ↓ to move through results · Esc to close</p>
+  <p class="command-search__count" aria-live="polite"></p>
+  <ul class="command-search__results"></ul>
+</dialog>
+<script
+  type="application/json"
+  id="command-data"
+  set:html={JSON.stringify(entries).replace(/</g, '\\u003c')}
+/>
+<button class="back-to-top" type="button" aria-label="Back to top" hidden>↑</button>
+<div class="reading-progress" aria-hidden="true"><span></span></div>
+<span class="utility-announcement" aria-live="polite"></span>
+<script>
+  type Entry = { title: string; detail: string; href: string };
+  const dialog = document.querySelector<HTMLDialogElement>('.command-search');
+  const query = document.querySelector<HTMLInputElement>('#command-query');
+  const results = document.querySelector<HTMLUListElement>('.command-search__results');
+  const count = document.querySelector<HTMLElement>('.command-search__count');
+  const searchButton = document.querySelector<HTMLButtonElement>('[data-search-open]');
+  const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const tools = document.querySelector<HTMLElement>('.site-header .tools');
+  const data = document.querySelector<HTMLScriptElement>('#command-data');
+  const entries: Entry[] = data?.textContent ? JSON.parse(data.textContent) : [];
+  if (tools) tools.hidden = false;
+  let previousFocus: HTMLElement | null = null;
+  const render = () => {
+    if (!query || !results || !count) return;
+    const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const matches = entries
+      .filter((entry) =>
+        terms.every((term) => `${entry.title} ${entry.detail}`.toLowerCase().includes(term)),
+      )
+      .slice(0, 12);
+    results.replaceChildren();
+    matches.forEach((entry) => {
+      const li = document.createElement('li');
+      const link = document.createElement('a');
+      const title = document.createElement('strong');
+      const detail = document.createElement('span');
+      link.href = entry.href;
+      title.textContent = entry.title;
+      detail.textContent = entry.detail;
+      link.append(title, detail);
+      li.append(link);
+      results.append(li);
+    });
+    count.textContent = matches.length
+      ? `${matches.length} result${matches.length === 1 ? '' : 's'}`
+      : 'No results found.';
+  };
+  const open = () => {
+    if (!dialog || dialog.open) return;
+    previousFocus = document.activeElement as HTMLElement;
+    render();
+    dialog.showModal();
+    query?.focus();
+  };
+  searchButton?.addEventListener('click', open);
+  document.querySelector('[data-command-close]')?.addEventListener('click', () => dialog?.close());
+  dialog?.addEventListener('close', () => previousFocus?.focus());
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog || (event.target as Element).closest('a')) dialog.close();
+  });
+  query?.addEventListener('input', render);
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      open();
+    }
+    if (!dialog?.open) return;
+    if (event.key === 'Enter' && event.target === query) {
+      results?.querySelector('a')?.click();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    const links = Array.from(results?.querySelectorAll<HTMLAnchorElement>('a') ?? []);
+    if (!links.length) return;
+    event.preventDefault();
+    const current =
+      document.activeElement === query && event.key === 'ArrowUp'
+        ? 0
+        : links.indexOf(document.activeElement as HTMLAnchorElement);
+    links[(current + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length]?.focus();
+  });
+  const updateTheme = () => {
+    const light = document.documentElement.dataset.theme === 'light';
+    const mode = light ? 'Dark' : 'Light';
+    const label = themeButton?.querySelector('.mode');
+    if (label) label.textContent = mode;
+    themeButton?.setAttribute('aria-label', 'Switch to ' + mode.toLowerCase() + ' mode');
+    themeButton?.setAttribute('title', light ? 'Switch to dark theme' : 'Switch to light theme');
+  };
+  updateTheme();
+  themeButton?.addEventListener('click', () => {
+    document.documentElement.classList.add('switching-theme');
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => document.documentElement.classList.remove('switching-theme')),
+    );
+    const light = document.documentElement.dataset.theme !== 'light';
+    if (light) document.documentElement.dataset.theme = 'light';
+    else delete document.documentElement.dataset.theme;
+    try {
+      localStorage.setItem('portfolio-theme', light ? 'light' : 'dark');
+    } catch {
+      /* Storage is optional. */
+    }
+    updateTheme();
+  });
+  const top = document.querySelector<HTMLButtonElement>('.back-to-top');
+  const progress = document.querySelector<HTMLElement>('.reading-progress');
+  const bar = progress?.querySelector<HTMLElement>('span');
+  const article = document.querySelector<HTMLElement>('.article-prose, .project-prose');
+  const updateScroll = () => {
+    if (top) top.hidden = window.scrollY < 500;
+    if (article && bar) {
+      const rect = article.getBoundingClientRect();
+      const amount = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / rect.height));
+      bar.style.width = `${amount * 100}%`;
+    }
+  };
+  if (article && progress) progress.classList.add('is-active');
+  window.addEventListener('scroll', updateScroll, { passive: true });
+  updateScroll();
+  top?.addEventListener('click', () =>
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth',
+    }),
+  );
+  document
+    .querySelectorAll<HTMLElement>('.article-prose table, .project-prose table')
+    .forEach((table) => {
+      table.tabIndex = 0;
+    });
+  const announcement = document.querySelector<HTMLElement>('.utility-announcement');
+  article?.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((heading) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'heading-copy';
+    button.textContent = '#';
+    button.setAttribute('aria-label', `Copy link to ${heading.textContent?.trim()}`);
+    button.addEventListener('click', async () => {
+      const url = new URL(location.href);
+      url.hash = heading.id;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        if (announcement) announcement.textContent = 'Heading link copied.';
+      } catch {
+        location.hash = heading.id;
+        if (announcement) announcement.textContent = 'Link opened in the address bar.';
+      }
+    });
+    heading.append(' ', button);
+  });
+</script>
+<style>
+  .command-search {
+    width: min(42rem, calc(100% - 2rem));
+    max-height: min(80vh, 45rem);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 1rem 4rem #0008;
+  }
+  .command-search::backdrop {
+    background: #020c1bcc;
+  }
+  .command-search__head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+  }
+  .command-search__head h2 {
+    margin: 0.2rem 0 var(--space-3);
+  }
+  .command-search__head button {
+    font-size: 1.7rem;
+    border: 0;
+    color: var(--color-text);
+    background: none;
+    cursor: pointer;
+  }
+  .command-search label {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .command-search input {
+    width: 100%;
+    padding: 0.8rem;
+    color: var(--color-text);
+    background: var(--color-canvas);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    font: inherit;
+  }
+  .command-search__hint,
+  .command-search__count {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+  .command-search__results {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.3rem;
+  }
+  .command-search__results :global(li) {
+    min-width: 0;
+  }
+  .command-search__results :global(a) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.7rem;
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .command-search__results :global(a):hover,
+  .command-search__results :global(a):focus-visible {
+    background: var(--color-accent-soft);
+  }
+  .command-search__results :global(span) {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .back-to-top {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 15;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font-size: 1.3rem;
+    cursor: pointer;
+  }
+  .back-to-top[hidden] {
+    display: none;
+  }
+  .reading-progress {
+    display: none;
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    pointer-events: none;
+  }
+  .reading-progress.is-active {
+    display: block;
+  }
+  .reading-progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--color-accent);
+  }
+  .utility-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :global(.heading-copy) {
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    cursor: pointer;
+    font: inherit;
+    opacity: 0.65;
+  }
+  :global(.heading-copy:hover),
+  :global(.heading-copy:focus-visible) {
+    opacity: 1;
+  }
+</style>

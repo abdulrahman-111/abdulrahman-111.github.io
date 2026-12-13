@@ -1,0 +1,37 @@
+# Portfolio goals and assessment
+
+Baseline from the December 12 review of ac6c0ca, measured at 390 × 844. Check each target against the production build. Design scores in the review were subjective and are not performance measurements.
+
+| Priority | Visitor goal | Baseline | Acceptance criterion | Result |
+| --- | --- | --- | --- | --- |
+| P0 | Find proof of work | First project title at 2,499 px, award heading at 5,676 px | Project title before 1,400 px and award link within 844 px | 852 px and 657 px respectively |
+| P0 | Browse quickly | Home 10,774 px, first article at 1,402 px | Home under 5,400 px and first article before 844 px | 4,582 px and 695 px respectively |
+| P0 | Share a lab | URL stays on previous lab | Switch, reload and Back restore selection | Pass · direct URL, reload, Back and legacy links |
+| P0 | Evaluate projects | 11 case studies | Ownership, evidence, limitations and reproduction guidance | 11 reviewed · public source limits flagged for TaxiFlow and miniOS |
+| P1 | Explore engineering | Three homepage simulations | Dedicated playground with recovery, scheduling comparison, CLI and AI | Five labs · simulated rollback, three schedulers, terminal, recommendations and text scoring |
+| P1 | Assess background | Long About page with duplicate papers | Separate timeline and interactive research, two submitted papers | Seven roles, two first-author submissions, angle demo |
+| P1 | Recognize the author | Generic headline | Named hero, original system illustration, reduced motion and cached activity | Named hero, pausable illustration and dated public GitHub snapshot |
+| P2 | Navigate efficiently | Seven header links | Keyboard search, persistent theme, reading progress, mobile contents | Header search, light/dark switch, linked headings and disclosure navigation |
+| P2 | Verify credentials | 16 images and three downloads | Search and filter credentials, preview three PDFs | 16 previews, search by issuer or skill, domain filter, three PDFs |
+| P2 | Maintain the site | Setup notes | Authoring, architecture, performance, deployment and troubleshooting guides | README, authoring guide, media records and activity notes |
+
+Performance targets are Lighthouse performance ≥95, accessibility and SEO 100, LCP under 2.5 s, CLS under 0.1, field INP under 200 ms and initial compressed JavaScript under 75 KB. Record lab conditions separately from field data. Recheck after changes to fonts, images, navigation or interactive features.
+
+## How to repeat the assessment
+
+Run the production build and browser suite from the README. The mobile budget test in `tests/e2e/roadmap.spec.ts` checks the award, first project and homepage length at 390 × 844. Positions are measured from the top of the document after fonts settle. The original award was a separate section. Its replacement is a direct link in the achievement strip. The first project category on the gallery moved from 969 px to 483 px.
+
+On December 12 all 61 generated HTML pages fit at 320 and 1440 CSS pixels with one main landmark and one primary heading each. A separate mobile light-mode check covered the homepage, galleries, research, experience, credentials, résumé, About, playground, CityFix and the GitOps article.
+
+## Evidence still needed
+
+- Field INP needs real visitor data. No visitor tracking was added.
+- Publish project benchmarks only after recording the test inputs, hardware, commands and outputs. The FIFA and attendance results are attributed to their repositories.
+- A portrait, event photography and exact details of the judging session require original material. The hackathon story uses the team’s repository, a local capture and the documented first-place result.
+- The portfolio repository contains a README guide for other projects. Changes to external repositories are tracked separately from this site.
+
+## December 12 verification
+
+The mobile Lighthouse 12 audit used system Chromium against the static production build served on localhost. The first run scored 97 for performance. A cold run exposed a layout shift of 0.332 when the mobile menu initialized. After initializing the menu inline and preloading the heading and body fonts, the next cold run scored **98 performance, 100 accessibility, 100 best practices and 100 SEO**, with LCP 2.3 seconds, CLS 0 and total blocking time 0 ms. These are single-run lab results. The homepage's inline scripts, including JSON metadata and search data, total 7,347 bytes when individually gzipped.
+
+The local suite passed 44 unit and 90 browser tests. Recheck the score with Lighthouse mobile whenever the header, hero, font files or initial scripts change. Inspect individual runs for layout shifts even if the overall score is high.

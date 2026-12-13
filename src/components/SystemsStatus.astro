@@ -1,60 +1,119 @@
+---
+const traces = [
+  'M0 90 H64 L142 132 H186',
+  'M0 160 H80 L135 190 H180',
+  'M38 262 H86 L161 222 H201',
+  'M520 84 H445 L373 123 H315',
+  'M520 152 H440 L384 182 H330',
+  'M480 266 H429 L350 224 H317',
+];
+const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
+---
+
 <aside class="systems-status" aria-labelledby="systems-status-title">
-  <div class="systems-status__top">
-    <p id="systems-status-title"><span aria-hidden="true">●</span> Live status</p><time
-      data-cairo-clock>Cairo · Egypt</time
-    >
+  <div class="top">
+    <span id="systems-status-title">Live status</span><time data-cairo-clock>Cairo · Egypt</time>
   </div>
-  <p class="systems-status__label">CURRENT FOCUS</p>
-  <div class="systems-stage" aria-hidden="true">
-    <svg viewBox="0 0 420 180" fill="none">
-      <defs
-        ><linearGradient id="signal-color"
-          ><stop stop-color="#64ffda"></stop><stop offset="1" stop-color="#8ebcff"
-          ></stop></linearGradient
-        ></defs
+  <svg viewBox="0 0 520 306" fill="none" aria-hidden="true">
+    <defs>
+      <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"
+        ><circle cx="8" cy="8" r="1" fill="#7eb7dc" opacity=".25"></circle></pattern
       >
-      <path
-        class="signal-track"
-        d="M20 90H100L140 35H280L320 90H400M100 90L140 145H280L320 90M140 35L210 90L280 145M140 145L210 90L280 35"
-      ></path>
-      <path class="signal-flow" d="M20 90H100L140 35H280L320 90H400"></path>
-      <path class="signal-flow signal-flow--ai" d="M20 90H100L140 145H280L320 90H400"></path>
+      <radialGradient id="glow"
+        ><stop stop-color="#3587d6" stop-opacity=".38"></stop><stop
+          offset="1"
+          stop-color="#3587d6"
+          stop-opacity="0"></stop></radialGradient
+      >
+      <linearGradient id="cap" x1="0" y1="0" x2="1" y2="1"
+        ><stop stop-color="#156279"></stop><stop offset=".6" stop-color="#0a3146"></stop><stop
+          offset="1"
+          stop-color="#196677"></stop></linearGradient
+      >
+    </defs>
+    <rect width="520" height="306" fill="url(#dots)"></rect><ellipse
+      cx="260"
+      cy="160"
+      rx="248"
+      ry="155"
+      fill="url(#glow)"></ellipse>
+    {
+      traces.map((d, i) => (
+        <g stroke={layers[i % 3]}>
+          <>
+            <path d={d} opacity=".4" />
+            <path
+              class="signal-flow"
+              d={d}
+              stroke-width="2"
+              style={'animation-delay:-' + i * 0.51 + 's'}
+            />
+          </>
+        </g>
+      ))
+    }
+    {
+      layers.map((color, i) => (
+        <g
+          transform={'translate(260 ' + (205 - i * 46) + ')'}
+          stroke={color}
+          stroke-linejoin="round"
+        >
+          <path d="M-124 0v16L0 82l124-66V0" fill="#0d1d38" />
+          <path
+            d="M-124 0 0-66 124 0 0 66Z"
+            fill={i === 2 ? 'url(#cap)' : '#122946'}
+            stroke-width="1.6"
+          />
+          <path d="M0 66V82M-112 13l52 28" opacity=".6" />
+          {[0, 1, 2, 3].map((n) => (
+            <circle cx={99 - n * 8} cy={21 + n * 4.3} r="1.65" fill={color} />
+          ))}
+        </g>
+      ))
+    }
+    <g transform="translate(260 111) scale(1 .54) rotate(-45)" stroke="#83ffe4" stroke-width="2">
+      <rect x="-48" y="-48" width="96" height="96" rx="12" fill="#0e283c"></rect>
       {
-        [
-          [100, 90],
-          [140, 35],
-          [280, 35],
-          [210, 90],
-          [140, 145],
-          [280, 145],
-          [320, 90],
-        ].map(([cx, cy]) => <circle cx={cx} cy={cy} r="5" />)
+        [0, 90, 180, 270].map((a) => (
+          <g transform={'rotate(' + a + ')'}>
+            {[-30, -15, 0, 15, 30].map((x) => (
+              <path d={'M' + x + ' -49v-13'} />
+            ))}
+          </g>
+        ))
       }
-      <text x="210" y="94" text-anchor="middle">AG</text>
-    </svg>
-    <span class="stage-label stage-label--cloud">CI/CD → Kubernetes</span><span
-      class="stage-label stage-label--ai">Data → Model → Evaluation</span
+      {
+        [-24, 0, 24].map((x) =>
+          [-18, 18].map((y) => <path d={'M-25 ' + x + ' L0 ' + y + ' L25 ' + x} opacity=".7" />),
+        )
+      }
+      {
+        [-24, 0, 24].map((y) => (
+          <g fill="#b2fff3">
+            <>
+              <circle cx="-25" cy={y} r="4" />
+              <circle cx="25" cy={y} r="4" />
+            </>
+          </g>
+        ))
+      }
+      <circle cy="-18" r="5" fill="#50ffe1"></circle><circle cy="18" r="5" fill="#50ffe1"></circle>
+    </g>
+    <g font-size="12" font-family="monospace" letter-spacing="1.4"
+      ><text x="38" y="65" fill="#69ffdc">INFERENCE</text><text x="388" y="210" fill="#85cbff"
+        >RUNTIME</text
+      ><text x="38" y="248" fill="#c8acff">COMPUTE</text></g
     >
-  </div>
-  <div class="focus-row">
-    <span class="focus-dot" aria-hidden="true"></span><div>
-      <h2>DevOps Engineer</h2><p>Azouz Tech Group · infrastructure & delivery</p>
-    </div>
-  </div>
-  <div class="focus-row">
-    <span class="focus-dot focus-dot--ai" aria-hidden="true"></span><div>
-      <h2>AI research</h2><p>Nile University · image analysis & visual attention</p>
-    </div>
-  </div>
-  <div class="systems-status__bottom">
-    <a href="/about/#experience">Experience and background →</a><button
+  </svg>
+  <div class="bottom">
+    <a href="/playground/">Try the playground →</a><button
       type="button"
       data-motion-toggle
       hidden
       aria-pressed="false">Pause animation</button
     >
   </div>
-  <p class="status-note">Live Cairo clock · work focus updated December 2026</p>
 </aside>
 <script>
   const panel = document.querySelector<HTMLElement>('.systems-status');
@@ -96,153 +155,115 @@
 <style>
   .systems-status {
     min-width: 0;
-    padding: 1.5rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 1.25rem;
-    background: linear-gradient(145deg, #142b46, #0d2038);
-    box-shadow: 0 1.5rem 4rem #020c1b40;
-  }
-  .systems-status__top,
-  .systems-status__bottom {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-  }
-  .systems-status__top p {
-    margin: 0;
-    font-weight: 700;
-  }
-  .systems-status__top span {
-    color: var(--color-accent);
-    margin-right: 0.4rem;
-  }
-  time,
-  .systems-status__label,
-  .status-note {
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-    font-family: var(--font-mono);
-  }
-  .systems-status__label {
-    margin: 1.5rem 0 0;
-    letter-spacing: 0.12em;
-  }
-  .systems-stage {
-    position: relative;
-    margin-block: 0.5rem 1.5rem;
-    padding-block: 1rem;
+    border: 1px solid #2c4666;
+    border-radius: 1.2rem;
+    background: linear-gradient(130deg, #0d2138, #091426);
+    color: #dbefff;
+    box-shadow: 0 1rem 4rem #02071820;
     overflow: hidden;
   }
   svg {
     width: 100%;
     display: block;
-    overflow: visible;
   }
-  .signal-track {
-    stroke: #345170;
-    stroke-width: 1;
-  }
-  .signal-flow {
-    stroke: url(#signal-color);
-    stroke-width: 2;
-    stroke-dasharray: 24 420;
-    animation: none;
-  }
-  :global(.has-js) .signal-flow {
-    animation: signal 4s linear infinite;
-  }
-  .signal-flow--ai {
-    animation-delay: -2s;
-  }
-  circle {
-    fill: #0d2038;
-    stroke: #64ffda;
-    stroke-width: 2;
-  }
-  text {
-    fill: #e6f1ff;
-    font-size: 16px;
-    font-weight: 700;
-  }
-  .stage-label {
-    position: absolute;
-    font: 0.7rem var(--font-mono);
-    padding: 0.35rem 0.5rem;
-    border: 1px solid #345170;
-    border-radius: 0.4rem;
-    background: #0d2038;
-  }
-  .stage-label--cloud {
-    top: 0;
-    left: 0;
-    color: var(--color-accent);
-  }
-  .stage-label--ai {
-    bottom: 0;
-    right: 0;
-    color: #8ebcff;
-  }
-  .focus-row {
+  .top,
+  .bottom {
     display: flex;
-    align-items: start;
-    gap: 0.75rem;
-    padding: 1rem 0;
-    border-top: 1px solid var(--color-border);
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.9rem 1.2rem;
+    font: 500 0.78rem var(--font-mono);
+    flex-wrap: wrap;
   }
-  .focus-dot {
+  .top {
+    border-bottom: 1px solid #273d58;
+  }
+  .top span:before {
+    content: '';
+    display: inline-block;
     width: 0.5rem;
     height: 0.5rem;
-    flex-shrink: 0;
-    margin-top: 0.6rem;
-    background: var(--color-accent);
+    background: #42f5c8;
     border-radius: 50%;
+    margin-right: 0.6rem;
+    box-shadow: 0 0 0.8rem #42f5c880;
   }
-  .focus-dot--ai {
-    background: #8ebcff;
+  .bottom {
+    border-top: 1px solid #273d58;
+    padding-block: 0.4rem;
   }
-  h2 {
-    margin: 0;
-    font-size: 1rem;
+  .bottom a {
+    color: #70ffdf;
+    text-decoration: none;
+    line-height: 2.7;
   }
-  .focus-row p {
-    margin: 0.25rem 0 0;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
+  .bottom button {
+    color: #bdd0ec;
+    font: inherit;
+    font-size: 0.7rem;
+    background: none;
+    border: 0;
+    padding: 0.65rem 0;
   }
-  .systems-status__bottom a {
-    color: var(--color-accent);
-    font-size: 0.875rem;
+  :global(.has-js) .signal-flow {
+    stroke-dasharray: 14 280;
+    animation: flow 3.5s linear infinite;
   }
-  button {
-    padding: 0.4rem 0.6rem;
-    min-height: 2.75rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0.4rem;
-    background: transparent;
-    color: var(--color-text);
-    font-size: 0.75rem;
-    cursor: pointer;
-  }
-  .status-note {
-    margin: 1rem 0 0;
-    font-size: 0.65rem;
-  }
-  .is-paused .signal-flow,
-  .is-outside .signal-flow {
+  .systems-status:is(.is-paused, .is-outside) .signal-flow {
     animation-play-state: paused;
   }
-  @keyframes signal {
+  @keyframes flow {
     to {
-      stroke-dashoffset: -444;
+      stroke-dashoffset: -294;
+    }
+  }
+  @media (max-width: 54rem) {
+    .systems-status {
+      position: relative;
+    }
+    .top,
+    .bottom {
+      position: absolute;
+      left: 0;
+      padding: 0.65rem 0.8rem;
+      border: 0;
+      display: grid;
+      font-size: 0.72rem;
+    }
+    .top {
+      top: 0;
+    }
+    .bottom {
+      bottom: 0;
+    }
+    .bottom button {
+      padding: 0.2rem 0;
+      text-align: left;
+    }
+    .bottom a {
+      line-height: 1.4;
+    }
+    svg {
+      height: 152px;
+      width: 58%;
+      margin-left: auto;
+    }
+    svg text {
+      display: none;
+    }
+  }
+  @media (max-width: 23rem) {
+    svg {
+      width: 51%;
+    }
+    .bottom a {
+      font-size: 0.65rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     :global(.has-js) .signal-flow {
       animation: none;
-      stroke-dasharray: none;
-      opacity: 0.4;
     }
     button {
       display: none;

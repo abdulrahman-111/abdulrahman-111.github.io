@@ -36,7 +36,7 @@ A team-built delivery platform for a MERN e-commerce application. The workflow c
 4. **Runtime:** Kubernetes namespaces organize workloads, and Horizontal Pod Autoscaling controls replica scaling.
 5. **Operations:** Prometheus, Grafana, and Loki provide metrics, dashboards, and logs. Sealed Secrets stores encrypted secret manifests in the delivery workflow.
 
-A post-sync hook initializes the MongoDB replica set after deployment. This step separates declarative workload creation from database-topology initialization.
+An Argo CD post-sync job waits for a MongoDB primary before seeding application data.
 
 ## My contribution
 
@@ -50,6 +50,8 @@ The self-managed cluster exposes Kubernetes networking and control-plane behavio
 
 ## Validation and scope
 
-The project demonstrates an integrated delivery workflow, including quality checks, GitOps synchronization, and operational visibility. It does not report a measured availability target, deployment-frequency improvement, or recovery-time benchmark. The case study describes the implemented platform rather than an independently benchmarked production service.
+Start with the [backend Jenkinsfile](https://github.com/nhahub/NHA-4-147/blob/main/backend/Jenkinsfile) and follow the image tag into Git. Then inspect the [MongoDB seed job](https://github.com/nhahub/NHA-4-147/blob/main/k8s/k8s/mongo/seed-job.yaml). The seed command uses `|| true`, so a successful job alone cannot confirm that the data was written.
 
-[Read the delivery-pipeline article](/blog/from-terraform-to-gitops/) for the infrastructure, build, release, and runtime responsibilities.
+Reproducing the deployment requires AWS resources and a configured cluster. I haven’t measured deployment frequency or recovery time.
+
+[Read the pipeline walkthrough](/blog/from-terraform-to-gitops/) or [try a simulated failure](/playground/?lab=pipeline#sandbox).
