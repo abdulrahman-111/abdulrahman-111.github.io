@@ -27,7 +27,8 @@ const selected = [
     'I built the facial-expression classifier and the SQLite layer for a classroom prototype.',
   ],
 ] as const;
-const posts = getPublishedEntries(await getCollection('blog'), import.meta.env.PROD).slice(0, 3);
+const allPosts = getPublishedEntries(await getCollection('blog'), import.meta.env.PROD);
+const posts = allPosts.slice(0, 3);
 ---
 
 <BaseLayout title={site.name + ' — ' + site.role} description={site.description}>
@@ -44,8 +45,8 @@ const posts = getPublishedEntries(await getCollection('blog'), import.meta.env.P
         <h1 id="hero-title">Abdulrahman <br />Gomaa Hassan</h1>
         <p class="role">DevOps Engineer <span>&amp;</span> AI Researcher</p>
         <p class="summary">
-          I automate deployments at Azouz Tech Group. At Nile University, I study how image
-          enhancement affects pneumonia detection.
+          I automate deployments at Azouz Tech Group. I also build Linux tools in C and work as a
+          research assistant at Nile University.
         </p>
         <div class="hero__actions">
           <a class="button-link button-link--primary" href="/projects/">Explore work →</a><a
@@ -60,7 +61,7 @@ const posts = getPublishedEntries(await getCollection('blog'), import.meta.env.P
   <div class="home page-shell">
     <nav class="audience-paths" aria-label="Explore by interest">
       <a href="/projects/"><b>{projects.length}</b> Projects</a>
-      <a href="/research/"><b>{site.research.length}</b> Submitted papers</a>
+      <a href="/blog/"><b>{allPosts.length}</b> Articles</a>
       <a href="/projects/cityfix/" class="award" aria-label="1st Place SolveThe17 2.0"
         ><b>1st</b> SolveThe17 2.0</a
       >
@@ -142,22 +143,17 @@ const posts = getPublishedEntries(await getCollection('blog'), import.meta.env.P
         }<a href="/experience/">Experience & internships →</a>
       </section>
       <section>
-        <p class="eyebrow">Research</p><h2>First-author manuscripts</h2>{
-          site.research.map((paper, i) => (
-            <div class="item">
-              <>
-                <a href={'/research/#paper-' + (i + 1)}>
-                  {i === 0
-                    ? 'Image enhancement and pneumonia detection'
-                    : 'Modeling circular data with a wrapped distribution'}
-                </a>
-                <p>
-                  {paper.status} · {paper.year}
-                </p>
-              </>
-            </div>
-          ))
-        }<a href="/research/#research">Read research details</a>
+        <p class="eyebrow">Systems programming</p><h2>From shell to CPU</h2>
+        <div class="item">
+          <a href="/projects/road-to-my-own-shell/">Unix shell in C →</a><p>
+            How a shell starts a process and redirects its output.
+          </p>
+        </div>
+        <div class="item">
+          <a href="/projects/rv32i-minios/">RV32I and miniOS →</a><p>
+            The CPU is complete. I’m studying scheduling for miniOS.
+          </p>
+        </div>
       </section>
     </div>
     <Activity />

@@ -5,3 +5,5 @@ The Pages workflow refreshes `src/data/activity.json` on pushes, manual runs, an
 The chart counts events returned by GitHub's public events API, not contributions or private activity. It shows 35 calendar days ending on the snapshot date, using at most the latest 100 public events; older events may be missing. Its date is fixed to the snapshot so a stale cache is apparent.
 
 Actions caches the last generated snapshot across builds. If the API is unavailable or rate limited, the script keeps that snapshot; on a first failure the checked-in public snapshot remains visible with its original date. Local builds use the checked-in data unless `node scripts/fetch-activity.mjs` is run. Set `GITHUB_TOKEN` in the environment if authenticated API limits are needed. The workflow cache is best-effort and may expire under GitHub's cache retention policy.
+
+The commit link is limited to reviewed public projects listed in `scripts/fetch-activity.mjs`. Show its short SHA and date. Keep commit subjects and unreviewed project names out of the automatic refresh.

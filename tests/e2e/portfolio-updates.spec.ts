@@ -19,18 +19,11 @@ test('visitors can browse new projects by area and reach their source', async ({
   );
 });
 
-test('award and submitted research stay discoverable from the homepage', async ({ page }) => {
+test('award stays discoverable from the homepage', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: /1st Place SolveThe17/ }).click();
   await expect(page).toHaveURL(/\/projects\/cityfix\/$/);
   await expect(page.locator('main')).toContainText('first place');
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Read research details' }).click();
-  await expect(page.locator('#research article')).toHaveCount(2);
-  await expect(page.locator('#research .status-label')).toHaveText([
-    'Submitted · Journal manuscript · 2026',
-    'Submitted · Journal manuscript · 2026',
-  ]);
 });
 
 test('new projects communicate prototype and public-source limits', async ({ page }) => {

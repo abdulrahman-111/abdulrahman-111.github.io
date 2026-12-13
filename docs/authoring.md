@@ -54,7 +54,7 @@ Add a `.md` or `.mdx` file under `src/content/blog/`. Supply `title`, `descripti
 ## Assets and data
 
 - Project media records live in `src/data/project-media.json`; files live under `public/projects/`. Supply meaningful alt text, dimensions, a truthful caption and kind, and a thumbnail where available. Record source revision, capture method, and limitations in [project-media.md](project-media.md). Prefer optimized WebP captures and retain the original aspect ratio.
-- Site identity, experience, education, research, and résumé records live in `src/data/site.ts`; credential metadata lives in `src/data/certifications.json`. Do not publish private identifiers or unredacted certificates.
+- Site identity, experience, education, and résumé records live in `src/data/site.ts`; credential metadata lives in `src/data/certifications.json`. Do not publish private identifiers or unredacted certificates.
 - The complete résumé source is `docs/resume/master-cv.tex`. With `pdflatex` installed, run `python scripts/build-resumes.py` to regenerate the PDFs in `public/resume/`. `scripts/build-certificate-previews.mjs` uses an explicit allowlist of redacted source previews; it does not publish source PDFs.
 - Homepage and mobile documentation screenshots belong at `docs/screenshots/home.webp` and `docs/screenshots/mobile.webp`. Keep them representative of the current design.
 
@@ -80,4 +80,4 @@ Change semantic tokens in `src/styles/tokens.css` for both palettes. Space Grote
 
 Use the keyboard to open search with Ctrl or Command + K. Check arrow keys, Enter, Escape and return focus. Test navigation in a fresh session with reduced motion. The opening sequence should run once in a normal session and stay hidden for reduced motion. The homepage circuit pauses outside the viewport.
 
-The homepage shortlist is curated in `src/pages/index.astro`. The gallery sorts within engineering areas. Check each lab URL after switching, refreshing and going back. Use the angle illustration to explain circular data without implying that it plots a manuscript result.
+The homepage shortlist is curated in `src/pages/index.astro`. The gallery sorts within engineering areas. Check each lab URL after switching, refreshing and going back. Only add a paper after publication, with a public publisher link. Keep unpublished work out of the repository, including PDFs, metadata and screenshots.

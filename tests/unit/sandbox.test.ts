@@ -67,6 +67,12 @@ describe('expanded playground simulations', () => {
     expect(portfolioCommand(' HELP ')).toContain('Commands:');
     expect(portfolioCommand('rm -rf /')).toContain('Unknown command');
     expect(portfolioCommand('clear')).toBe('');
+    expect(portfolioCommand('research')).toContain('Unknown command');
+    expect(portfolioCommand('help')).not.toContain('research');
+    expect(portfolioCommand('projects --devops')).toContain(
+      '/projects/end-to-end-devops-pipeline/',
+    );
+    expect(portfolioCommand('achievements')).not.toContain('/research/');
   });
   it('counts only known words in the illustrative classifier', () => {
     expect(classifySample('Helpful, easy, but slow')).toEqual({

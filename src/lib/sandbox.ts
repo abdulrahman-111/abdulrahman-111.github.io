@@ -128,14 +128,13 @@ export function simulatePipeline(failure: 'none' | 'tests' | 'health') {
 export function portfolioCommand(input: string): string {
   const command = input.trim().toLowerCase();
   const responses: Record<string, string> = {
-    help: 'Commands: help, whoami, about, experience, achievements, projects, projects --devops, research, contact, clear',
-    whoami: 'Abdulrahman — software engineer and research assistant.',
-    experience: 'Research assistant at Nile University; explore /about/#experience.',
-    achievements: 'Explore research and certifications at /research/ and /certifications/.',
+    help: 'Commands: help, whoami, about, experience, achievements, projects, projects --devops, contact, clear',
+    whoami: 'Abdulrahman — software engineer focused on systems, DevOps, and applied AI.',
+    experience: 'Explore experience at /about/#experience.',
+    achievements: 'Explore certifications at /certifications/.',
     'projects --devops': 'Explore the delivery pipeline at /projects/end-to-end-devops-pipeline/.',
     about: 'Abdulrahman builds software across systems, DevOps, and applied AI.',
     projects: 'Explore projects at /projects/',
-    research: 'Explore research at /research/',
     contact: 'Find contact details on the home page at /#contact.',
     clear: '',
   };

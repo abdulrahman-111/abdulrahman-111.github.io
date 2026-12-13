@@ -30,9 +30,20 @@ try {
     get(`/users/${user}/events/public?per_page=100`),
     get(`/repos/${user}/${repository}/actions/workflows/deploy.yml/runs?status=success&per_page=1`),
   ]);
-  // The latest pushed public repository may be empty; try subsequent repositories.
+  // Never syndicate unreviewed repository names or free-form commit messages.
+  const featured = new Set([
+    repository,
+    'DarSak',
+    'cityFix',
+    'Road-to-my-own-shell',
+    'Smart-Attendance-System',
+    'Warsha_hub',
+    'NHA-4-147',
+  ]);
   let recentCommit = null;
-  for (const repo of repos.filter((item) => !item.fork && !item.archived).slice(0, 5)) {
+  for (const repo of repos
+    .filter((item) => featured.has(item.name) && !item.fork && !item.archived)
+    .slice(0, 5)) {
     try {
       const commits = await get(
         `/repos/${user}/${encodeURIComponent(repo.name)}/commits?per_page=1`,
@@ -40,7 +51,7 @@ try {
       if (commits[0]) {
         recentCommit = {
           repository: repo.name,
-          message: commits[0].commit.message.split('\n')[0],
+          message: `View commit ${commits[0].sha.slice(0, 7)}`,
           url: commits[0].html_url,
           date: commits[0].commit.committer.date,
         };

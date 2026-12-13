@@ -20,7 +20,7 @@ This curiosity eventually led me to write my **first Linux utility**, called `my
 
 Before writing any code, my view of Linux commands and the shell was unclear. But after experimenting, I finally understood:
 
-- A **command** in Linux is basically just a **program**. It could be written in C, Python, or even Bash itself. If it’s compiled or interpreted correctly and placed in the right location (like `/usr/bin`), the shell can run it just by typing its name—no file extensions are required.
+- A **command** can be an external program written in C, Python, or Bash, or a shell built-in such as `cd`. An executable in a directory on `PATH` can be run by name; Linux does not require a file extension.
 - The **shell** (like Bash or Zsh) is itself a program. It:
   1. Takes your command as input.
   2. Tokenizes it into a command name, options, and arguments.
@@ -64,7 +64,7 @@ int main() {
 }
 ```
 
-It worked, but only for one file and with some obvious limitations.
+This was my first attempt, but it has a serious bug: `read` does not add a null terminator, so `strlen` can read beyond the bytes received. It also ignores read errors and short writes.
 
 ## Step 2: improving it—`mycat` with command-line arguments
 
@@ -110,13 +110,13 @@ Now I could do:
 ./mycat file1.txt file2.txt
 ```
 
-and it would print them just like the real `cat`.
+and it would print their contents. This learning version still needs a loop for short writes and should return a failure status after an `open` or `read` error. Unlike `cat`, it requires a filename.
 
 ## What I learned
 
 Writing `mycat` taught me several things:
 
-- **Commands = programs:** They can be written in any language and don’t need file extensions in Linux.
+- **Commands:** External programs can be written in many languages and don’t need file extensions in Linux; shells also have built-ins.
 - **Shell vs. kernel:** The shell is just a program; the kernel actually runs the process.
 - **System calls:** Functions like `open`, `read`, `write`, and `close` talk directly to the kernel.
 
