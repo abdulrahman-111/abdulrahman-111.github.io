@@ -34,7 +34,12 @@
         data-pipeline-stages
       >
         <li>Commit</li><li>Tests</li><li>Image</li><li>GitOps</li><li>Deploy</li><li>Healthy</li>
-      </ol><p role="status" data-pipeline-status>
+      </ol><p class="trace-hint">After a run, select a stage to inspect its trace.</p><p
+        data-pipeline-detail
+        aria-live="polite"
+      >
+        Stage details will appear here.
+      </p><p role="status" data-pipeline-status>
         Choose a scenario, then run the simulation.
       </p><button type="button" data-rollback hidden>Roll back release</button><p
         data-pipeline-log
@@ -120,7 +125,16 @@
         execute shell commands.
       </p>
     </div><div class="lab-workbench">
-      <p>Type <code>help</code> to get started.</p><form data-terminal-form>
+      <p>Type <code>help</code> to get started. Use ↑ and ↓ for command history.</p><div
+        class="terminal-suggestions"
+        aria-label="Suggested commands"
+      >
+        <button type="button" data-terminal-suggestion="help">help</button>
+        <button type="button" data-terminal-suggestion="projects">projects</button>
+        <button type="button" data-terminal-suggestion="projects --devops">projects --devops</button
+        >
+        <button type="button" data-terminal-suggestion="contact">contact</button>
+      </div><form data-terminal-form>
         <label for="terminal-command">Command</label><input
           id="terminal-command"
           autocomplete="off"
@@ -204,11 +218,28 @@
       const items = [...stages.querySelectorAll('li')];
       const healthFailed = lab.querySelector<HTMLInputElement>('[data-fail-health]')!.checked;
       const failure = failed ? 'tests' : healthFailed ? 'health' : 'none';
+      const details = [
+        'Commit: the proposed change enters the pipeline.',
+        'Tests: the quality gate checks the change before an image can be built.',
+        'Image: a versioned application image is prepared.',
+        'GitOps: the desired release version is recorded for deployment.',
+        'Deploy: the new version is rolled out to the environment.',
+        'Healthy: a health probe checks the running release.',
+      ];
+      lab.querySelector('[data-pipeline-detail]')!.textContent =
+        'Select a stage to inspect its trace.';
       simulatePipeline(failure).forEach((stage, index) => {
         const item = items[index];
         if (!item) return;
         item.dataset.state = stage.state;
-        item.textContent = `${stage.name} · ${stage.state}`;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = `${stage.name} · ${stage.state}`;
+        button.addEventListener('click', () => {
+          lab.querySelector('[data-pipeline-detail]')!.textContent =
+            `${details[index]} Result: ${stage.state}.`;
+        });
+        item.replaceChildren(button);
       });
       lab.querySelector('[data-pipeline-status]')!.textContent = failed
         ? 'Tests failed. Image, GitOps, deployment, and health checks are blocked; the previous release stays in place.'
@@ -291,17 +322,65 @@
       .querySelectorAll('[data-burst], [data-arrival]')
       .forEach((input) => input.addEventListener('input', updateSchedule));
     lab.querySelector('#algorithm')!.addEventListener('change', updateSchedule);
+    const terminalInput = lab.querySelector<HTMLInputElement>('#terminal-command')!;
+    const terminalOutput = lab.querySelector<HTMLElement>('[data-terminal-output]')!;
+    const terminalHistory: string[] = [];
+    let historyIndex = 0;
+    let draft = '';
+    const runCommand = (command: string) => {
+      command = command.trim();
+      if (!command) return;
+      terminalHistory.push(command);
+      historyIndex = terminalHistory.length;
+      draft = '';
+      if (command.toLowerCase() === 'clear') terminalOutput.replaceChildren();
+      else {
+        terminalOutput.append(document.createTextNode(`$ ${command}\n`));
+        const response = portfolioCommand(command);
+        // Link only fixed, local paths returned by the command dictionary.
+        const paths = [
+          '/projects/end-to-end-devops-pipeline/',
+          '/projects/',
+          '/about/#experience',
+          '/certifications/',
+          '/#contact',
+        ];
+        const pattern =
+          /(\/projects\/end-to-end-devops-pipeline\/|\/projects\/|\/about\/#experience|\/certifications\/|\/#contact)/g;
+        response.split(pattern).forEach((part) => {
+          if (paths.includes(part)) {
+            const link = document.createElement('a');
+            link.href = part;
+            link.textContent = part;
+            terminalOutput.append(link);
+          } else terminalOutput.append(document.createTextNode(part));
+        });
+        terminalOutput.append(document.createTextNode('\n'));
+        terminalOutput.scrollTop = terminalOutput.scrollHeight;
+      }
+      terminalInput.value = '';
+    };
     lab
       .querySelector<HTMLFormElement>('[data-terminal-form]')!
       .addEventListener('submit', (event) => {
         event.preventDefault();
-        const input = lab.querySelector<HTMLInputElement>('#terminal-command')!;
-        const output = lab.querySelector<HTMLElement>('[data-terminal-output]')!;
-        const command = input.value.trim();
-        if (command.toLowerCase() === 'clear') output.textContent = '';
-        else output.textContent += `$ ${command}\n${portfolioCommand(command)}\n`;
-        input.value = '';
+        runCommand(terminalInput.value);
       });
+    terminalInput.addEventListener('keydown', (event) => {
+      if (!terminalHistory.length || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+      event.preventDefault();
+      if (event.key === 'ArrowUp') {
+        if (historyIndex === terminalHistory.length) draft = terminalInput.value;
+        historyIndex = Math.max(0, historyIndex - 1);
+      } else historyIndex = Math.min(terminalHistory.length, historyIndex + 1);
+      terminalInput.value = terminalHistory[historyIndex] ?? draft;
+    });
+    lab.querySelectorAll<HTMLButtonElement>('[data-terminal-suggestion]').forEach((button) => {
+      button.addEventListener('click', () => {
+        runCommand(button.dataset.terminalSuggestion!);
+        terminalInput.focus();
+      });
+    });
     const analyze = () => {
       const result = classifySample(lab.querySelector<HTMLTextAreaElement>('#ai-text')!.value);
       lab.querySelector('[data-ai-result]')!.textContent =
@@ -458,6 +537,15 @@
     border: 1px solid var(--color-border-strong);
     border-radius: 0.5rem;
     font-size: 0.8rem;
+  }
+  .pipeline-stages li button {
+    width: 100%;
+    text-align: left;
+  }
+  .terminal-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
   [data-state='passed'] {
     color: var(--color-accent);

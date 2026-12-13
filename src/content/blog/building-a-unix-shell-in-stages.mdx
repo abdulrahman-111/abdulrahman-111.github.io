@@ -134,7 +134,9 @@ if (dup2(fd, STDOUT_FILENO) < 0) {
     _exit(1);
 }
 
-close(fd);
+if (fd != STDOUT_FILENO) {
+    close(fd);
+}
 ```
 
 The choice between truncation and append is semantic, not cosmetic. Input redirection needs read access; output creation needs an explicit mode; a failed `open()` must prevent `exec`. When multiple redirections are supported, their application order can change the result.
@@ -170,12 +172,10 @@ System-call failures can be difficult to force, but their branches still deserve
 
 ## Know what the staged shell intentionally omits
 
-A learning shell gains clarity by narrowing scope. Pipelines require multiple children and careful closing of pipe ends. Job control requires process groups, terminal ownership, and signal coordination. Full quoting and expansion rules require a richer grammar. Command history and completion add interactive state.
+Pipelines require several child processes and careful closing of pipe ends. Job control adds process groups, terminal ownership, and signals. I’d test descriptor handling before introducing either feature.
 
-Those are natural later topics, but adding them prematurely can hide whether the core parent/child and descriptor model is sound. Leaving those features out keeps the parent/child and descriptor behavior easier to inspect.
+## A small test for redirection
 
-Each stage can add a data structure and failure policy for the responsibility it introduces.
+Run `echo hello > note.txt`, then `cat note.txt`. The first command should write to the file. The second should print `hello` to the terminal. If the next prompt also ends up in the file, the shell has kept the redirected output open on its own standard output.
 
-## Conclusion
-
-The stages make it possible to test parsing, parent-shell state, child execution, and descriptor handling separately. For each command, the key questions are which process owns the work and which state must survive it.
+[Watch the shell session](/projects/road-to-my-own-shell/#demo-heading) to see the commands and their output.

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const representativeRoutes = [
   '/',
   '/projects/',
-  '/research/',
+  '/projects/cityfix/',
   '/projects/rv32i-minios/',
   '/projects/smart-attendance-system/',
   '/projects/fifa-career-mode-ai-assistant/',

@@ -1,6 +1,6 @@
 # Abdulrahman Gomaa Hassan · Engineering portfolio
 
-Abdulrahman Gomaa Hassan’s portfolio and engineering blog, built with Astro, TypeScript, local Markdown/MDX, and project-owned CSS. It publishes static pages for projects, writing, experience, research, credentials, and interactive educational labs.
+Abdulrahman Gomaa Hassan’s portfolio and engineering blog, built with Astro, TypeScript, local Markdown/MDX, and project-owned CSS. It publishes static pages for projects, writing, experience, credentials, and interactive educational labs.
 
 ![Homepage](docs/screenshots/home.webp)
 [Light mode](docs/screenshots/light.webp) · [Mobile layout](docs/screenshots/mobile.webp) · [Live site](https://abdulrahman-111.github.io/)

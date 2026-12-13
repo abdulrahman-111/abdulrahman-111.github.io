@@ -55,26 +55,11 @@ test('project areas and all case studies remain available without JavaScript', a
   await context.close();
 });
 
-test('research is reachable from primary navigation and retains submitted status', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test('unpublished work is absent from navigation and search', async ({ page, request }) => {
   await page.goto('/');
-  await page
-    .getByRole('navigation', { name: 'Primary navigation' })
-    .getByRole('link', { name: 'Research', exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/research\/$/);
-  await expect(page.locator('#research article')).toHaveCount(2);
-  await expect(page.locator('#research .status-label')).toHaveText([
-    'Submitted · Journal manuscript · 2026',
-    'Submitted · Journal manuscript · 2026',
-  ]);
-  await expect(
-    page
-      .getByRole('navigation', { name: 'Primary navigation' })
-      .getByRole('link', { name: 'Research', exact: true }),
-  ).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('a[href*="/research/"]')).toHaveCount(0);
+  expect(await page.content()).not.toMatch(/manuscript|submitted paper|\/research\//i);
+  expect((await request.get('/research/')).status()).toBe(404);
 });
 
 test('case-study contents and breadcrumbs keep readers oriented', async ({ page }) => {

@@ -28,3 +28,10 @@ Images have 640px thumbnails and full-size WebP previews. The complete project i
 - Convert captures to WebP with dimensions retained; smaller variants are thumbnails.
 
 Reference design: [Ziad-7 portfolio](https://github.com/Ziad-7/Ziad-7.github.io). The visual concept informed the original opening sequence, focus visualization, and educational sandbox; its code and personal content were not copied.
+
+## Silent walkthroughs
+
+The recordings use the same source revisions listed above. Both use native video controls, a WebP poster, no automatic playback and a nearby text description.
+
+- CityFix runs locally from `apps/web`. Start the development server, open `/smart-bin` in English, raise the fill slider from 45% to 90% and select **Empty the bin**. The alert begins at 80%. The clip uses browser frames from this simulation.
+- For the shell replay, compile `gcc -Dmicroshell_main=main micro_shell.c -o shell` and start it in a disposable directory. Run `pwd`, `echo hello > note.txt`, `cat note.txt`, then `exit`. The replay renders the captured terminal text with typing delays for readability. It preserves the Nano prompt printed by the Micro source.

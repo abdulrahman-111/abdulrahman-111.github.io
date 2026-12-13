@@ -38,15 +38,11 @@ def focused_document(source, focus, project_titles):
         'Professional and Teaching Experience',
         'Research Experience',
         'Internships and Professional Training',
-        'Research',
         'Selected Projects',
         'Leadership and Service',
         'Certifications and Languages',
         'Technical Skills',
     ]
-    if 'AI research' in focus:
-        order.remove('Research')
-        order.insert(1, 'Research')
     return header + ''.join(r'\section*{' + name + '}' + sections[name] for name in order) + r'\end{document}'
 
 
@@ -56,7 +52,7 @@ def main():
         'master-cv': source,
         'ml-ai-resume': focused_document(
             source,
-            'Computer Engineering undergraduate focused on applied AI research, computer vision, NLP, and reproducible ML delivery. Research Assistant at Nile University and DevOps Engineer at Azouz Tech Group, with two first-author submitted journal manuscripts.',
+            'Computer Engineering undergraduate focused on applied AI research, computer vision, NLP, and reproducible ML delivery. Research Assistant at Nile University and DevOps Engineer at Azouz Tech Group, with experience in research and platform delivery.',
             ['AI-Powered Customer Complaint Analyzer', 'TaxiFlow', 'Smart Attendance System', 'FIFA Career Mode AI Assistant', 'CityFix / CityCycle'],
         ),
         'devops-cloud-resume': focused_document(

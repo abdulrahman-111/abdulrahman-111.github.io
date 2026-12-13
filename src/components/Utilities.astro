@@ -21,11 +21,6 @@ const entries = [
       detail: `Article · ${post.data.description}`,
       href: `/blog/${post.id}/`,
     })),
-  ...siteConfig.research.map((paper, index) => ({
-    title: paper.title,
-    detail: `Research · ${paper.status}`,
-    href: `/research/#paper-${index + 1}`,
-  })),
   ...siteConfig.experience.map((item, index) => ({
     title: `${item.role} · ${item.organization}`,
     detail: `Experience · ${item.period} · ${item.summary}`,
@@ -40,12 +35,12 @@ const entries = [
       <p class="eyebrow">Explore the portfolio</p><h2 id="command-search-title">Search</h2>
     </div><button type="button" data-command-close aria-label="Close search">×</button>
   </div>
-  <label for="command-query">Search projects, writing, research, and experience</label>
+  <label for="command-query">Search projects, writing, and experience</label>
   <input
     id="command-query"
     type="search"
     autocomplete="off"
-    placeholder="Try Docker, pneumonia, or Linux"
+    placeholder="Try Docker, Kubernetes, or Linux"
   />
   <p class="command-search__hint">Use ↑ ↓ to move through results · Esc to close</p>
   <p class="command-search__count" aria-live="polite"></p>
