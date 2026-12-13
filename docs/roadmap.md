@@ -80,3 +80,18 @@ For the field assessment, add a fourth task. Ask a reader to trace the path from
 These are individual Lighthouse runs against the local static build. Script sizes sum individually gzipped script elements and their referenced files. The automated results meet the lab budgets. A subjective design score still needs a human review. Field INP requires real visits, and the usability tasks above still need participants. No tracking was added.
 
 The final local suite passed 44 unit tests and 100 browser tests. Separate 320 px accessibility checks covered all five labs in light and dark mode.
+
+### Finding evidence through search
+
+The site index now covers individual résumés, credentials, project diagrams, the hackathon result and the five labs. Search accepts both “résumé” and “resume”. [Browser checks](../tests/e2e/assessment.spec.ts) exercise four paths at 390 × 844 and verify all 70 index entries. A passing check establishes that a route works. It cannot establish how quickly a first-time reader finds it.
+
+| Task | Reproducible search | Observable outcome |
+| --- | --- | --- |
+| Find the award | hackathon | CityFix opens at the case study with the first-place result |
+| Recover a release | rollback | A failed health check offers rollback and a confirmation |
+| Find a role-specific PDF | devops resume | The cloud résumé and download link are in view |
+| Explain the deployment path | jenkins architecture | The diagram names Argo CD and its editable file downloads |
+
+The check caught duplicate architecture anchors on four projects. Each diagram now owns its fragment, with a separate link to the written explanation. A separate check covers a credential concealed by an earlier search filter.
+
+After adding the expanded index, another local mobile Lighthouse run measured 97 performance on the homepage and 99 in the playground. Both scored 100 on accessibility, best practices and SEO, with layout shift below 0.001 and no blocking time. Largest contentful paint took 2.33 s and 1.96 s respectively. Compressed script totals were 8,929 and 11,976 bytes.

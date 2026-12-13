@@ -23,7 +23,7 @@ contribution:
 
 A desktop classroom-attendance prototype that processes webcam frames, runs separate face-identity, attention, and facial-expression models, and persists attendance records. The application uses OpenCV, TensorFlow, scikit-learn, PySide6, and SQLite.
 
-## Architecture
+## From frames to attendance records
 
 1. **Detection:** OpenCV Haar cascades locate faces in each frame.
 2. **Inference:** a custom CNN classifies attention proxies; PCA with an SVM predicts registered identities; EfficientNetB2 classifies facial expressions.
