@@ -5,6 +5,8 @@ Abdulrahman Gomaa Hassan’s portfolio and engineering blog, built with Astro, T
 ![Homepage](docs/screenshots/home.webp)
 [Light mode](docs/screenshots/light.webp) · [Mobile layout](docs/screenshots/mobile.webp) · [Live site](https://abdulrahman-111.github.io/)
 
+[Download the 11-page draw.io collection](https://abdulrahman-111.github.io/architecture/portfolio.drawio) or [inspect an individual diagram](https://abdulrahman-111.github.io/projects/end-to-end-devops-pipeline/#architecture). The [diagram guide](docs/project-media.md#editable-architecture-diagrams) explains the scope of each view and how to update it.
+
 ## Run locally
 
 Use Node.js 22.23 or newer and npm:

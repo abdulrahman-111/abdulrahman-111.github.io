@@ -18,11 +18,18 @@ const projects = (await getCollection('projects')).sort(
   description="Explore cloud delivery, bilingual web applications, applied machine learning, and systems programming projects."
 >
   <section class="projects page-shell">
-    <SectionHeader
-      eyebrow="Engineering portfolio"
-      title="Projects"
-      description="Browse by area or search for a tool, language, or framework."
-    />
+    <div>
+      <SectionHeader
+        eyebrow="Engineering portfolio"
+        title="Projects"
+        description="Browse by area or search for a tool, language, or framework."
+      />
+      <p class="collection">
+        <a href="/architecture/portfolio.drawio" download
+          >Download all {projects.length} architecture diagrams (.drawio) ↓</a
+        >
+      </p>
+    </div>
     <ProjectDiscovery total={projects.length}>
       <nav id="all-projects" class="project-domains" aria-label="Project areas">
         <a href="#all-projects" data-project-area>All areas <span>{projects.length}</span></a>
@@ -90,6 +97,10 @@ const projects = (await getCollection('projects')).sort(
 </BaseLayout>
 
 <style>
+  .collection {
+    margin-block: 0.65rem 0;
+    font-size: 0.92rem;
+  }
   .projects {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
