@@ -51,3 +51,9 @@ Invite a hiring manager, a systems engineer and a student to try three tasks wit
 ### Production build measurements
 
 On December 13, a cold mobile Lighthouse run against the local static build scored **98 performance, 100 accessibility, 100 best practices and 100 SEO**. Largest contentful paint took 2.26 seconds, cumulative layout shift was below 0.001 and total blocking time was 0 ms. The homepage had 7,108 bytes of inline scripts, including JSON, when individually gzipped. These results meet the lab budgets. Visitor INP and the human assessment remain open.
+
+### Architecture review
+
+All 11 case studies now include a labeled diagram, compact phone layout, text connections, an SVG preview and editable draw.io source. The [diagram guide](project-media.md#editable-architecture-diagrams) connects each view to its evidence. The combined file decoded as 11 separate mxGraph models with 57 connected edges. At 320 and 1440 pixels the 60 HTML pages passed the width and landmark checks.
+
+For the field assessment, add a fourth task. Ask a reader to trace the path from a Jenkins image tag to a running workload, then find and download the editable diagram. Record whether they can explain which service reconciles the release.
