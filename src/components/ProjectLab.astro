@@ -32,6 +32,23 @@ const icons = [
   <div class="lab-heading">
     <h1 id="lab-title">Playground</h1><span class="local">Runs locally in your browser</span>
   </div>
+  <nav class="lab-deep" aria-label="Advanced simulations">
+    <a href="/playground/cluster/"
+      ><svg aria-hidden="true" viewBox="0 0 40 40"
+        ><path d="M20 4 35 12v16L20 36 5 28V12zM5 12l15 8 15-8M20 20v16M12 8l15 8v16M28 8l-15 8v16"
+        ></path></svg
+      ><span><strong>Kubernetes cluster</strong><small>Route traffic and recover pods</small></span
+      ><b aria-hidden="true">→</b></a
+    >
+    <a href="/playground/models/"
+      ><svg aria-hidden="true" viewBox="0 0 40 40"
+        ><path d="M5 4v31h31M11 26l10-8 8 6 7-14"></path><circle cx="14" cy="12" r="3"
+        ></circle><circle cx="30" cy="8" r="2"></circle><circle cx="22" cy="29" r="2"></circle></svg
+      ><span><strong>Model evaluation</strong><small>Inspect neighbors and errors</small></span><b
+        aria-hidden="true">→</b
+      ></a
+    >
+  </nav>
   <div class="lab-controls" data-lab-controls role="group" aria-label="Choose a sandbox">
     {
       tabs.map(([id, short, label, path]) => (

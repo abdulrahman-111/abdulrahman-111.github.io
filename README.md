@@ -7,6 +7,13 @@ Abdulrahman Gomaa Hassan’s portfolio and engineering blog, built with Astro, T
 
 [Download the 11-page draw.io collection](https://abdulrahman-111.github.io/architecture/portfolio.drawio) or [inspect an individual diagram](https://abdulrahman-111.github.io/projects/end-to-end-devops-pipeline/#architecture). The [diagram guide](docs/project-media.md#editable-architecture-diagrams) explains the scope of each view and how to update it.
 
+## Explore the portfolio
+
+- [Recruiter overview](https://abdulrahman-111.github.io/recruiters/) groups evidence and PDFs by role. Print the page for a one-page A4 summary.
+- [Journey](https://abdulrahman-111.github.io/journey/) traces my teaching, engineering work and IEEE responsibilities.
+- [Kubernetes simulator](https://abdulrahman-111.github.io/playground/cluster/) shows how losing a worker affects throughput. [Nearest neighbors](https://abdulrahman-111.github.io/playground/models/) connects a classification rule to its errors on a synthetic dataset.
+- [Repository guide](docs/repository-guide.md) links project claims to public documentation and tests.
+
 ## Run locally
 
 Use Node.js 22.23 or newer and npm:
@@ -46,7 +53,7 @@ npm run test:e2e
 
 The browser suite checks routes, assets, keyboard and focus behavior, accessibility, reduced motion, links, and responsive layouts. Install Playwright Chromium if needed, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an existing Chromium executable. Run `npx playwright install chromium` to install the bundled browser.
 
-The roadmap targets Lighthouse performance ≥95, accessibility and SEO 100, LCP under 2.5 seconds, CLS under 0.1, field INP under 200 ms, and initial compressed JavaScript under 75 KB. These are targets, not claims of measured results. Record test conditions and distinguish lab from field data; recheck after changes to fonts, images, navigation, or interactions.
+After building, run `npm run performance` on Linux with Chrome installed and port 4191 available. The command fetches pinned versions of Serve and Lighthouse with npx and audits the homepage and playground with compression enabled. It exits unsuccessfully if either misses a lab target. See [current results and field study](docs/roadmap.md) for thresholds and limitations. Browser CI checks internal links, script size, layout, accessibility and visual snapshots. Review plot changes in both themes before updating references on Linux with `npx playwright test release.spec.ts --update-snapshots`.
 
 ## Motion and labs
 

@@ -48,6 +48,7 @@ export const siteConfig: SiteConfig = {
     { label: 'Writing', href: '/blog/' },
     { label: 'Experience', href: '/experience/' },
     { label: 'Playground', href: '/playground/' },
+    { label: 'Recruiters', href: '/recruiters/' },
     { label: 'Résumé', href: '/resume/' },
   ],
   education: [

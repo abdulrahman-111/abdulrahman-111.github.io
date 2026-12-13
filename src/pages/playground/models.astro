@@ -1,0 +1,431 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Model Lab | Playground"
+  description="Explore nearest neighbors, classification thresholds, and a confusion matrix with a small synthetic dataset."
+>
+  <div class="page-shell lab">
+    <a class="back" href="/playground/">← Back to playground</a>
+    <header class="intro">
+      <p class="eyebrow">Machine learning lab / 02</p><h1>K-nearest neighbors</h1><p>
+        Move a sample between two groups. Change the number of neighbors and see which predictions
+        flip.
+      </p>
+    </header>
+    <div class="workspace">
+      <section class="panel plot-panel" aria-labelledby="plot-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Training data</p><h2 id="plot-title">Nearest neighbors</h2>
+          </div><span class="badge">INTERACTIVE</span>
+        </div>
+        <p>
+          Move the query point to compare it with the training examples. The lines connect its
+          nearest neighbors.
+        </p>
+        <div class="legend">
+          <span><i class="dot coral"></i> Class A</span><span><i class="dot cyan"></i> Class B</span
+          ><span><i class="query-icon"></i> Query point</span>
+        </div>
+        <svg
+          id="plot"
+          viewBox="0 0 100 100"
+          role="application"
+          tabindex="0"
+          aria-label="K nearest neighbors plot. Click or use arrow keys to move the query point."
+          preserveAspectRatio="none"
+          ><defs
+            ><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"
+              ><path d="M 10 0 L 0 0 0 10" fill="none" stroke="currentColor" stroke-width=".15"
+              ></path></pattern
+            ></defs
+          ><rect width="100" height="100" fill="url(#grid)"></rect><g id="edges"></g><g id="points"
+          ></g><g id="query"></g></svg
+        >
+        <div class="plot-caption">
+          <span>FEATURE 01 →</span><span>Click or use arrow keys to move the query</span>
+        </div>
+        <div class="controls">
+          <label for="k">Neighbors <strong id="k-value">5</strong></label><input
+            id="k"
+            type="range"
+            min="1"
+            max="15"
+            step="2"
+            value="5"
+          /><div class="range-ends"><span>1 · local</span><span>15 · broader</span></div>
+        </div>
+        <div class="prediction" aria-live="polite">
+          <div><span>QUERY PREDICTION</span><strong id="prediction">Class B</strong></div><div>
+            <span>CLASS B VOTE</span><strong id="vote">—</strong>
+          </div><p id="vote-detail"></p>
+        </div>
+      </section>
+      <aside class="side">
+        <section class="panel evaluation" aria-labelledby="eval-title">
+          <p class="eyebrow">Evaluation</p><h2 id="eval-title">Test the decision</h2><p>
+            Apply the same model to 12 separate, fixed synthetic examples. Predict B when its
+            neighbor vote meets the threshold.
+          </p>
+          <div class="controls">
+            <label for="threshold">B vote threshold <strong id="threshold-value">50%</strong></label
+            ><input id="threshold" type="range" min="0" max="100" step="5" value="50" /><div
+              class="range-ends"
+            >
+              <span>0% · more B</span><span>100% · stricter B</span>
+            </div>
+          </div>
+          <div class="matrix-title">
+            <span>CONFUSION MATRIX</span><span>ACTUAL ↓ / PREDICTED →</span>
+          </div>
+          <div class="matrix">
+            <div></div><b>A</b><b>B</b><b>A</b><div>
+              <strong id="tn">—</strong><small>TRUE A</small>
+            </div><div><strong id="fp">—</strong><small>FALSE B</small></div><b>B</b><div>
+              <strong id="fn">—</strong><small>FALSE A</small>
+            </div><div><strong id="tp">—</strong><small>TRUE B</small></div>
+          </div>
+          <div class="metrics">
+            <div>
+              <span>PRECISION <em>of predicted B</em></span><strong id="precision">—</strong>
+            </div><div><span>RECALL <em>of actual B</em></span><strong id="recall">—</strong></div>
+          </div>
+          <p class="note">
+            A dash means the metric has no examples in its denominator. These are illustrative toy
+            data, not measured real-world performance.
+          </p>
+        </section>
+        <section class="explain">
+          <span>01 / HOW IT WORKS</span><h2>Close points get a vote.</h2><p>
+            K-nearest neighbors finds the K closest training points by distance. The share labeled B
+            is a vote share. This is not a calibrated probability. Change K to see how a wider
+            neighborhood can smooth a decision.
+          </p>
+        </section>
+      </aside>
+    </div>
+    <p>
+      <a href="/blog/warsha-search-and-recommendations/">Read how Warsha Hub recommends peers →</a>
+    </p><noscript><p>This interactive lab requires JavaScript.</p></noscript>
+  </div>
+</BaseLayout>
+<script>
+  import { training, evaluation, neighbors, score, evaluate } from '../../lib/model-lab';
+  const plot = document.querySelector<SVGSVGElement>('#plot')!;
+  const edges = document.querySelector<SVGGElement>('#edges')!;
+  const points = document.querySelector<SVGGElement>('#points')!;
+  const query = document.querySelector<SVGGElement>('#query')!;
+  const kInput = document.querySelector<HTMLInputElement>('#k')!;
+  const thresholdInput = document.querySelector<HTMLInputElement>('#threshold')!;
+  const set = (id: string, value: string | number) => {
+    document.querySelector(`#${id}`)!.textContent = String(value);
+  };
+  let position = { x: 50, y: 50 };
+  function render() {
+    const k = Number(kInput.value),
+      threshold = Number(thresholdInput.value) / 100;
+    const nearest = neighbors(position, training, k),
+      vote = score(position, training, k);
+    points.innerHTML = training
+      .map(
+        (p) =>
+          `<circle cx="${p.x}" cy="${p.y}" r="1.6" fill="${p.label ? '#49c7d2' : '#fb947d'}" stroke="var(--plot-bg)" stroke-width=".5"/>`,
+      )
+      .join('');
+    edges.innerHTML = nearest
+      .map(
+        (p) =>
+          `<line x1="${position.x}" y1="${position.y}" x2="${p.x}" y2="${p.y}" stroke="var(--edge)" stroke-width=".45" stroke-dasharray="1.2 1"/>`,
+      )
+      .join('');
+    query.innerHTML = `<circle cx="${position.x}" cy="${position.y}" r="2.9" fill="var(--plot-bg)" stroke="var(--plot-ink)" stroke-width=".7"/><path d="M ${position.x - 1.3} ${position.y} h 2.6 M ${position.x} ${position.y - 1.3} v 2.6" stroke="var(--plot-ink)" stroke-width=".5"/>`;
+    set('k-value', k);
+    set('threshold-value', `${thresholdInput.value}%`);
+    set('prediction', vote >= threshold ? 'Class B' : 'Class A');
+    set('vote', `${Math.round(vote * 100)}%`);
+    set(
+      'vote-detail',
+      `${nearest.filter((p) => p.label).length} of ${nearest.length} neighbors vote B`,
+    );
+    const result = evaluate(training, evaluation, k, threshold);
+    for (const key of ['tn', 'fp', 'fn', 'tp'] as const) set(key, result[key]);
+    for (const key of ['precision', 'recall'] as const)
+      set(key, result[key] === null ? '—' : `${Math.round(result[key]! * 100)}%`);
+  }
+  plot.addEventListener('pointerdown', (event) => {
+    const rect = plot.getBoundingClientRect();
+    position = {
+      x: Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100)),
+      y: Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100)),
+    };
+    plot.focus();
+    render();
+  });
+  plot.addEventListener('keydown', (event) => {
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    };
+    if (!moves[event.key]) return;
+    event.preventDefault();
+    const [x, y] = moves[event.key]!;
+    position = {
+      x: Math.max(0, Math.min(100, position.x + x)),
+      y: Math.max(0, Math.min(100, position.y + y)),
+    };
+    render();
+  });
+  kInput.addEventListener('input', render);
+  thresholdInput.addEventListener('input', render);
+  render();
+</script>
+<style>
+  .lab {
+    --plot-bg: #121d25;
+    --plot-ink: #edf7f4;
+    --edge: #8da7aa;
+    max-width: var(--content-width);
+    padding-block: 2rem 6rem;
+  }
+  .back {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+  .intro {
+    max-width: 740px;
+    padding: 2rem 0 1.6rem;
+  }
+  .eyebrow,
+  .explain > span {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--color-accent);
+  }
+  .intro h1 {
+    font-size: clamp(2rem, 5vw, 4rem);
+    line-height: 0.98;
+    letter-spacing: -0.06em;
+    margin: 0.8rem 0 1.4rem;
+  }
+  .intro h1 span {
+    color: var(--color-accent);
+  }
+  .intro > p:last-child {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    max-width: 600px;
+    color: var(--color-text-muted);
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .panel {
+    border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+    border-radius: 18px;
+    padding: clamp(1.2rem, 3vw, 2rem);
+    background: var(--color-surface);
+  }
+  .panel h2,
+  .explain h2 {
+    font-size: 1.5rem;
+    letter-spacing: -0.04em;
+    margin: 0.4rem 0;
+  }
+  .panel p,
+  .explain p {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+  }
+  .panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+  }
+  .badge {
+    border: 1px solid #49b9b3;
+    border-radius: 100px;
+    padding: 0.35rem 0.6rem;
+    color: var(--color-accent);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+  .legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.72rem;
+    margin: 1.4rem 0 0.8rem;
+  }
+  .legend span {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .dot,
+  .query-icon {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .coral {
+    background: #fb947d;
+  }
+  .cyan {
+    background: #49c7d2;
+  }
+  .query-icon {
+    border: 1px solid currentColor;
+  }
+  .plot-panel svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    background: var(--plot-bg);
+    color: #597078;
+    border-radius: 10px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .plot-panel svg:focus-visible {
+    outline: 3px solid #49c7d2;
+    outline-offset: 3px;
+  }
+  .plot-caption,
+  .range-ends {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.65rem;
+    color: var(--color-text-muted);
+    margin-top: 0.6rem;
+  }
+  .controls {
+    margin-top: 1.7rem;
+  }
+  .controls label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .controls input {
+    width: 100%;
+    accent-color: #49bfb9;
+    margin: 1rem 0 0;
+  }
+  .prediction {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+    margin-top: 1.6rem;
+    padding-top: 1.3rem;
+  }
+  .prediction div,
+  .metrics div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .prediction span,
+  .metrics span,
+  .matrix-title {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+  .prediction strong,
+  .metrics strong {
+    font-size: 1.6rem;
+  }
+  .prediction p {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .matrix-title {
+    display: flex;
+    justify-content: space-between;
+    margin: 2rem 0 1rem;
+  }
+  .matrix {
+    display: grid;
+    grid-template-columns: 2rem 1fr 1fr;
+    gap: 0.4rem;
+    text-align: center;
+    align-items: center;
+  }
+  .matrix b {
+    font-size: 0.75rem;
+  }
+  .matrix div:not(:first-child) {
+    background: color-mix(in srgb, #49bfb9 12%, transparent);
+    border-radius: 8px;
+    padding: 0.8rem;
+  }
+  .matrix strong,
+  .matrix small {
+    display: block;
+  }
+  .matrix strong {
+    font-size: 1.6rem;
+  }
+  .matrix small {
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .metrics em {
+    display: block;
+    font-style: normal;
+    letter-spacing: 0;
+    font-weight: 400;
+    margin-top: 0.3rem;
+  }
+  .note {
+    border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+    padding-top: 1rem;
+    margin-bottom: 0;
+  }
+  .explain {
+    padding: 2rem 1rem;
+  }
+  .explain h2 {
+    margin-top: 0.8rem;
+  }
+  @media (max-width: 800px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .intro {
+      padding: 1.2rem 0;
+    }
+  }
+  @media (max-width: 480px) {
+    .plot-caption span:last-child {
+      max-width: 150px;
+      text-align: right;
+    }
+    .matrix-title {
+      font-size: 0.55rem;
+    }
+  }
+</style>

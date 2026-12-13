@@ -51,7 +51,7 @@ const posts = allPosts.slice(0, 3);
         <div class="hero__actions">
           <a class="button-link button-link--primary" href="/projects/">Explore work →</a><a
             class="button-link button-link--secondary"
-            href="/resume/">View résumés</a
+            href="/recruiters/">For recruiters</a
           >
         </div>
       </div>
@@ -114,13 +114,21 @@ const posts = allPosts.slice(0, 3);
       <div class="paths">
         {
           [
+            ['cluster', 'Kubernetes cluster'],
+            ['models', 'Model evaluation'],
             ['pipeline', 'Delivery pipeline'],
             ['scheduler', 'CPU scheduling'],
             ['terminal', 'Portfolio terminal'],
             ['peers', 'Peer matching'],
             ['ai', 'Text classification'],
           ].map(([id, name], i) => (
-            <a href={'/playground/?lab=' + id + '#sandbox'}>
+            <a
+              href={
+                id === 'cluster' || id === 'models'
+                  ? '/playground/' + id + '/'
+                  : '/playground/?lab=' + id + '#sandbox'
+              }
+            >
               <span>0{i + 1}</span>
               {name}
               <b>→</b>
@@ -140,7 +148,9 @@ const posts = allPosts.slice(0, 3);
               </>
             </div>
           ))
-        }<a href="/experience/">Experience & internships →</a>
+        }<a href="/experience/">Experience & internships →</a><a class="history" href="/journey/"
+          >Teaching & leadership →</a
+        >
       </section>
       <section>
         <p class="eyebrow">Systems programming</p><h2>From shell to CPU</h2>
@@ -357,6 +367,10 @@ const posts = allPosts.slice(0, 3);
     color: var(--blue);
   }
   .info h3,
+  .split section > a.history {
+    display: block;
+    width: fit-content;
+  }
   .note h3 {
     margin: 0.5rem 0;
     font-size: 1.35rem;
@@ -406,6 +420,10 @@ const posts = allPosts.slice(0, 3);
   .split section > a {
     display: inline-block;
     margin-top: 1rem;
+  }
+  .split section > a.history {
+    display: block;
+    width: fit-content;
   }
   .note h3 {
     flex: 1;

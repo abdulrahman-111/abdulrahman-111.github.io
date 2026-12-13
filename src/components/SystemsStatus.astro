@@ -323,4 +323,24 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
     [data-layer]:not([data-layer='2']) {
     opacity: 0.22;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .systems-status:not(.is-paused) svg > g[data-layer][transform] {
+      animation: assemble 0.55s 0.1s ease-out backwards;
+    }
+    .systems-status:not(.is-paused) svg > g[data-layer='1'][transform] {
+      animation-delay: 0.23s;
+    }
+    .systems-status:not(.is-paused) svg > g[data-layer='2'][transform] {
+      animation-delay: 0.38s;
+    }
+    @keyframes assemble {
+      from {
+        opacity: 0;
+        translate: 0 -22px;
+      }
+      to {
+        translate: 0 0;
+      }
+    }
+  }
 </style>

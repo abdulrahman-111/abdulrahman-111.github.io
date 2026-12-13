@@ -5,7 +5,8 @@ type Activity = {
   updatedAt: string | null;
   publicRepos: number | null;
   recentCommit: { repository: string; message: string; url: string; date: string } | null;
-  lastDeployment: { date: string; url: string } | null;
+  lastDeployment: { date: string; url: string; revision?: string | null } | null;
+  latestRelease?: { repository: string; version: string; date: string } | null;
   events: { date: string; type: string }[];
 };
 const activity = activityData as Activity;
@@ -76,6 +77,29 @@ const days = end
           ) : (
             <strong class="activity__empty">Not available yet</strong>
           )}
+          {activity.lastDeployment?.revision && (
+            <small>Revision {activity.lastDeployment.revision}</small>
+          )}
+        </div>
+        <div class="activity__stat">
+          <span>Latest reviewed release</span>
+          {activity.latestRelease ? (
+            <>
+              <a
+                href={`https://github.com/abdulrahman-111/${encodeURIComponent(activity.latestRelease.repository)}/releases/tag/${encodeURIComponent(activity.latestRelease.version)}`}
+              >
+                {activity.latestRelease.version} →
+              </a>
+              <small>
+                {activity.latestRelease.repository} ·{' '}
+                <time datetime={activity.latestRelease.date}>
+                  {formatDate(activity.latestRelease.date)}
+                </time>
+              </small>
+            </>
+          ) : (
+            <strong class="activity__empty">No release data available</strong>
+          )}
         </div>
       </div>
       <div class="activity__chart">
@@ -140,7 +164,7 @@ const days = end
   }
   .activity__grid {
     display: grid;
-    grid-template-columns: 0.7fr 1.6fr 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-4);
     margin-top: var(--space-5);
   }

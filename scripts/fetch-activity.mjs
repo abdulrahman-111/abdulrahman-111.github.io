@@ -40,10 +40,9 @@ try {
     'Warsha_hub',
     'NHA-4-147',
   ]);
+  const eligible = repos.filter((item) => featured.has(item.name) && !item.fork && !item.archived);
   let recentCommit = null;
-  for (const repo of repos
-    .filter((item) => featured.has(item.name) && !item.fork && !item.archived)
-    .slice(0, 5)) {
+  for (const repo of eligible.slice(0, 5)) {
     try {
       const commits = await get(
         `/repos/${user}/${encodeURIComponent(repo.name)}/commits?per_page=1`,
@@ -61,12 +60,41 @@ try {
       console.warn(`Could not read commits in ${repo.name}: ${error.message}`);
     }
   }
+  // Only publish simple version tags from reviewed repositories, never release titles or notes.
+  const releases = await Promise.all(
+    eligible.map(async (repo) => {
+      try {
+        const release = await get(
+          `/repos/${user}/${encodeURIComponent(repo.name)}/releases/latest`,
+        );
+        if (
+          !/^v?\d+(?:\.\d+){1,3}(?:[-.][a-zA-Z0-9]+)*$/.test(release.tag_name) ||
+          release.tag_name.length > 40 ||
+          !release.published_at
+        )
+          return null;
+        return { repository: repo.name, version: release.tag_name, date: release.published_at };
+      } catch {
+        // No public release, or GitHub could not supply one for this repository.
+        return null;
+      }
+    }),
+  );
+  const latestRelease =
+    releases.filter(Boolean).sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
   const run = runs.workflow_runs[0];
   const data = {
     updatedAt: new Date().toISOString(),
     publicRepos: profile.public_repos,
     recentCommit,
-    lastDeployment: run ? { date: run.updated_at, url: run.html_url } : null,
+    lastDeployment: run
+      ? {
+          date: run.updated_at,
+          url: run.html_url,
+          revision: /^[a-f0-9]{40}$/.test(run.head_sha) ? run.head_sha.slice(0, 7) : null,
+        }
+      : null,
+    latestRelease,
     events: events.map((event) => ({ date: event.created_at.slice(0, 10), type: event.type })),
   };
   await writeFile(path, `${JSON.stringify(data, null, 2)}\n`);

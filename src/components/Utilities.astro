@@ -12,6 +12,17 @@ const entries = [
     detail: 'Page',
     href: ['/', '/about/', '/certifications/'][i],
   })),
+  { title: 'Journey', detail: 'Teaching, leadership and milestones', href: '/journey/' },
+  {
+    title: 'Kubernetes cluster',
+    detail: 'Playground · Pods, load balancing, monitoring and rollout',
+    href: '/playground/cluster/',
+  },
+  {
+    title: 'Model evaluation',
+    detail: 'Playground · KNN, confusion matrix, precision and recall',
+    href: '/playground/models/',
+  },
   ...siteConfig.awards.map((award) => ({
     title: award.event + ' · ' + award.title,
     detail: 'Award · ' + award.detail,

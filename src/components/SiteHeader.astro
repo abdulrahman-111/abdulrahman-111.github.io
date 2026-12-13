@@ -218,10 +218,6 @@ const isCurrentRoute = (href: string) =>
     pointer-events: none;
     opacity: 0;
     transform: translateY(-0.5rem);
-    transition:
-      opacity 220ms ease,
-      transform 220ms ease,
-      visibility 0s linear 220ms;
   }
 
   .site-header.is-navigation-enhanced .site-header__nav.is-open {
@@ -229,7 +225,9 @@ const isCurrentRoute = (href: string) =>
     pointer-events: auto;
     opacity: 1;
     transform: translateY(0);
-    transition-delay: 0s;
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease;
   }
 
   .site-header__nav ul {
@@ -370,6 +368,28 @@ const isCurrentRoute = (href: string) =>
   @media (min-width: 64rem) and (max-width: 70rem) {
     .mode {
       display: none;
+    }
+  }
+  @media (min-width: 64rem) and (max-width: 72rem) {
+    .site-header__identity-name {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header__identity:hover span:first-child {
+      transform: rotate(-6deg);
+      box-shadow: 0 0 0 4px var(--color-accent-soft);
+    }
+    .site-header__identity span:first-child {
+      transition:
+        transform 0.22s,
+        box-shadow 0.22s;
+    }
+    .tools button:hover svg {
+      transform: rotate(-12deg);
+    }
+    .tools button svg {
+      transition: transform 0.22s;
     }
   }
 </style>
