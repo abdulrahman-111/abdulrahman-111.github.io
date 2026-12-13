@@ -1,0 +1,29 @@
+---
+title: 'Search and recommendations in Warsha Hub'
+description: 'How prefix lookup, set similarity, and KNN answer different discovery questions in a local social application.'
+published: 2026-12-13
+tags: ['Python', 'Trie', 'Recommender Systems', 'SQLite']
+category: systems-programming
+featured: false
+draft: false
+---
+
+[Warsha Hub](/projects/warsha-hub/) is a collaborative educational social platform built with Python, PySide6, and SQLite. I designed and integrated the database layer, implemented Trie-based username search, and worked on the KNN model and recommendation features. The [repository](https://github.com/abdulrahman-111/Warsha_hub) records the broader team contributions.
+
+## A prefix is a query, not a recommendation
+
+A Trie organizes strings by their shared prefixes. If usernames include `mona`, `mostafa`, and `sara`, the prefix `mo` leads to the first two candidates without requiring the user to type either complete name. The result answers a direct question: which names begin with these characters?
+
+A follow recommendation answers a different question: which account might be relevant to this user? The application documents Jaccard and cosine similarity alongside a KNN model for candidate ranking and follow likelihood. Matching a prefix alone cannot tell us whether a candidate is relevant.
+
+## Interpreting overlap
+
+For a synthetic example, suppose one user follows `{A, B, C}` and another follows `{B, C, D, E}`. Their intersection has two elements and their union has five, giving Jaccard similarity `2/5 = 0.4`. This measures overlap relative to the combined sets. It says nothing by itself about whether either user will follow a particular account.
+
+Cosine similarity instead compares vector direction, so its meaning depends on the features encoded in those vectors. KNN likewise depends on the chosen features, distance metric, and neighbors. These choices should be documented before interpreting a score or comparing methods. [Try a simplified Jaccard example](/playground/?lab=peers#sandbox) in the browser.
+
+## Keeping derived data consistent
+
+SQLite is the persistent store in Warsha Hub; search indexes and recommendation features derive from records in that store. A username change therefore needs to be reflected in the Trie, and relationship changes can affect similarity features. Rebuilding or updating derived data are possible strategies, each with different cost and consistency implications.
+
+The project documentation does not report a held-out recommendation metric or latency benchmark. The implementation demonstrates the integration of these techniques, but those results cannot be inferred from the choice of algorithm alone.

@@ -1,5 +1,40 @@
 # Portfolio goals and assessment
 
+## December 13, 2026 · Implementation review
+
+| Phase | Delivered | How to check |
+| --- | --- | --- |
+| 1. Visual identity | Mobile type, spacing, header and animated system layers | [Phone view](screenshots/mobile.webp). At 390 × 844 the award starts at 701 px and the first project title at 907 px. Pause the animation or enable reduced motion. |
+| 2. Hiring | [Recruiter overview](https://abdulrahman-111.github.io/recruiters/) | Follow a specialization to evidence, save contact details or print one A4 page. |
+| 3. Infrastructure | [Kubernetes lab](screenshots/cluster.webp) and delivery pipeline | At 90 requests/s take one node offline. The surviving worker serves 60 and drops 30. Restore it, then compare routing strategies. |
+| 4. Architecture | [Map explorer](screenshots/explorer.webp) on all 11 case studies | Select a node, inspect its neighbors, pan, zoom and reset. Text summaries, SVG and draw.io downloads remain available. |
+| 5. Writing | Ten articles including the miniOS journal and Warsha Hub search notes | Check the scheduling arithmetic against the CPU lab. The miniOS work remains ongoing. |
+| 6. Machine learning | [Nearest-neighbor lab](screenshots/neighbors.webp) | Move the query point, then change the vote threshold. The matrix summarizes 12 separate synthetic examples. |
+| 7. GitHub | [Evidence guide](repository-guide.md) and [activity refresh](activity.md) | Review the allowlist and fallback cache. Only eligible public releases appear. |
+| 8. Regression testing | Two theme snapshots, mobile accessibility, interaction tests, internal links and budgets | Run the [quality checks](../README.md#quality-checks). |
+| 9. Personal history | [Journey](https://abdulrahman-111.github.io/journey/) covering teaching, IEEE, the hackathon and engineering roles | Original portrait and event photography remain pending. |
+| 10. Assessment | Local benchmarks and an [opt-in study](https://abdulrahman-111.github.io/assessment/) | Real visitor timings, task completion and independent design ratings remain unverified. |
+
+### Local measurements
+
+One Lighthouse 12.8.2 mobile run per route on the compressed production build, using headless Chromium on Linux. No field data entered these results.
+
+| Measure | Target | Home | Playground |
+| --- | --- | --- | --- |
+| Performance | ≥98 | 99 | 99 |
+| Accessibility / best practices / SEO | 100 each | 100 / 100 / 100 | 100 / 100 / 100 |
+| Largest contentful paint | <2 s | 1.74 s | 1.69 s |
+| Cumulative layout shift | <0.05 | 0.0013 | 0 |
+| External script transfer | <50 KB | 4,747 B | 9,112 B |
+
+All 73 generated pages fit 320 and 1440 px with a single main landmark and primary heading. The build scan found zero broken internal destinations. Its separate gzip check covers inline executable scripts and directly referenced script files. Lighthouse also measures scripts fetched through imports. Browser tests cover five new pages in both themes at 320 px and compare the model plot against Linux reference images. Automated checks cover only part of accessibility.
+
+### Remaining field checks
+
+Invite first-time visitors to use the study on their own phones or laptops. Record device context separately with permission. Participants can skip tasks, download a JSON report and clear their session. The site never uploads reports. Count skips in the completion rate and review tasks taking over 60 seconds. Report sample size and device mix alongside the 75th percentile INP (target below 200 ms). Exclude missing timings from the percentile and disclose how many are missing. A small usability study cannot establish site-wide field performance. Record independent design scores against the 9.7/10 goal. Leave both outcomes open until measured.
+
+## Earlier baseline and release notes
+
 Baseline from the December 12 review of ac6c0ca, measured at 390 × 844. Check each target against the production build. Design scores in the review were subjective and are not performance measurements.
 
 | Priority | Visitor goal | Baseline | Acceptance criterion | Result |

@@ -59,8 +59,15 @@ const jsonLd = structuredData
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <link
+      rel="preload"
+      href={headingFont}
+      fetchpriority="high"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin="anonymous" />
-    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content={type} />
@@ -94,6 +101,7 @@ const jsonLd = structuredData
     <SiteFooter /><Utilities />
     <script>
       import '../scripts/reveal';
+      import '../scripts/study';
     </script>
   </body>
 </html>

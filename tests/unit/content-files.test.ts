@@ -30,6 +30,18 @@ const approvedProjects = [
 
 const approvedArticles = [
   {
+    id: 'scheduling-toward-a-minios',
+    title: 'Scheduling toward a miniOS: a development journal',
+    published: '2026-12-13',
+    sourceUrl: undefined,
+  },
+  {
+    id: 'warsha-search-and-recommendations',
+    title: 'Search and recommendations in Warsha Hub',
+    published: '2026-12-13',
+    sourceUrl: undefined,
+  },
+  {
     id: 'cityfix-solvethe17-hackathon-journey',
     title: 'From CityFix to First Place: Our SolveThe17 2.0 Journey',
     published: '2026-11-24',

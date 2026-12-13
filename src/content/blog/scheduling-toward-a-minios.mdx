@@ -1,0 +1,30 @@
+---
+title: 'Scheduling toward a miniOS: a development journal'
+description: 'A scheduling exercise on the way from an RV32I CPU to a miniOS, with explicit boundaries between simulation and hardware.'
+published: 2026-12-13
+tags: ['RISC-V', 'Operating systems', 'CPU scheduling']
+category: systems-programming
+featured: false
+draft: false
+---
+
+## Where the project stands
+
+I completed CPU implementations in Logisim and Verilog, including a program counter, control unit, ALU decoder, and instruction memory. Assembly and hexadecimal programs exercise the CPU. The source is not public yet. The next area I am studying is CPU scheduling in preparation for a miniOS; the operating system is not yet running on the CPU. The [project page](/projects/rv32i-minios/) records that distinction.
+
+## A scheduling exercise
+
+Consider three processes that are all ready at time zero, with CPU bursts of 5, 3, and 7 units. Assume no context-switch cost and no interruptions. First come, first served (FCFS), in that order, completes them at times 5, 8, and 15. Non-preemptive shortest job first (SJF) runs the three-unit job first, then the five-unit job, and finishes them at times 3, 8, and 15.
+
+| Policy | Order by burst | Waiting times in execution order | Average waiting time |
+| ------ | -------------- | -------------------------------- | -------------------- |
+| FCFS   | 5, 3, 7        | 0, 5, 8                          | 13/3 units           |
+| SJF    | 3, 5, 7        | 0, 3, 8                          | 11/3 units           |
+
+Here, waiting time is the time spent ready before execution. SJF reduces the average in this example, but requires knowledge or an estimate of burst length. Different arrivals and estimates change the result; this example does not establish a universally best policy.
+
+[Try the scheduling lab](/playground/?lab=scheduler#sandbox) to compare policies in the browser. It is a simulation, not a scheduler executing on the RV32I CPU.
+
+## Questions for the next stage
+
+A policy that chooses a process is only one part of an operating system. A running scheduler also needs a representation of process state and a way to stop and resume execution safely. The practical questions include which registers must be saved, how a timer can return control to the kernel, and how ready processes are represented. These are design questions for the miniOS, not claims about completed functionality.

@@ -1,0 +1,441 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/site';
+
+const vcard = `BEGIN:VCARD\r\nVERSION:3.0\r\nN:Hassan;Abdulrahman;Gomaa;;\r\nFN:${siteConfig.name}\r\nEMAIL:${siteConfig.email}\r\nURL:${siteConfig.url}\r\nADR:;;;Cairo;;;Egypt\r\nEND:VCARD\r\n`;
+const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
+---
+
+<BaseLayout
+  title={`For recruiters | ${siteConfig.name}`}
+  description="A concise overview of Abdulrahman Gomaa Hassan’s DevOps, AI, and systems work, with project evidence and focused résumés."
+>
+  <div class="recruiters page-shell">
+    <header class="intro">
+      <div>
+        <p class="eyebrow">Recruiter overview · {siteConfig.location}</p>
+        <h1>{siteConfig.name}</h1>
+        <p class="intro__role">{siteConfig.role}</p>
+        <p class="intro__summary">
+          I automate deployments at Azouz Tech Group and build Linux tools in C. My team won first
+          place at SolveThe17 2.0 with <a href="/projects/cityfix/">CityFix</a>.
+        </p>
+        <div class="actions">
+          <a class="button-link button-link--primary" href={siteConfig.resumes[0]!.href}
+            >Complete CV <span aria-hidden="true">→</span></a
+          >
+          <a class="button-link" href={`mailto:${siteConfig.email}`}>Get in touch</a>
+        </div>
+      </div>
+      <aside class="snapshot" aria-label="At a glance">
+        <p class="eyebrow">At a glance</p>
+        <p><strong>DevOps Engineer</strong><br />Azouz Tech Group</p>
+        <p><strong>Research Assistant</strong><br />Nile University · CIS</p>
+        <p>
+          <strong>Computer Engineering</strong><br />Egypt University of Informatics · 3.98/4.00
+          CGPA · Expected 2028
+        </p>
+      </aside>
+    </header>
+
+    <nav class="specializations" aria-label="Jump to specialization">
+      <span>Explore by focus</span>
+      <a href="#devops">01 / DevOps</a>
+      <a href="#ai">02 / ML &amp; AI</a>
+      <a href="#systems">03 / Systems</a>
+    </nav>
+
+    <section class="focus-grid" aria-label="Specializations">
+      <article id="devops" class="focus-card">
+        <p class="card-number">01 / PLATFORM</p>
+        <h2>DevOps &amp; Cloud</h2>
+        <p>
+          Infrastructure, containerization, CI/CD and GitOps, from current work at Azouz Tech Group
+          to DEPI training.
+        </p>
+        <p class="skills">Docker · Kubernetes · Terraform · Jenkins · Argo CD</p>
+        <div class="evidence">
+          <span>Featured evidence</span><a href="/projects/end-to-end-devops-pipeline/"
+            >End-to-End DevOps Pipeline →</a
+          ><p>Collaborative AWS, Kubernetes and GitOps delivery system.</p>
+        </div>
+        <a class="resume-link" href={siteConfig.resumes[2]!.href}
+          >DevOps &amp; Cloud résumé (PDF) →</a
+        >
+      </article>
+      <article id="ai" class="focus-card">
+        <p class="card-number">02 / INTELLIGENCE</p>
+        <h2>ML &amp; AI</h2>
+        <p>
+          Research and applied machine learning across NLP and computer vision, including an NTI NLP
+          capstone.
+        </p>
+        <p class="skills">Python · PyTorch · TensorFlow · NLP · OpenCV</p>
+        <div class="evidence">
+          <span>Featured evidence</span><a href="/projects/customer-complaint-analyzer/"
+            >Customer Complaint Analyzer →</a
+          ><p>Collaborative NLP workflow for classification, topics and response drafts.</p><a
+            href="/projects/smart-attendance-system/">Smart Attendance System →</a
+          ><p>Emotion-recognition and database work in a collaborative vision system.</p>
+        </div>
+        <a class="resume-link" href={siteConfig.resumes[1]!.href}>ML/AI résumé (PDF) →</a>
+      </article>
+      <article id="systems" class="focus-card">
+        <p class="card-number">03 / FOUNDATIONS</p>
+        <h2>Systems</h2>
+        <p>
+          Low-level programming and computer architecture, from Linux utilities to CPU
+          implementations.
+        </p>
+        <p class="skills">C · Linux · RISC-V · Verilog · Shell</p>
+        <div class="evidence">
+          <span>Featured evidence</span><a href="/projects/road-to-my-own-shell/"
+            >Road to My Own Shell →</a
+          ><p>A solo C/Linux progression from utilities to a shell.</p><a
+            href="/projects/rv32i-minios/">RV32I CPU and miniOS →</a
+          ><p>Completed CPU implementations; miniOS study is ongoing.</p>
+        </div>
+        <a class="resume-link" href={siteConfig.resumes[0]!.href}>Complete CV (PDF) →</a>
+      </article>
+    </section>
+
+    <section class="closing" aria-label="Background and contact">
+      <div>
+        <p class="eyebrow">Beyond the work</p>
+        <h2>Teaching &amp; collaboration</h2>
+        <p>
+          As a junior teaching assistant at Egypt University of Informatics, Abdulrahman supported
+          more than 200 students with programming tasks and coding problems in labs and office
+          hours.
+        </p>
+        <a href="/experience/">Explore experience →</a>
+      </div>
+      <div class="contact">
+        <p class="eyebrow">Start a conversation</p>
+        <h2>Get in touch</h2>
+        <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+        <div class="contact__links">
+          <button type="button" id="copy-email" data-email={siteConfig.email} hidden
+            >Copy email</button
+          ><a href={vcardHref} download="abdulrahman-gomaa-hassan.vcf">Download vCard</a><a
+            href={siteConfig.social.linkedin}>LinkedIn →</a
+          ><a href={siteConfig.social.github}>GitHub →</a>
+        </div>
+        <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const copyButton = document.querySelector<HTMLButtonElement>('#copy-email');
+  const status = document.querySelector<HTMLElement>('#copy-status');
+  if (copyButton && status) {
+    copyButton.hidden = false;
+    copyButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copyButton.dataset.email ?? '');
+        status.textContent = 'Email copied.';
+      } catch {
+        status.textContent = 'Could not copy email. Please select the address above.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .recruiters {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: clamp(1.8rem, 4vw, 3rem);
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 1.5fr 0.7fr;
+    gap: 3rem;
+    align-items: end;
+  }
+  h1,
+  h2,
+  p {
+    margin-top: 0;
+  }
+  h1 {
+    margin-bottom: 0.4rem;
+    font-size: clamp(2rem, 6vw, 4.3rem);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+  }
+  .intro__role {
+    color: var(--color-accent);
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    font-weight: 600;
+  }
+  .intro__summary {
+    max-width: 38rem;
+    color: var(--color-text-muted);
+    font-size: 1.1rem;
+  }
+  .actions,
+  .contact__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+  }
+  .snapshot {
+    padding: 1.5rem;
+    border-left: 2px solid var(--color-accent);
+    background: var(--color-surface);
+  }
+  .snapshot p:last-child {
+    margin-bottom: 0;
+  }
+  .snapshot p:not(.eyebrow) {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+  .snapshot strong {
+    color: var(--color-text-strong);
+  }
+  .specializations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    align-items: center;
+    padding-block: 1rem;
+    border-block: 1px solid var(--color-border);
+  }
+  .specializations span,
+  .card-number,
+  .evidence span {
+    color: var(--color-text-muted);
+    font: 0.75rem var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .specializations a {
+    font-weight: 600;
+  }
+  .focus-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .focus-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    scroll-margin-top: 6rem;
+  }
+  .focus-card:target {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  .card-number {
+    color: var(--color-accent);
+  }
+  .focus-card h2,
+  .closing h2 {
+    margin-bottom: 0.75rem;
+    font-size: 1.65rem;
+  }
+  .focus-card > p:not(.card-number),
+  .closing p:not(.eyebrow) {
+    color: var(--color-text-muted);
+  }
+  .skills {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .evidence {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.5rem 0 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .evidence span {
+    margin-bottom: 0.4rem;
+  }
+  .evidence a {
+    font-weight: 700;
+  }
+  .evidence p {
+    margin: 0 0 0.5rem;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+  .resume-link {
+    margin-top: auto;
+    font-weight: 700;
+  }
+  .closing {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    padding: 2rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .contact__links {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+  }
+  .contact__links button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .copy-status {
+    min-height: 1.5em;
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+  }
+  .recruiters :is(div, section, article, aside, header, nav) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .specializations {
+    flex-wrap: wrap;
+  }
+  @media (max-width: 450px) {
+    .intro h1 {
+      font-size: clamp(1.95rem, 9vw, 2.45rem);
+    }
+    .recruiters {
+      gap: 1.4rem;
+    }
+    .actions a {
+      font-size: 0.85rem;
+      padding: 0.7rem;
+    }
+    .closing {
+      padding: 1rem;
+    }
+  }
+  @media (max-width: 800px) {
+    .intro,
+    .closing {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .focus-grid {
+      grid-template-columns: 1fr;
+    }
+    .recruiters {
+      padding-block: 2.5rem;
+    }
+  }
+  @media print {
+    :global(header.site-header),
+    :global(footer),
+    :global(.side-rail),
+    :global(.skip-link),
+    :global(.utilities) {
+      display: none !important;
+    }
+    :global(body) {
+      background: white !important;
+      color: black !important;
+    }
+    :global(main) {
+      padding: 0 !important;
+    }
+    .recruiters {
+      display: block;
+      max-width: none;
+      padding: 0;
+      font-size: 9pt;
+      color: black;
+    }
+    .intro {
+      grid-template-columns: 2fr 1fr;
+      gap: 1rem;
+    }
+    h1 {
+      color: black !important;
+      -webkit-text-fill-color: black;
+      font-size: 23pt;
+    }
+    .intro__role {
+      font-size: 12pt;
+    }
+    .intro__summary {
+      font-size: 9pt;
+    }
+    .intro__role,
+    .card-number,
+    .snapshot strong,
+    .focus-card > p,
+    .closing p,
+    .snapshot p,
+    .evidence p,
+    .specializations span {
+      color: black !important;
+    }
+    .snapshot,
+    .focus-card,
+    .closing {
+      background: white;
+      border: 1px solid #aaa;
+      padding: 0.5rem;
+    }
+    .snapshot p {
+      margin-bottom: 0.3rem;
+      font-size: 8pt !important;
+    }
+    .specializations,
+    .actions,
+    .contact__links,
+    .copy-status {
+      display: none;
+    }
+    .focus-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+      margin-top: 0.7rem;
+    }
+    .focus-card h2,
+    .closing h2 {
+      font-size: 12pt;
+      margin-bottom: 0.3rem;
+    }
+    .focus-card p,
+    .closing p {
+      margin-bottom: 0.35rem;
+    }
+    .evidence {
+      gap: 0.1rem;
+      margin: 0.3rem 0;
+      padding-top: 0.3rem;
+    }
+    .evidence p,
+    .skills {
+      font-size: 8pt;
+    }
+    .closing {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.7rem;
+    }
+    a {
+      color: black !important;
+      text-decoration: underline;
+    }
+    .eyebrow,
+    .card-number,
+    .evidence span {
+      font-size: 7pt;
+    }
+  }
+</style>
