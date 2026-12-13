@@ -1,59 +1,122 @@
+---
+import '../styles/playground.css';
+import { pipelineStages } from '../lib/sandbox';
+const tabs = [
+  ['pipeline', 'Pipeline', 'Delivery pipeline', 'M4 4h6v6H4z M14 14h6v6h-6z M10 7h7v7'],
+  [
+    'peers',
+    'Peers',
+    'Peer recommendations',
+    'M3 20v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2M13 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M17 4q5 3 0 6m1 4q4 1 3 6',
+  ],
+  [
+    'scheduler',
+    'CPU',
+    'CPU scheduling',
+    'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+  ],
+  ['terminal', 'Shell', 'Portfolio terminal', 'M3 5h18v14H3z M7 9l3 3-3 3m6 0h4'],
+  ['ai', 'Text', 'AI sample · Sentiment', 'M3 4h18v13H9l-5 4v-4H3z M7 9h10M7 13h6'],
+] as const;
+const icons = [
+  'M2 12h5m10 0h5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+  'M8 3h8M10 3v6l-6 10q-1 2 2 2h12q3 0 2-2L14 9V3M8 14h8',
+  'M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10',
+  'M6 8v8m12-8v2q0 4-5 4H6M9 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M9 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',
+  'M2 12h5l3-8 4 16 3-8h5',
+];
+---
+
 <section class="project-lab" id="sandbox" aria-labelledby="lab-title">
   <div class="lab-heading">
-    <div>
-      <p class="eyebrow">Interactive lab</p><h1 id="lab-title">Playground</h1>
-    </div><span class="lab-badge">Runs in your browser · no sign-in</span>
+    <h1 id="lab-title">Playground</h1><span class="local">Runs locally in your browser</span>
   </div>
-  <p class="lab-intro">Simulate a failed deployment, compare CPU schedules, or try a command.</p>
-  <div class="lab-controls" hidden data-lab-controls role="group" aria-label="Choose a sandbox">
-    <button type="button" data-lab-select="pipeline" aria-pressed="true"
-      >01 · Delivery pipeline</button
-    >
-    <button type="button" data-lab-select="peers" aria-pressed="false"
-      >02 · Peer recommendations</button
-    >
-    <button type="button" data-lab-select="scheduler" aria-pressed="false"
-      >03 · CPU scheduling</button
-    >
-    <button type="button" data-lab-select="terminal" aria-pressed="false"
-      >04 · Portfolio terminal</button
-    >
-    <button type="button" data-lab-select="ai" aria-pressed="false">05 · AI sample</button>
+  <div class="lab-controls" data-lab-controls role="group" aria-label="Choose a sandbox">
+    {
+      tabs.map(([id, short, label, path]) => (
+        <button
+          type="button"
+          data-lab-select={id}
+          aria-label={label + ' · ' + short}
+          aria-pressed={id === 'pipeline' ? 'true' : 'false'}
+        >
+          <>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={path} />
+            </svg>
+            <>
+              <span class="wide">{id === 'ai' ? 'Sentiment' : label}</span>
+              <span class="narrow">{short}</span>
+            </>
+          </>
+        </button>
+      ))
+    }
   </div>
   <div class="lab-panel" data-lab-panel="pipeline">
-    <div>
-      <h3>From a commit to a healthy release</h3><p>
-        See how a test gate protects the deployment. A failed test blocks every downstream stage.
-      </p><a href="/projects/end-to-end-devops-pipeline/">DevOps pipeline case study →</a>
+    <div class="intro">
+      <div>
+        <h2>Delivery pipeline</h2><p>
+          Run a release, then introduce a failure to see where it stops.
+        </p>
+      </div><a href="/projects/end-to-end-devops-pipeline/">View case study →</a>
     </div>
-    <div class="lab-workbench">
-      <label><input type="checkbox" data-fail-tests /> Inject a failing test</label><label
-        ><input type="checkbox" data-fail-health /> Inject a failed health check</label
-      ><button class="button-link" type="button" data-run-pipeline hidden>Run pipeline</button><ol
-        class="pipeline-stages"
-        data-pipeline-stages
+    <div class="actions">
+      <label><input type="checkbox" data-fail-tests /> Inject a failing test</label>
+      <label><input type="checkbox" data-fail-health /> Inject a failed health check</label>
+      <button class="primary" type="button" data-run-pipeline
+        ><svg viewBox="0 0 24 24" aria-hidden="true"
+          ><path fill="currentColor" d="M6 4l13 8-13 8Z"></path></svg
+        >Run pipeline</button
       >
-        <li>Commit</li><li>Tests</li><li>Image</li><li>GitOps</li><li>Deploy</li><li>Healthy</li>
-      </ol><p class="trace-hint">After a run, select a stage to inspect its trace.</p><p
-        data-pipeline-detail
-        aria-live="polite"
-      >
-        Stage details will appear here.
-      </p><p role="status" data-pipeline-status>
-        Choose a scenario, then run the simulation.
-      </p><button type="button" data-rollback hidden>Roll back release</button><p
-        data-pipeline-log
-        aria-live="polite"
-      >
-      </p>
+    </div>
+    <div class="flow">
+      <ol class="pipeline-stages" data-pipeline-stages>
+        {
+          pipelineStages.map((name, i) => (
+            <li>
+              <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
+                <>
+                  <span class="orb">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={icons[i]} />
+                    </svg>
+                  </span>
+                  <>
+                    <strong>{i === 5 ? 'Health' : name}</strong>
+                    <small>Ready</small>
+                  </>
+                </>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div class="inspector">
+      <div>
+        <h3>Stage inspector</h3><p data-pipeline-detail aria-live="polite">
+          Commit · A proposed change enters the pipeline. Select a stage to inspect its job.
+        </p>
+      </div>
+      <div>
+        <h3 data-run-label>Run summary</h3><p role="status" data-pipeline-status>
+          Ready for a clean release. Both failure switches are off.
+        </p>
+        <button type="button" data-rollback hidden>Roll back release</button>
+        <p data-pipeline-log></p>
+      </div>
     </div>
   </div>
   <div class="lab-panel" data-lab-panel="peers">
-    <div>
-      <h3>Find peers with shared interests</h3><p>
-        Choose skills to rank synthetic profiles by Jaccard similarity: shared skills divided by all
-        distinct skills. This simplified example illustrates the recommendation work in Warsha Hub.
-      </p><a href="/projects/warsha-hub/">Warsha Hub case study →</a>
+    <div class="intro">
+      <div>
+        <h2>Peer recommendations</h2><p>
+          Pick skills to rank sample profiles. Jaccard similarity divides shared skills by all
+          distinct skills.
+        </p>
+      </div><a href="/projects/warsha-hub/">Warsha Hub →</a>
     </div>
     <div class="lab-workbench">
       <fieldset>
@@ -76,93 +139,128 @@
     </div>
   </div>
   <div class="lab-panel" data-lab-panel="scheduler">
-    <div>
-      <h3>Give each process a turn</h3><p>
-        Compare FCFS, non-preemptive shortest job first, and round-robin scheduling. Edit arrival
-        and burst times; context-switch cost is omitted. This illustrates my ongoing miniOS
-        preparation, not an implemented kernel.
-      </p><a href="/projects/rv32i-minios/">RV32I / miniOS case study →</a>
+    <div class="intro">
+      <div>
+        <h2>CPU scheduling</h2><p>
+          Compare waiting times for three processes. This miniOS study assumes zero switching cost.
+        </p>
+      </div><a href="/projects/rv32i-minios/">RV32I / miniOS →</a>
     </div>
     <div class="lab-workbench">
-      <fieldset class="process-inputs">
-        <legend>Processes (time units)</legend>{
-          [5, 3, 7].map((burst, i) => (
-            <div>
-              <>
-                <strong>P{i + 1}</strong>
-                <label>
-                  Arrival <input data-arrival type="number" min="0" max="20" value="0" />
-                </label>
-                <label>
-                  Burst <input data-burst type="number" min="1" max="20" value={burst} />
-                </label>
-              </>
-            </div>
-          ))
-        }
-      </fieldset><label for="algorithm">Algorithm</label><select id="algorithm"
-        ><option value="rr">Round robin</option><option value="fcfs"
-          >First come, first served</option
-        ><option value="sjf">Shortest job first</option></select
-      ><label for="quantum">Time quantum: <output data-quantum-value>2</output> units</label><input
-        id="quantum"
-        type="range"
-        min="1"
-        max="8"
-        value="2"
-      /><div class="schedule" data-schedule aria-label="CPU execution timeline"></div><p
-        data-schedule-summary
-        role="status"
-      >
-        Enable JavaScript to explore the schedule.
-      </p><div data-schedule-metrics></div>
+      <div class="settings">
+        <fieldset class="process-inputs">
+          <legend>Processes (time units)</legend>{
+            [5, 3, 7].map((burst, i) => (
+              <div>
+                <>
+                  <strong>P{i + 1}</strong>
+                  <label>
+                    Arrival{' '}
+                    <input
+                      data-arrival
+                      aria-label={`Arrival for P${i + 1}`}
+                      type="number"
+                      min="0"
+                      max="20"
+                      value="0"
+                    />
+                  </label>
+                  <label>
+                    Burst{' '}
+                    <input
+                      data-burst
+                      aria-label={`Burst for P${i + 1}`}
+                      type="number"
+                      min="1"
+                      max="20"
+                      value={burst}
+                    />
+                  </label>
+                </>
+              </div>
+            ))
+          }
+        </fieldset><label for="algorithm">Algorithm</label><select id="algorithm"
+          ><option value="rr">Round robin</option><option value="fcfs"
+            >First come, first served</option
+          ><option value="sjf">Shortest job first</option></select
+        ><label for="quantum">Time quantum: <output data-quantum-value>2</output> units</label
+        ><input id="quantum" type="range" min="1" max="8" value="2" />
+      </div><div class="timeline">
+        <h3>Execution timeline</h3><div data-duration aria-hidden="true"></div><div
+          class="schedule"
+          tabindex="0"
+          role="region"
+          data-schedule
+          aria-label="CPU execution timeline"
+        >
+        </div><p data-schedule-summary role="status">
+          Enable JavaScript to explore the schedule.
+        </p><div data-schedule-metrics></div>
+      </div>
     </div>
   </div>
   <div class="lab-panel" data-lab-panel="terminal">
-    <div>
-      <h3>Explore a simulated terminal</h3><p>
-        Try a few commands to explore this portfolio. This is a local simulation; it does not
-        execute shell commands.
-      </p>
-    </div><div class="lab-workbench">
-      <p>Type <code>help</code> to get started. Use ↑ and ↓ for command history.</p><div
-        class="terminal-suggestions"
-        aria-label="Suggested commands"
-      >
+    <div class="intro">
+      <div>
+        <h2>Portfolio terminal</h2><p>
+          Explore with built-in commands. Use ↑ and ↓ for history. No system commands run.
+        </p>
+      </div><a href="/projects/road-to-my-own-shell/">Shell in C →</a>
+    </div>
+    <div class="lab-workbench">
+      <div class="console">
+        <div class="console-top"><span aria-hidden="true">● ● ●</span> gomaa@portfolio ~</div>
+        <pre
+          tabindex="0"
+          role="log"
+          aria-label="Command history"
+          data-terminal-output
+          aria-live="polite">Welcome. Type help to list commands.&#10;</pre>
+        <form data-terminal-form>
+          <label for="terminal-command" aria-label="Command">$</label><input
+            aria-label="Command"
+            placeholder="Enter a command"
+            spellcheck="false"
+            id="terminal-command"
+            autocomplete="off"
+          /><button type="submit">Run</button>
+        </form>
+      </div><div class="terminal-suggestions" aria-label="Suggested commands">
         <button type="button" data-terminal-suggestion="help">help</button>
         <button type="button" data-terminal-suggestion="projects">projects</button>
         <button type="button" data-terminal-suggestion="projects --devops">projects --devops</button
         >
         <button type="button" data-terminal-suggestion="contact">contact</button>
-      </div><form data-terminal-form>
-        <label for="terminal-command">Command</label><input
-          id="terminal-command"
-          autocomplete="off"
-        /><button type="submit">Run</button>
-      </form><pre data-terminal-output aria-live="polite"></pre>
+      </div>
     </div>
   </div>
   <div class="lab-panel" data-lab-panel="ai">
-    <div>
-      <h3>Can a word count detect sentiment?</h3><p>
-        Try “not helpful”. The word counter sees “helpful” and misses the negation. Compare that
-        result with the negative example.
-      </p>
-    </div><div class="lab-workbench">
-      <label for="ai-text">Sample text</label><textarea id="ai-text" rows="3"
-        >This is helpful and easy</textarea
-      ><button type="button" data-ai-run>Analyze sample</button><p data-ai-result role="status">
-      </p><p>
-        Scoring: each occurrence of good, great, helpful, love, or easy adds one positive point;
-        bad, slow, broken, hate, or difficult adds one negative point. The larger count wins; ties
-        are neutral.
-      </p><button type="button" data-ai-example>Try a negative example</button><div
-        class="ai-bars"
-        aria-label="Word counts"
-      >
-        <label>Positive <meter data-ai-positive min="0" max="10" value="0"></meter></label><label
-          >Negative <meter data-ai-negative min="0" max="10" value="0"></meter></label
+    <div class="intro">
+      <div>
+        <h2>Sentiment by word count</h2><p>
+          Try “not helpful” to see how a keyword rule misses negation.
+        </p>
+      </div><a href="/projects/customer-complaint-analyzer/">Complaint analyzer →</a>
+    </div>
+    <div class="lab-workbench">
+      <div class="sample">
+        <label for="ai-text">Sample text</label><textarea id="ai-text" rows="4"
+          >This is helpful and easy</textarea
         >
+        <button class="primary" type="button" data-ai-run>Try “not helpful”</button>
+        <button type="button" data-ai-example>Try a negative example</button>
+      </div>
+      <div class="ai-bars">
+        <h3>Word counts</h3><p data-ai-result role="status"></p>
+        <label>Positive <meter data-ai-positive min="0" max="10" value="0"></meter></label>
+        <label>Negative <meter data-ai-negative min="0" max="10" value="0"></meter></label>
+        <details>
+          <summary>Which words count?</summary><p>
+            Positive words include good, great, helpful, love and easy. Negative words include bad,
+            slow, broken, hate and difficult. Each occurrence adds one point. Ties are neutral.
+          </p>
+        </details>
       </div>
     </div>
   </div>
@@ -197,11 +295,13 @@
         const name = button.dataset.labSelect!;
         select(name);
         const url = new URL(location.href);
+        if ((url.searchParams.get('lab') ?? 'pipeline') === name) return;
         url.searchParams.set('lab', name);
         history.pushState({}, '', url);
       }),
     );
-    lab.querySelector<HTMLElement>('[data-lab-controls]')!.hidden = false;
+
+    lab.dataset.ready = '';
     const requested = new URL(location.href).searchParams.get('lab');
     select(
       buttons.some((button) => button.dataset.labSelect === requested) ? requested! : 'pipeline',
@@ -211,53 +311,91 @@
       select(buttons.some((button) => button.dataset.labSelect === name) ? name! : 'pipeline');
     });
     const run = lab.querySelector<HTMLButtonElement>('[data-run-pipeline]')!;
-    run.hidden = false;
-    run.addEventListener('click', () => {
-      const failed = lab.querySelector<HTMLInputElement>('[data-fail-tests]')!.checked;
-      const stages = lab.querySelector<HTMLOListElement>('[data-pipeline-stages]')!;
-      const items = [...stages.querySelectorAll('li')];
-      const healthFailed = lab.querySelector<HTMLInputElement>('[data-fail-health]')!.checked;
-      const failure = failed ? 'tests' : healthFailed ? 'health' : 'none';
-      const details = [
-        'Commit: the proposed change enters the pipeline.',
-        'Tests: the quality gate checks the change before an image can be built.',
-        'Image: a versioned application image is prepared.',
-        'GitOps: the desired release version is recorded for deployment.',
-        'Deploy: the new version is rolled out to the environment.',
-        'Healthy: a health probe checks the running release.',
-      ];
-      lab.querySelector('[data-pipeline-detail]')!.textContent =
-        'Select a stage to inspect its trace.';
-      simulatePipeline(failure).forEach((stage, index) => {
-        const item = items[index];
-        if (!item) return;
-        item.dataset.state = stage.state;
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = `${stage.name} · ${stage.state}`;
-        button.addEventListener('click', () => {
-          lab.querySelector('[data-pipeline-detail]')!.textContent =
-            `${details[index]} Result: ${stage.state}.`;
+
+    const testSwitch = lab.querySelector<HTMLInputElement>('[data-fail-tests]')!;
+    const healthSwitch = lab.querySelector<HTMLInputElement>('[data-fail-health]')!;
+    const items = [...lab.querySelectorAll<HTMLElement>('[data-pipeline-stages] li')];
+    const summary = lab.querySelector<HTMLElement>('[data-pipeline-status]')!;
+    const trace = lab.querySelector<HTMLElement>('[data-pipeline-detail]')!;
+    const log = lab.querySelector<HTMLElement>('[data-pipeline-log]')!;
+    const rollback = lab.querySelector<HTMLButtonElement>('[data-rollback]')!;
+    const caption = lab.querySelector<HTMLElement>('[data-run-label]')!;
+    const jobs = [
+      'Commit · A proposed change enters the pipeline.',
+      'Tests · The quality gate checks the change before the image build.',
+      'Image · Docker packages the application with a version tag.',
+      'GitOps · Git records the desired release version.',
+      'Deploy · Argo CD reconciles the cluster with Git.',
+      'Health · A probe checks the running release.',
+    ];
+    const inspect = (i: number) => {
+      items.forEach((el, index) =>
+        el.querySelector('button')!.setAttribute('aria-pressed', String(i === index)),
+      );
+      trace.textContent =
+        jobs[i] + ' ' + (items[i]?.dataset.state ? 'Result: ' + items[i]?.dataset.state + '.' : '');
+    };
+    items.forEach((el, i) =>
+      el.querySelector('button')!.addEventListener('click', () => inspect(i)),
+    );
+    let runs = 0;
+    for (const control of [testSwitch, healthSwitch]) {
+      control.addEventListener('change', () => {
+        if (control.checked) (control === testSwitch ? healthSwitch : testSwitch).checked = false;
+        items.forEach((el) => {
+          delete el.dataset.state;
+          el.querySelector('small')!.textContent = 'Ready';
         });
-        item.replaceChildren(button);
+        inspect(testSwitch.checked ? 1 : healthSwitch.checked ? 5 : 0);
+        caption.textContent = 'Next run';
+        summary.textContent = testSwitch.checked
+          ? 'A failing test will stop the image build.'
+          : healthSwitch.checked
+            ? 'The release will deploy but fail its health check.'
+            : 'Ready for a clean release.';
+        log.textContent = '';
+        rollback.hidden = true;
       });
-      lab.querySelector('[data-pipeline-status]')!.textContent = failed
-        ? 'Tests failed. Image, GitOps, deployment, and health checks are blocked; the previous release stays in place.'
+    }
+    run.addEventListener('click', () => {
+      const failed = testSwitch.checked,
+        healthFailed = healthSwitch.checked;
+      const stages = simulatePipeline(failed ? 'tests' : healthFailed ? 'health' : 'none');
+      stages.forEach(({ state }, i) => {
+        const el = items[i]!;
+        el.dataset.state = state;
+        el.querySelector('small')!.textContent = state;
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+          el.querySelector('.orb')!.animate(
+            [{ transform: 'scale(.86)' }, { transform: 'scale(1)' }],
+            { duration: 230, delay: i * 65 },
+          );
+      });
+      inspect(failed ? 1 : 5);
+      caption.textContent =
+        'Run ' +
+        String(++runs).padStart(2, '0') +
+        ' · ' +
+        stages.filter((s) => s.state === 'passed').length +
+        '/6 passed';
+      summary.textContent = failed
+        ? 'Tests failed. The current release stays live.'
         : healthFailed
-          ? 'Health check failed after deployment. Roll back to the previous release.'
-          : 'All six stages passed in this simulation. The release is healthy.';
-      lab.querySelector<HTMLElement>('[data-rollback]')!.hidden = !healthFailed || failed;
-      lab.querySelector('[data-pipeline-log]')!.textContent = failed
-        ? 'Log: test gate failed; deployment skipped.'
+          ? 'Health check failed. Restore the previous release.'
+          : 'All six stages passed. The release is healthy.';
+      rollback.hidden = !healthFailed;
+      log.textContent = failed
+        ? '01  test gate failed → build skipped'
         : healthFailed
-          ? 'Log: deployment completed; health probe failed.'
-          : 'Log: health probe passed.';
+          ? '05  rollout complete → probe failed'
+          : '06  health probe passed';
     });
-    lab.querySelector<HTMLButtonElement>('[data-rollback]')!.addEventListener('click', (event) => {
-      (event.currentTarget as HTMLButtonElement).hidden = true;
-      lab.querySelector('[data-pipeline-status]')!.textContent =
-        'Rollback complete. The previous release is active.';
-      lab.querySelector('[data-pipeline-log]')!.textContent = 'Log: restored previous release.';
+    rollback.addEventListener('click', () => {
+      rollback.hidden = true;
+      caption.textContent = 'Run ' + String(runs).padStart(2, '0') + ' · Recovered';
+      summary.textContent = 'Rollback complete. The previous release is active.';
+      log.textContent = '07  restored previous release';
+      run.focus({ preventScroll: true });
     });
     const skills = [...lab.querySelectorAll<HTMLInputElement>('[data-peer-skill]')];
     const updatePeers = () => {
@@ -272,7 +410,19 @@
       }
       for (const person of recommendPeers(chosen)) {
         const li = document.createElement('li');
-        li.textContent = `${person.name} · ${Math.round(person.score * 100)}% overlap — ${person.skills.join(', ')}`;
+        const percent = Math.round(person.score * 100);
+        const avatar = document.createElement('b');
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = person.name.slice(0, 1);
+        const name = document.createElement('strong');
+        name.textContent = person.name;
+        const list = document.createElement('small');
+        list.textContent = person.skills.join(' · ');
+        const score = document.createElement('em');
+        score.textContent = percent + '%';
+        const track = document.createElement('div');
+        track.style.setProperty('--match', percent + '%');
+        li.append(avatar, name, list, track, score);
         output.append(li);
       }
     };
@@ -292,24 +442,39 @@
         input.value === '' ? NaN : Number(input.value),
       );
       const slices = scheduleProcesses(bursts, algorithm, value, arrivals);
-      lab.querySelector('[data-schedule-metrics]')!.textContent = scheduleMetrics(
-        bursts,
-        slices,
-        arrivals,
-      )
-        .map((m) => `P${m.process + 1}: waiting ${m.waiting}, turnaround ${m.turnaround}`)
-        .join(' · ');
+      const metrics = lab.querySelector('[data-schedule-metrics]')!;
+      metrics.replaceChildren(
+        ...scheduleMetrics(bursts, slices, arrivals).map((m) => {
+          const row = document.createElement('div');
+          row.dataset.process = String(m.process);
+          row.textContent = 'P' + (m.process + 1);
+          for (const value of [m.waiting + ' waiting', m.turnaround + ' turnaround']) {
+            const cell = document.createElement('span');
+            cell.textContent = value;
+            row.append(cell);
+          }
+          return row;
+        }),
+      );
+      lab.querySelector('[data-duration]')!.replaceChildren(
+        ...slices.map((slice) => {
+          const segment = document.createElement('i');
+          segment.dataset.process = String(slice.process);
+          segment.style.flex = String(slice.end - slice.start);
+          return segment;
+        }),
+      );
       lab.querySelector('[data-schedule]')!.replaceChildren(
         ...slices.map((slice) => {
           const block = document.createElement('span');
           block.dataset.process = String(slice.process);
-          block.style.flex = `0 0 ${(slice.end - slice.start) * 3}rem`;
+
           block.setAttribute(
             'aria-label',
             `${slice.process < 0 ? 'Idle' : `Process ${slice.process + 1}`}, ${slice.start} to ${slice.end}`,
           );
           block.title = `${slice.process < 0 ? 'Idle' : `P${slice.process + 1}`}: ${slice.start}–${slice.end}`;
-          block.textContent = `${slice.process < 0 ? 'Idle' : `P${slice.process + 1}`} · ${slice.start}–${slice.end}`;
+          block.textContent = block.title.replace(': ', '\n');
           return block;
         }),
       );
@@ -391,7 +556,11 @@
       lab.querySelector<HTMLMeterElement>('[data-ai-positive]')!.value = result.positive;
       lab.querySelector<HTMLMeterElement>('[data-ai-negative]')!.value = result.negative;
     };
-    lab.querySelector('[data-ai-run]')!.addEventListener('click', analyze);
+    lab.querySelector('#ai-text')!.addEventListener('input', analyze);
+    lab.querySelector('[data-ai-run]')!.addEventListener('click', () => {
+      lab.querySelector<HTMLTextAreaElement>('#ai-text')!.value = 'Not helpful';
+      analyze();
+    });
     lab.querySelector('[data-ai-example]')!.addEventListener('click', () => {
       lab.querySelector<HTMLTextAreaElement>('#ai-text')!.value = 'The app is slow and difficult';
       analyze();
@@ -400,279 +569,3 @@
     updateSchedule();
   }
 </script>
-<style>
-  .project-lab {
-    min-width: 0;
-    scroll-margin-top: 6rem;
-  }
-  .lab-panel[hidden],
-  .lab-controls[hidden] {
-    display: none;
-  }
-  textarea,
-  select,
-  input:not([type='checkbox']):not([type='range']) {
-    max-width: 100%;
-    padding: 0.6rem;
-    background: var(--color-canvas);
-    color: var(--color-text);
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0.35rem;
-  }
-  textarea {
-    width: 100%;
-  }
-  pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .ai-bars label {
-    display: block;
-  }
-  .lab-heading {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: center;
-    justify-content: space-between;
-  }
-  h1 {
-    margin: 0.5rem 0;
-    font-size: clamp(1.8rem, 4vw, 2.7rem);
-    line-height: 1.2;
-  }
-  .lab-badge {
-    font: 0.75rem var(--font-mono);
-    color: var(--color-accent);
-  }
-  .lab-intro {
-    max-width: 70ch;
-    color: var(--color-text-muted);
-  }
-  .lab-controls {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    margin: 1.5rem 0 0;
-    padding: 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 1rem 1rem 0 0;
-    background: var(--color-surface);
-  }
-  .lab-controls button {
-    flex: 1 1 12rem;
-    padding: 0.75rem;
-    border: 1px solid transparent;
-    border-radius: 0.5rem;
-    background: transparent;
-    color: var(--color-text);
-    cursor: pointer;
-  }
-  .lab-controls button[aria-pressed='true'] {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-    background: var(--color-accent-soft);
-  }
-  .lab-panel {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    gap: 2rem;
-    padding: clamp(1rem, 3vw, 2rem);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 0 0 1rem 1rem;
-  }
-  h3 {
-    margin: 0;
-    font-size: 1.4rem;
-  }
-  .lab-panel p {
-    color: var(--color-text-muted);
-  }
-  .lab-panel a {
-    color: var(--color-accent);
-  }
-  .lab-workbench {
-    min-width: 0;
-    padding: 1rem;
-    background: var(--color-canvas);
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-  }
-  .lab-workbench > label {
-    display: block;
-    min-height: 2.75rem;
-  }
-  .lab-workbench .button-link {
-    margin: 0.75rem 0;
-    cursor: pointer;
-  }
-  input {
-    accent-color: var(--color-accent);
-  }
-  fieldset {
-    border: 0;
-    padding: 0;
-  }
-  legend {
-    margin-bottom: 0.75rem;
-    font-weight: 700;
-  }
-  .skill-choice {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    gap: 0.4rem;
-    padding: 0.25rem 0.6rem;
-  }
-  .pipeline-stages {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 0;
-    list-style: none;
-    gap: 0.5rem;
-  }
-  .pipeline-stages li {
-    padding: 0.6rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0.5rem;
-    font-size: 0.8rem;
-  }
-  .pipeline-stages li button {
-    width: 100%;
-    text-align: left;
-  }
-  .terminal-suggestions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  [data-state='passed'] {
-    color: var(--color-accent);
-  }
-  [data-state='failed'] {
-    color: var(--color-text-strong);
-    border-color: currentColor;
-    text-decoration: underline;
-  }
-  [data-state='blocked'] {
-    color: var(--color-text-muted);
-  }
-  #quantum {
-    width: 100%;
-    margin: 1rem 0;
-  }
-  .schedule {
-    display: flex;
-    overflow-x: auto;
-    gap: 0.15rem;
-  }
-  .schedule :global(span) {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    padding: 0.5rem;
-    animation: reveal-slice 300ms ease both;
-    background: #183c48;
-    color: #b6ffe9;
-    border-radius: 0.35rem;
-    font: 0.8rem var(--font-mono);
-  }
-  .schedule :global([data-process='1']) {
-    background: #233a5a;
-    color: #c3dbff;
-  }
-  .schedule :global([data-process='2']) {
-    background: #403557;
-    color: #e1cdff;
-  }
-  .process-inputs div {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.5rem;
-  }
-  .process-inputs input {
-    width: 4.5rem;
-  }
-  .ai-bars meter {
-    width: 70%;
-    height: 1.25rem;
-  }
-  @keyframes reveal-slice {
-    from {
-      opacity: 0;
-      transform: scaleX(0.8);
-    }
-    to {
-      opacity: 1;
-      transform: scaleX(1);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .schedule :global(span) {
-      animation: none;
-    }
-  }
-  @media (max-width: 44rem) {
-    .lab-controls {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .lab-controls button {
-      padding: 0.5rem;
-      font-size: 0.8rem;
-      min-height: 2.75rem;
-    }
-    .lab-panel {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .pipeline-stages {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .lab-workbench button:not(.button-link) {
-    border: 1px solid var(--color-border-strong);
-    color: var(--color-accent);
-    background: var(--color-surface);
-    border-radius: 0.55rem;
-    padding: 0.5rem 0.8rem;
-    margin: 0.5rem 0;
-    min-height: 44px;
-  }
-  .lab-workbench button:hover {
-    background: var(--color-accent-soft);
-    color: var(--color-accent);
-  }
-  .lab-workbench select {
-    margin: 0.5rem 0 1rem;
-    display: block;
-  }
-  .lab-workbench input {
-    accent-color: var(--color-accent);
-  }
-  [data-terminal-form] {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  [data-terminal-form] input {
-    min-width: 0;
-    flex: 1 1 9rem;
-  }
-  [data-terminal-output] {
-    max-height: 18rem;
-    overflow: auto;
-  }
-  .schedule :global(span) {
-    font-size: 0.73rem;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .schedule :global([data-process='-1']) {
-    color: var(--color-text-muted);
-    background: var(--color-surface-raised);
-  }
-</style>
