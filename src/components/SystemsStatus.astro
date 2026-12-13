@@ -39,7 +39,7 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
       fill="url(#glow)"></ellipse>
     {
       traces.map((d, i) => (
-        <g stroke={layers[i % 3]}>
+        <g data-layer={i % 3} stroke={layers[i % 3]}>
           <>
             <path d={d} opacity=".4" />
             <path
@@ -55,6 +55,7 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
     {
       layers.map((color, i) => (
         <g
+          data-layer={i}
           transform={'translate(260 ' + (205 - i * 46) + ')'}
           stroke={color}
           stroke-linejoin="round"
@@ -72,7 +73,12 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
         </g>
       ))
     }
-    <g transform="translate(260 111) scale(1 .54) rotate(-45)" stroke="#83ffe4" stroke-width="2">
+    <g
+      data-layer="2"
+      transform="translate(260 111) scale(1 .54) rotate(-45)"
+      stroke="#83ffe4"
+      stroke-width="2"
+    >
       <rect x="-48" y="-48" width="96" height="96" rx="12" fill="#0e283c"></rect>
       {
         [0, 90, 180, 270].map((a) => (
@@ -106,6 +112,16 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
       ><text x="38" y="248" fill="#c8acff">COMPUTE</text></g
     >
   </svg>
+  <nav class="stack" aria-label="Explore projects by system layer">
+    <a href="/projects/rv32i-minios/" aria-label="Compute — RV32I and miniOS">Compute ↗</a>
+    <a
+      href="/projects/end-to-end-devops-pipeline/"
+      aria-label="Runtime — Kubernetes delivery pipeline">Runtime ↗</a
+    >
+    <a href="/projects/smart-attendance-system/" aria-label="Inference — Smart Attendance"
+      >Inference ↗</a
+    >
+  </nav>
   <div class="bottom">
     <a href="/playground/">Try the playground →</a><button
       type="button"
@@ -235,7 +251,7 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
       top: 0;
     }
     .bottom {
-      bottom: 0;
+      bottom: 44px;
     }
     .bottom button {
       padding: 0.2rem 0;
@@ -265,8 +281,46 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
     :global(.has-js) .signal-flow {
       animation: none;
     }
-    button {
+    [data-motion-toggle] {
       display: none;
     }
+  }
+
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid #273d58;
+  }
+  .stack a {
+    display: grid;
+    place-items: center;
+    min-height: 43px;
+    font: 500 clamp(0.65rem, 2.8vw, 0.8rem) var(--font-mono);
+    text-decoration: none;
+    color: #d2c4ff;
+    outline-offset: -4px;
+  }
+  .stack a:nth-child(2) {
+    color: #91d4ff;
+  }
+  .stack a:last-child {
+    color: #76ffe0;
+  }
+  .stack a:is(:hover, :focus-visible) {
+    background: #193451;
+    text-decoration: underline;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-layer] {
+      transition: opacity 0.18s ease;
+    }
+  }
+  .systems-status:has(.stack a:first-child:is(:hover, :focus-visible))
+    [data-layer]:not([data-layer='0']),
+  .systems-status:has(.stack a:nth-child(2):is(:hover, :focus-visible))
+    [data-layer]:not([data-layer='1']),
+  .systems-status:has(.stack a:last-child:is(:hover, :focus-visible))
+    [data-layer]:not([data-layer='2']) {
+    opacity: 0.22;
   }
 </style>

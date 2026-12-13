@@ -9,15 +9,6 @@ export interface ResumeRecord {
   href: string;
 }
 
-export interface ResearchPaper {
-  title: string;
-  authors: string[];
-  year: number;
-  status: 'Submitted';
-  contribution: string;
-  details: string[];
-}
-
 export interface SiteConfig {
   name: string;
   role: string;
@@ -30,7 +21,7 @@ export interface SiteConfig {
   navigation: NavigationItem[];
   education: { institution: string; detail: string; period: string }[];
   experience: { organization: string; role: string; period: string; summary: string }[];
-  research: ResearchPaper[];
+
   awards: { title: string; event: string; year: number; detail: string; href: string }[];
   skillGroups: { label: string; skills: string[] }[];
   resumes: ResumeRecord[];
@@ -41,7 +32,7 @@ export const siteConfig: SiteConfig = {
   role: 'DevOps Engineer & AI Researcher',
   tagline: 'I build intelligent systems—and the infrastructure behind them.',
   description:
-    'Applied AI research and DevOps portfolio spanning chest X-ray analysis, circular statistics, model pipelines, cloud infrastructure, and Linux systems programming.',
+    'DevOps and AI engineering projects by Abdulrahman Gomaa Hassan, including Kubernetes delivery pipelines, computer vision, and Linux systems programming.',
   url: 'https://abdulrahman-111.github.io',
   location: 'Cairo, Egypt',
   email: 'abdulrahman.gomaa.h05@gmail.com',
@@ -53,7 +44,7 @@ export const siteConfig: SiteConfig = {
   },
   navigation: [
     { label: 'Projects', href: '/projects/' },
-    { label: 'Research', href: '/research/' },
+
     { label: 'Writing', href: '/blog/' },
     { label: 'Experience', href: '/experience/' },
     { label: 'Playground', href: '/playground/' },
@@ -85,7 +76,7 @@ export const siteConfig: SiteConfig = {
       role: 'Research Assistant / Summer Research Intern',
       period: '15 Aug 2026 — Present',
       summary:
-        'Work on AI-powered pneumonia detection using chest X-ray imaging under Prof. Mai Mohamed Said Mahmoud Mabrouk. Completed the 2026 Summer NU Research Internship, with a completion certificate dated 31 August 2026; research collaboration continues.',
+        'Completed the 2026 summer internship at the Center for Informatics Science and continued as a research assistant.',
     },
     {
       organization: 'National Telecommunication Institute (NTI)',
@@ -132,53 +123,7 @@ export const siteConfig: SiteConfig = {
       href: '/projects/cityfix/',
     },
   ],
-  research: [
-    {
-      title:
-        'How Does Image Enhancement Affect Pneumonia Detection? A Controlled Study of Classification Performance and Model Visual Attention in Chest X-Ray Analysis',
-      authors: [
-        'Abdulrahman G. Hassan',
-        'Walid A. AbdelMeguid',
-        'Ahmed Abdelazim',
-        'Nadeen N. Shrab',
-        'Mai S. Mabrouk',
-      ],
-      year: 2026,
-      status: 'Submitted',
-      contribution:
-        'First author. Developed modeling and mathematical components, implemented research code, and contributed the Grad-CAM analysis.',
-      details: [
-        'Compares nine image-enhancement techniques and an unenhanced baseline across ResNet-50, DenseNet-121, EfficientNet-B0, and ConvNeXt-Tiny.',
-        'Pairs classification evaluation with Grad-CAM attention analysis to investigate architecture-dependent preprocessing effects and model reliance on image regions.',
-        'Research conducted through Nile University under Prof. Mai Mohamed Said Mahmoud Mabrouk.',
-      ],
-    },
-    {
-      title: 'The Wrapped Flexible Exponentiated Weibull Distribution for Circular Data Analysis',
-      authors: ['Abdulrahman G. Hassan', 'Seif Eldin Haytham', 'Ahmed Herzallah'],
-      year: 2026,
-      status: 'Submitted',
-      contribution:
-        'First author. Contributed mathematical development, statistical analysis, and manuscript writing.',
-      details: [
-        'Studies a three-parameter circular probability model, including density and CDF derivations, truncation-error analysis, and numerical parameter estimation.',
-        'Compares six estimators through Monte Carlo simulation across four parameter settings and five sample sizes, with 1,000 replications per configuration.',
-        'Evaluates real-data fits against established circular models.',
-      ],
-    },
-  ],
   skillGroups: [
-    {
-      label: 'Research methods',
-      skills: [
-        'Mathematical modeling',
-        'Statistical analysis',
-        'Numerical estimation',
-        'Monte Carlo simulation',
-        'Grad-CAM',
-        'Scientific writing',
-      ],
-    },
     {
       label: 'Programming',
       skills: ['Python', 'C++', 'C', 'SQL', 'Shell scripting', 'Verilog', 'TypeScript'],
@@ -242,8 +187,7 @@ export const siteConfig: SiteConfig = {
   resumes: [
     {
       label: 'Complete CV',
-      focus:
-        'Full experience, internships, submitted research, teaching, leadership, credentials, and projects.',
+      focus: 'Full experience, internships, teaching, leadership, credentials, and projects.',
       href: '/resume/master-cv.pdf',
     },
     {

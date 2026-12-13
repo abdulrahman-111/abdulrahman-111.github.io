@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const routeFamilies = [
   '/',
   '/projects/',
-  '/research/',
+  '/projects/cityfix/',
   '/experience/',
   '/playground/',
   '/projects/end-to-end-devops-pipeline/',

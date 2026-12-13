@@ -141,6 +141,78 @@ const diagrams: Record<string, Diagram> = {
   },
 };
 
+// The walkthrough notes follow the scope and caveats in each project case study.
+const notes: Record<string, string[]> = {
+  'virtual-meetings-system': [
+    'Participants find events and register through the application.',
+    'Capacity and waitlists connect registration to event availability.',
+    'Event types share behavior through the documented object-oriented design.',
+    'SQLite keeps users, events, and registration records together.',
+  ],
+  'rv32i-minios': [
+    'The CPU implementation is complete in Logisim and Verilog.',
+    'The program counter, control unit, ALU decoder, and instruction memory form the documented RTL components.',
+    'Assembly and hexadecimal programs exercise the CPU work.',
+    'Scheduling study is ongoing; miniOS implementation is still ahead.',
+  ],
+  darsak: [
+    'Teachers and students use profiles, enrollment, schedules, and resources.',
+    'The application supports English and Arabic through Next.js and React.',
+    'Supabase provides authentication, database, and file storage.',
+    'A separate administration app connects to the same backend.',
+  ],
+  cityfix: [
+    'A household requests a pickup; a collector accepts it and records the material weight.',
+    'FastAPI connects the clients and records payment amounts. It does not move money.',
+    'Operations staff can monitor bins and preview routes.',
+    'Readings come from simulators and Wokwi prototypes; physical hardware has not been validated.',
+  ],
+  'customer-complaint-analyzer': [
+    'TF-IDF features feed a logistic-regression intent classifier.',
+    'A pretrained RoBERTa model provides a separate sentiment signal.',
+    'Sentence embeddings are grouped into five clusters using K-Means.',
+    'Qwen can draft a reply, but invented contact details or placeholders require human review.',
+  ],
+  taxiflow: [
+    'The documented workflow begins with processing data and engineering features.',
+    'Serialized models are checked for parity with ONNX.',
+    'FastAPI handles input validation and structured logging.',
+    'A multi-stage container runs as a non-root user. The public repository currently contains only a placeholder.',
+  ],
+  'end-to-end-devops-pipeline': [
+    'The MERN application is built into a Docker image.',
+    'Terraform provisions AWS resources; Ansible configures the self-managed cluster.',
+    'Jenkins validates the build; Argo CD reconciles the Helm configuration.',
+    'The MongoDB seed job waits for a primary, but its command uses || true: a successful job alone cannot confirm data was written.',
+  ],
+  'smart-attendance-system': [
+    'OpenCV Haar cascades locate faces in webcam frames.',
+    'Separate models predict identity, attention proxies, and facial expression.',
+    'Outputs are associated with a student record for the active workflow.',
+    'PySide6 presents the results and supports user actions.',
+    'SQLite stores timestamped records and prevents duplicate attendance. A missed face detection is no observation, not evidence of absence.',
+  ],
+  'fifa-career-mode-ai-assistant': [
+    'Position classification and rating estimates describe players using game attributes.',
+    'Nearest-neighbor search supports comparisons between players.',
+    'Shot outcomes and estimated goals inform match analysis; draw prediction is particularly weak.',
+    'Injury risk, future performance, and market value remain separate estimates.',
+    'The scouting report keeps a high predicted rating and a high injury risk visible together.',
+  ],
+  'warsha-hub': [
+    'SQLite stores application entities and their relationships.',
+    'A Trie supports username-prefix lookup and autocomplete.',
+    'Time decay and popularity rank posts; similarity and KNN support recommendations.',
+    'PySide6 presents the workflows and social graph. No held-out recommendation metric is reported.',
+  ],
+  'road-to-my-own-shell': [
+    'Femto starts with basic external-command execution.',
+    'Pico adds parsing, exit-code handling, and history.',
+    'Nano introduces input, output, and error redirection.',
+    'Micro combines built-ins, variable expansion, and environment handling. A child process cannot change the parent shell’s working directory.',
+  ],
+};
+
 interface Props {
   projectId: string;
 }
@@ -154,14 +226,25 @@ const diagram = diagrams[projectId];
     <figure
       class:list={['architecture', `architecture--${diagram.mode}`]}
       style={`--architecture-columns: ${diagram.nodes.length}`}
+      aria-label={diagram.label}
     >
-      <figcaption>{diagram.label}</figcaption>
+      <figcaption>
+        {diagram.label} <span>· Select a stage to explore</span>
+      </figcaption>
       <ol aria-label={diagram.label}>
         {diagram.nodes.map((node, index) => (
           <li>
             <span class="architecture__index">{String(index + 1).padStart(2, '0')}</span>
-            <strong>{node.title}</strong>
-            <span>{node.detail}</span>
+            <details>
+              <summary>
+                <strong>{node.title}</strong>
+                <span class="architecture__toggle" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <p class="architecture__note">{notes[projectId]?.[index]}</p>
+            </details>
+            <p class="architecture__detail">{node.detail}</p>
           </li>
         ))}
       </ol>
@@ -215,7 +298,7 @@ const diagram = diagrams[projectId];
     position: absolute;
     z-index: 1;
     right: -1.25rem;
-    top: 50%;
+    top: 4.25rem;
     width: 1.25rem;
     color: var(--color-accent);
     content: '→';
@@ -234,9 +317,54 @@ const diagram = diagrams[projectId];
     line-height: 1.2;
   }
 
-  .architecture li > span:last-child {
+  .architecture figcaption span {
+    color: var(--color-text-muted);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .architecture details {
+    min-width: 0;
+  }
+  .architecture summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .architecture summary::-webkit-details-marker {
+    display: none;
+  }
+  .architecture summary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+  .architecture__toggle {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+  }
+  .architecture details[open] .architecture__toggle {
+    transform: rotate(45deg);
+  }
+  .architecture__detail,
+  .architecture__note {
+    margin: 0.5rem 0 0;
     color: var(--color-text-muted);
     font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .architecture__note {
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text);
+  }
+  .architecture--groups li {
+    border-top: 2px solid var(--color-accent);
+  }
+  .architecture--sequence li {
+    border-left: 2px solid var(--color-accent);
   }
 
   @media (max-width: 47.99rem) {

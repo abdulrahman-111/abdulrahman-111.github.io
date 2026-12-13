@@ -12,14 +12,14 @@ When I first started learning Bash scripting, I didn’t imagine where it would 
 
 ## The beginning: understanding the basics
 
-My journey started with the fundamentals. Before I could run any script, I had to understand file permissions. In Linux, a script needs execution permission to run.
+My journey started with the fundamentals. Before I could run any script, I had to understand file permissions. In Linux, a script needs execute permission when run directly; you can also pass a readable script to `bash`.
 
 ```bash
 chmod +x script.sh # Grant execute permission
 chmod 755 script.sh # Alternative method
 ```
 
-Every Bash script begins with a shebang line—a magical header that tells the kernel which shell to use:
+For a script run directly, a shebang tells the kernel which interpreter to use:
 
 ```bash
 #!/bin/bash
@@ -69,7 +69,7 @@ echo "$username:$password" | chpasswd
 echo "User created successfully"
 ```
 
-The `read -s` flag was a game changer—it hides password input while typing.
+The `read -s` flag hides password input while typing. This early example requires administrative privileges and lacks input validation and error handling; it can report success even if a command fails. Avoid using it to manage real accounts.
 
 ### Checking if a user exists
 
@@ -90,7 +90,7 @@ else
 fi
 ```
 
-The `$?` variable holds the exit status of the last command—0 means success, and anything else means failure.
+The `$?` variable holds the exit status of the last command—0 means success, and anything else means failure. For account lookups, `getent passwd "$username"` is safer than treating a username as a regular expression and also respects configured account databases.
 
 ### Building more functionality
 
@@ -169,7 +169,7 @@ do
 done
 ```
 
-Processing files with loops transformed my scripts from single-task tools into powerful batch-processing utilities.
+This early loop splits on whitespace and is not a general CSV parser. For real account management, validate each field, handle errors, and use a CSV parser that supports quoted fields.
 
 ## The big leap: making a command
 
@@ -254,7 +254,7 @@ $ user_command -l 5
   <figcaption>Running the custom command from the terminal.</figcaption>
 </figure>
 
-That terminal screenshot you saw above? That was me running `user_command` from different directories and seeing it work perfectly. The feeling was incredible.
+Seeing `user_command` run from different directories was a satisfying moment.
 
 ## Debugging my mistakes
 
@@ -264,7 +264,7 @@ Of course, I made plenty of mistakes along the way. I learned that Bash debuggin
 bash -x script.sh # Shows every command as it executes
 ```
 
-This `-x` flag became my best friend when troubleshooting complex scripts.
+This `-x` flag helped me troubleshoot scripts. It can also expose expanded secrets, so disable tracing around passwords.
 
 ## Key lessons I learned
 
@@ -273,7 +273,7 @@ This `-x` flag became my best friend when troubleshooting complex scripts.
 - Use functions—they make code reusable and readable.
 - Comments are gold—future you will thank present you.
 - Quote your variables—prevent unexpected word splitting with `"$variable"`.
-- Use proper permissions—`chmod +x` is not optional.
+- Use proper permissions—`chmod +x` lets you run a script directly.
 - Organize with modules—separate concerns into different files.
 
 ## Where this journey led

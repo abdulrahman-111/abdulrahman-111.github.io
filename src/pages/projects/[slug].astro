@@ -22,6 +22,20 @@ interface Props {
 }
 
 const { project } = Astro.props as Props;
+const demo =
+  project.id === 'cityfix'
+    ? {
+        file: 'bindemo',
+        title: 'When does the bin request collection?',
+        text: 'In the local CityFix simulation, the bin starts at 45% full. At 80% it turns red and sends a simulated alert. Emptying the bin clears the alert. No hardware or city service is connected.',
+      }
+    : project.id === 'road-to-my-own-shell'
+      ? {
+          file: 'shdemo',
+          title: 'Where did the output go?',
+          text: 'Replay of a local micro_shell.c session. The pwd command prints /tmp/shell-session. Running echo hello > note.txt returns straight to the prompt. The next command, cat note.txt, prints hello. The shell prints Good Bye on exit.',
+        }
+      : null;
 const media = mediaData[project.id as keyof typeof mediaData];
 const { Content, headings } = await render(project);
 const related = (await getCollection('projects'))
@@ -124,7 +138,31 @@ const related = (await getCollection('projects'))
     </section>
 
     {
-      media && media.kind !== 'Architecture illustration' && (
+      demo && (
+        <section class="demo page-shell" aria-labelledby="demo-heading">
+          <div>
+            <>
+              <p class="eyebrow">Silent walkthrough</p>
+              <h2 id="demo-heading">{demo.title}</h2>
+              <p id="demo-text">{demo.text}</p>
+            </>
+          </div>
+          <video
+            controls
+            playsinline
+            preload="none"
+            width="1280"
+            height="800"
+            aria-labelledby="demo-heading"
+            aria-describedby="demo-text"
+            poster={'/demos/' + demo.file + '.webp'}
+            src={'/demos/' + demo.file + '.mp4'}
+          />
+        </section>
+      )
+    }
+    {
+      (media || project.data.image) && (
         <section class="project-visual page-shell" aria-label="System overview">
           <ArchitectureDiagram projectId={project.id} />
         </section>
@@ -333,5 +371,27 @@ const related = (await getCollection('projects'))
     line-height: 1.6;
     border-left: 2px solid var(--color-accent);
     padding-left: 1rem;
+  }
+  .demo {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 2rem;
+    align-items: center;
+    padding-block: 2rem;
+  }
+  .demo video {
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    background: #091425;
+  }
+  .demo h2 {
+    margin-block: 0.6rem;
+  }
+  @media (max-width: 48rem) {
+    .demo {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
   }
 </style>

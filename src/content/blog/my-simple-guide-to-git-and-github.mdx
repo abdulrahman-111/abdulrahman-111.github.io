@@ -26,14 +26,14 @@ Git is basically a version-control system that runs on your computer.
 
 Imagine a tool that:
 
-- Tracks every change you make.
+- Tracks changes you choose to stage and commit.
 - Saves snapshots of your work (commits).
 - Lets you compare versions.
 - Allows you to go back in time whenever you mess something up.
 
 That’s Git.
 
-Your project folder becomes a repository—a place where Git keeps the full history of your work.
+Your project folder becomes a repository—a place where Git keeps the history you commit.
 
 ---
 
@@ -77,7 +77,7 @@ You connect both using:
 git remote add origin <URL>
 ```
 
-`origin` is simply the name Git uses to refer to your GitHub repository.
+`origin` is a conventional name for the remote; you can choose another name.
 
 After that, Git knows where to push and pull your code.
 
@@ -85,7 +85,7 @@ After that, Git knows where to push and pull your code.
 
 ## SSH keys (your password-free access)
 
-With SSH keys, GitHub can recognize your machine without asking for a password.
+With SSH keys, GitHub can authenticate you without your GitHub password. Your private key may still have a passphrase.
 
 - Private key → stays safely on your computer.
 - Public key → uploaded to GitHub.
@@ -150,7 +150,7 @@ This step lets you control exactly what you want to save.
 This saves your changes into Git’s history:
 
 ```bash
-git commit -m "message
+git commit -m "message"
 ```
 
 Now you have a new snapshot of your project stored locally.
@@ -169,7 +169,7 @@ And to download others’ work:
 git pull
 ```
 
-Pull = fetch + merge.
+By default, pull fetches and then integrates changes, usually by merging; it can also be configured to rebase.
 
 ### Complete workflow overview
 
@@ -205,6 +205,7 @@ Branches let you:
 Merging back:
 
 ```bash
+git switch main
 git merge feature-login
 ```
 
@@ -233,7 +234,7 @@ env/
 *.log
 ```
 
-Git will never touch them.
+These patterns prevent matching untracked files from being added by default. They do not stop Git tracking files already committed, and they are not a substitute for keeping secrets out of the repository.
 
 ---
 
@@ -242,12 +243,12 @@ Git will never touch them.
 To download a project from GitHub:
 
 ```bash
-git clone git@github.com:username/repo.gi
+git clone git@github.com:username/repo.git
 ```
 
-This gives you the full project + history.
+This gives you the project and, by default, its history.
 
-After that, you don’t clone again. You just pull new updates.
+After that, you can pull new updates in your existing clone.
 
 ---
 
