@@ -1,6 +1,6 @@
 ---
 title: TaxiFlow
-summary: A CV-documented MLOps mini-project turning NYC taxi duration modeling into a modular Python package with validated FastAPI inference and containerized delivery.
+summary: I turned a notebook for predicting NYC taxi trip duration into a Python package and a Dockerized FastAPI service.
 rank: 9
 featured: false
 period: '2026'
@@ -22,14 +22,14 @@ A notebook can demonstrate a model, but serving predictions requires repeatable 
 
 ## Implementation
 
-As documented in my master CV, I refactored an NYC taxi ride-duration notebook into a modular Python package for data processing, feature engineering, training, and inference.
+I refactored an NYC taxi ride-duration notebook into a modular Python package for data processing, feature engineering, training, and inference.
 
 The FastAPI service includes health and metadata endpoints, single and batch predictions, Pydantic validation, startup model loading, structured JSON logs, and request correlation IDs.
 
 ## Packaging and verification
 
-The CV records model serialization, ONNX export and parity checks, pytest tests, a multi-stage Dockerfile, non-root container execution, and Docker Compose.
+I exported the model to ONNX and checked its predictions against the original model. I used pytest for tests and a multi-stage Dockerfile to run the service as a non-root user. Docker Compose starts the local service.
 
 ## Public source status
 
-The linked repository currently contains a placeholder README and a gitignore; the implementation is not available there for inspection. This summary is based on my CV. Measured results and later course stages covering tracking, release strategies, optimization, and monitoring are pending supporting artifacts.
+The linked repository currently contains a placeholder README and a gitignore; the implementation is not available there for inspection.

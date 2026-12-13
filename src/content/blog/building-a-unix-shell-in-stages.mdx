@@ -12,9 +12,9 @@ category: systems-programming
 draft: false
 ---
 
-A shell is a compact interface over several operating-system contracts. The prompt suggests a loop—read a line, run a command, repeat—but the implementation quickly crosses process creation, program replacement, file descriptors, mutable shell state, and environment inheritance.
+A shell's `cd` command exposes an early design constraint: changing directory in a child process leaves the parent shell where it started. External programs, meanwhile, need their own processes. Road to My Own Shell approaches this and other boundaries in stages, from Femto through Micro.
 
-Trying to implement all of that in one pass makes failures difficult to locate. A staged project such as Road to My Own Shell uses the progression Femto → Pico → Nano → Micro to keep the learning surface controlled. This article develops the same engineering idea: build one boundary at a time, make ownership explicit, and only then compose it into a larger command loop. The examples are illustrative and do not claim production-shell completeness.
+The examples below illustrate the design; they are not a claim of full shell compatibility.
 
 ## Begin with a loop whose failures are visible
 
@@ -172,12 +172,10 @@ System-call failures can be difficult to force, but their branches still deserve
 
 A learning shell gains clarity by narrowing scope. Pipelines require multiple children and careful closing of pipe ends. Job control requires process groups, terminal ownership, and signal coordination. Full quoting and expansion rules require a richer grammar. Command history and completion add interactive state.
 
-Those are natural later topics, but adding them prematurely can hide whether the core parent/child and descriptor model is sound. The trade-off is capability versus inspectability. A smaller shell with explicit limitations teaches more than a larger one whose edge cases are accidental.
+Those are natural later topics, but adding them prematurely can hide whether the core parent/child and descriptor model is sound. Leaving those features out keeps the parent/child and descriptor behavior easier to inspect.
 
-The Femto-to-Micro progression is valuable because it makes growth visible. A stage should end with a coherent model, not merely a longer source file. When a new responsibility arrives, it should earn a data structure and a failure policy rather than another conditional in the main loop.
+Each stage can add a data structure and failure policy for the responsibility it introduces.
 
 ## Conclusion
 
-Building a shell in stages turns an intimidating interface into a sequence of operating-system contracts. Parsing owns syntax. Built-ins own persistent shell state. Child processes own external execution. Redirection rewires descriptors before execution. Variables and the exported environment follow deliberate lifetime rules.
-
-The lasting lesson is ownership. At every branch, know which process is running, which memory it owns, which descriptors are open, and which state should survive the command. Once those answers are explicit, the prompt loop becomes the simple part again.
+The stages make it possible to test parsing, parent-shell state, child execution, and descriptor handling separately. For each command, the key questions are which process owns the work and which state must survive it.

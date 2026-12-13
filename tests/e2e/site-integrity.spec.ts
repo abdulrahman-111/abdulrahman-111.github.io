@@ -39,7 +39,7 @@ test('cards use raised navy surfaces and restrained interaction distance', async
         transitionProperty: style.transitionProperty,
       };
     });
-    expect(styles.background).toBe('rgb(17, 34, 64)');
+    expect(styles.background).toBe('rgb(16, 28, 48)');
     expect(styles.borderColor).toBe('rgb(35, 53, 84)');
     expect(styles.borderRadius).not.toBe('0px');
     expect(styles.boxShadow).not.toBe('none');
@@ -54,14 +54,14 @@ test('cards use raised navy surfaces and restrained interaction distance', async
       const style = getComputedStyle(node);
       return { borderColor: style.borderColor, boxShadow: style.boxShadow };
     });
-    expect(interaction.borderColor).toBe('rgb(100, 255, 218)');
+    expect(interaction.borderColor).toBe('rgb(66, 245, 200)');
     expect(interaction.boxShadow).not.toBe(styles.boxShadow);
     expect(
       await card
         .locator('a')
         .last()
         .evaluate((node) => getComputedStyle(node).color),
-    ).toBe('rgb(100, 255, 218)');
+    ).toBe('rgb(66, 245, 200)');
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect.poll(() => card.evaluate((node) => getComputedStyle(node).transform)).toBe('none');

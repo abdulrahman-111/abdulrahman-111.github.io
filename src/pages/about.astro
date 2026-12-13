@@ -1,5 +1,5 @@
 ---
-import ResearchList from '../components/ResearchList.astro';
+import ExperienceTimeline from '../components/ExperienceTimeline.astro';
 import ContactCta from '../components/ContactCta.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import SocialLinks from '../components/SocialLinks.astro';
@@ -14,8 +14,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <section class="about page-shell">
     <SectionHeader
       eyebrow="Profile · Cairo"
-      title="Engineering across model and infrastructure boundaries."
-      description="DevOps engineering, applied AI research, and Computer Engineering at Egypt University of Informatics. Explore my roles, internships, technical work, and academic background."
+      title="Abdulrahman Gomaa Hassan"
+      description="Computer Engineering student at Egypt University of Informatics."
     />
 
     <nav class="section-nav" aria-label="About sections">
@@ -27,39 +27,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </nav>
     <div class="about__intro panel" data-reveal>
       <p>
-        I’m a Computer Engineering student at Egypt University of Informatics, a DevOps Engineer at
-        Azouz Tech Group, and a Research Assistant at Nile University’s Center for Informatics
-        Science. My work spans chest X-ray analysis, circular statistics, cloud automation, and
-        Linux systems.
-      </p>
-      <p>
-        I pair hands-on engineering with teaching and research: supporting more than 200 students as
-        a Junior Teaching Assistant, contributing to two submitted journal manuscripts, and leading
-        technical activities with the IEEE EUI Student Branch.
+        I manage infrastructure at Azouz Tech Group and study chest X-ray classification at Nile
+        University. At EUI, I’ve supported more than 200 students as a junior teaching assistant.
       </p>
     </div>
 
     <section id="experience" aria-labelledby="experience-title" data-reveal>
       <p class="eyebrow">Professional & research experience</p>
       <h2 id="experience-title">Experience</h2>
-      <div class="timeline">
-        {
-          siteConfig.experience.map((item) => (
-            <article class="timeline__item">
-              <p>{item.period}</p>
-              <h3>{item.organization}</h3>
-              <strong>{item.role}</strong>
-              <p>{item.summary}</p>
-            </article>
-          ))
-        }
-      </div>
+      <ExperienceTimeline compact />
+      <p><a href="/experience/">Explore the full experience timeline →</a></p>
     </section>
 
     <section id="research" aria-labelledby="research-title" data-reveal>
       <p class="eyebrow">Research</p>
       <h2 id="research-title">Submitted manuscripts</h2>
-      <ResearchList />
+      <p>
+        Two first-author manuscripts explore chest X-ray analysis and circular statistics. Both are
+        submitted, with publication decisions pending.
+      </p>
+      <a href="/research/">Explore the research and methods →</a>
     </section>
 
     <section id="awards" aria-labelledby="awards-title" data-reveal>

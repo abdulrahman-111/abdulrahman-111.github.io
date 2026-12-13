@@ -10,16 +10,18 @@ const articleHeadings = headings.filter((heading) => heading.depth >= 2 && headi
 ---
 
 <nav class="toc" aria-label="On this page">
-  <p>On this page</p>
-  <ol>
-    {
-      articleHeadings.map((heading) => (
-        <li class:list={{ toc__nested: heading.depth === 3 }}>
-          <a href={`#${heading.slug}`}>{heading.text}</a>
-        </li>
-      ))
-    }
-  </ol>
+  <details open>
+    <summary>On this page</summary>
+    <ol>
+      {
+        articleHeadings.map((heading) => (
+          <li class:list={{ toc__nested: heading.depth === 3 }}>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))
+      }
+    </ol>
+  </details>
 </nav>
 
 <style>
@@ -29,7 +31,8 @@ const articleHeadings = headings.filter((heading) => heading.depth >= 2 && headi
     background: var(--color-surface);
   }
 
-  .toc > p {
+  .toc summary {
+    cursor: pointer;
     margin: 0 0 var(--space-2);
     color: var(--color-accent);
     font-family: var(--font-mono);

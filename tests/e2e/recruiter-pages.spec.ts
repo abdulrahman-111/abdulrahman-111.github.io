@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 const pages = [
-  ['/', 'I build intelligent systems—and the infrastructure behind them.'],
-  ['/about/', 'Engineering across model and infrastructure boundaries.'],
-  ['/certifications/', 'Credentials organized by engineering domain.'],
-  ['/resume/', 'Choose the résumé aligned with the role.'],
+  ['/', 'Abdulrahman Gomaa Hassan'],
+  ['/about/', 'Abdulrahman Gomaa Hassan'],
+  ['/certifications/', 'Certifications'],
+  ['/resume/', 'CV and résumés'],
 ] as const;
 
 for (const [path, heading] of pages) {
@@ -29,7 +29,7 @@ test('homepage uses simple narrative sections and preserves primary message', as
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'I build intelligent systems—and the infrastructure behind them.',
+      name: 'Abdulrahman Gomaa Hassan',
     }),
   ).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Explore by interest' })).toBeVisible();
@@ -40,9 +40,7 @@ test('homepage uses simple narrative sections and preserves primary message', as
   await expect(page.getByText('Contact', { exact: true })).toBeVisible();
   await expect(page.locator('.hero__console')).toHaveCount(0);
   await expect(page.locator('.status-strip')).toHaveCount(0);
-  await expect(
-    page.getByRole('heading', { name: 'Let’s build something reliable.' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Get in touch' })).toBeVisible();
   await expect(page.locator('[data-reveal]').first()).toHaveClass(/is-revealed/);
 });
 

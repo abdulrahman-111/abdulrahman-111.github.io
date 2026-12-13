@@ -100,7 +100,7 @@ main:focus {
   padding: var(--space-2) var(--space-3);
   transform: translateY(-200%);
   background: var(--color-focus);
-  color: #111820;
+  color: var(--color-canvas);
   font-weight: 700;
 }
 
@@ -216,4 +216,64 @@ button {
     --color-border: #7b91b5;
     --color-border-strong: #a7b4cf;
   }
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--color-text-strong);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.button-link {
+  font: 600 0.93rem var(--font-sans);
+  border-radius: 0.65rem;
+}
+button,
+summary {
+  cursor: pointer;
+}
+summary:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.16s;
+  }
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Grotesk Variable';
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
+    format('woff2');
+}
+
+.switching-theme * {
+  transition: none !important;
+}
+:where(.article-prose, .project-prose) table:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
 }

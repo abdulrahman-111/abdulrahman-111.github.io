@@ -28,32 +28,35 @@ const categoryLabels: Record<string, string> = {
 >
   <section class="blog page-shell">
     <SectionHeader
-      eyebrow="Engineering notes"
-      title="Design decisions with their trade-offs intact."
-      description="Technical articles on machine learning, infrastructure, and Linux systems, alongside project retrospectives. Search by technology or browse by topic."
+      eyebrow="Writing"
+      title="Engineering notes"
+      description="Notes from building a shell, deploying Kubernetes, and working with computer vision."
     />
 
-    <nav class="blog-filters" aria-label="Filter articles">
-      <div>
-        <p>Categories</p>
-        <ul>
-          <li><a aria-current="page" href="/blog/">All articles</a></li>
-          {
-            categories.map((category) => (
-              <li>
-                <a href={`/blog/category/${slugify(category)}/`}>
-                  {categoryLabels[category] ?? category}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-      <div>
-        <p>Tags</p>
-        <TagList tags={tags} linked />
-      </div>
-    </nav>
+    <details class="blog-filters">
+      <summary>Browse categories & tags</summary>
+      <nav aria-label="Filter articles">
+        <div>
+          <p>Categories</p>
+          <ul>
+            <li><a aria-current="page" href="/blog/">All articles</a></li>
+            {
+              categories.map((category) => (
+                <li>
+                  <a href={`/blog/category/${slugify(category)}/`}>
+                    {categoryLabels[category] ?? category}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <details>
+          <summary>Browse tags ({tags.length})</summary>
+          <TagList tags={tags} linked />
+        </details>
+      </nav>
+    </details>
 
     <BlogControls total={posts.length}>
       <ol class="blog__grid" data-blog-results>
@@ -96,6 +99,21 @@ const categoryLabels: Record<string, string> = {
     background: var(--color-surface);
   }
 
+  .blog-filters summary {
+    cursor: pointer;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .blog-filters details[open] summary {
+    margin-bottom: var(--space-2);
+  }
+  .blog-filters nav {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
   .blog-filters p {
     margin: 0 0 var(--space-2);
     color: var(--color-accent);
@@ -132,8 +150,23 @@ const categoryLabels: Record<string, string> = {
     color: var(--color-accent);
   }
 
+  @media (max-width: 40rem) {
+    .blog {
+      gap: var(--space-3);
+      padding-block: var(--space-3);
+    }
+    .blog :global(.section-header h1) {
+      font-size: 2rem;
+      margin-block: var(--space-1) var(--space-2);
+    }
+    .blog :global(.section-header > p:last-child) {
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+  }
+
   @media (min-width: 50rem) {
-    .blog-filters {
+    .blog-filters nav {
       grid-template-columns: minmax(15rem, 0.6fr) minmax(0, 1.4fr);
     }
   }

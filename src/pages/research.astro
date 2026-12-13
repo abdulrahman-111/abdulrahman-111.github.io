@@ -13,18 +13,18 @@ import { siteConfig } from '../data/site';
   <div class="research page-shell">
     <SectionHeader
       eyebrow="Research"
-      title="Studying models, attention, and uncertainty."
-      description="My research spans applied medical imaging and circular statistics. Both first-author journal manuscripts below are submitted; publication decisions are pending."
+      title="Chest X-rays and circular data"
+      description="I’m the first author on two submitted manuscripts. Both are awaiting a decision."
     />
     <div class="research-context">
       <div>
         <p class="eyebrow">Current collaboration</p><h2>Nile University · CIS</h2><p>
           Research Assistant working on AI-powered pneumonia detection under Prof. Mai Mohamed Said
           Mahmoud Mabrouk.
-        </p><a href="/about/#experience">Research experience</a>
+        </p><a href="/experience/">Research experience</a>
       </div>
       <div>
-        <p class="eyebrow">Methods</p><h2>From derivation to evaluation.</h2><p>
+        <p class="eyebrow">Methods</p><h2>How I evaluate models</h2><p>
           Mathematical modeling, Monte Carlo simulation, numerical estimation, classification
           evaluation, and Grad-CAM analysis.
         </p><a href="https://orcid.org/0009-0000-0790-9506">View ORCID profile</a>
@@ -38,7 +38,65 @@ import { siteConfig } from '../data/site';
       </div>
       <ResearchList />
     </section>
-    <ContactCta />
+    <section class="circle-demo" aria-labelledby="circle-title">
+      <div>
+        <p class="eyebrow">Circular data</p>
+        <h2 id="circle-title">Why 360° and 0° coincide</h2>
+        <p>
+          Directions, times of day, and other circular measurements wrap around: 0° and 360°
+          describe the same direction. Move the slider to see that wrap in action.
+        </p>
+        <label for="angle">Angle: <output id="angle-value" for="angle">45°</output></label>
+        <input id="angle" type="range" min="0" max="360" value="45" step="1" />
+        <p class="circle-demo__note">
+          An illustration of circular data, not a plot of the submitted model.
+        </p>
+      </div>
+      <svg
+        class="circle-demo__graphic"
+        viewBox="0 0 200 200"
+        role="img"
+        aria-label="A direction on a circle changes with the angle slider"
+      >
+        <circle
+          cx="100"
+          cy="100"
+          r="75"
+          fill="none"
+          stroke="currentColor"
+          stroke-opacity=".35"
+          stroke-width="2"></circle>
+        <line x1="100" y1="100" x2="175" y2="100" stroke="currentColor" stroke-opacity=".35"></line>
+        <line
+          id="angle-line"
+          x1="100"
+          y1="100"
+          x2="153"
+          y2="47"
+          stroke="currentColor"
+          stroke-width="3"></line>
+        <circle id="angle-point" cx="153" cy="47" r="5" fill="currentColor"></circle>
+        <text x="139" y="90" fill="currentColor" font-size="10">0° / 360°</text>
+      </svg>
+    </section>
+    <script>
+      const slider = document.querySelector<HTMLInputElement>('#angle');
+      const output = document.querySelector<HTMLOutputElement>('#angle-value');
+      const line = document.querySelector<SVGLineElement>('#angle-line');
+      const point = document.querySelector<SVGCircleElement>('#angle-point');
+      slider?.addEventListener('input', () => {
+        const angle = Number(slider.value);
+        const radians = (angle * Math.PI) / 180;
+        const x = String(100 + 75 * Math.cos(radians));
+        const y = String(100 - 75 * Math.sin(radians));
+        if (output) output.value = `${angle}°`;
+        line?.setAttribute('x2', x);
+        line?.setAttribute('y2', y);
+        point?.setAttribute('cx', x);
+        point?.setAttribute('cy', y);
+      });
+    </script>
+    <a href="/resume/ml-ai-resume.pdf">Download my ML/AI résumé (PDF)</a><ContactCta />
   </div>
 </BaseLayout>
 
@@ -82,7 +140,44 @@ import { siteConfig } from '../data/site';
     color: var(--color-text-muted);
     font-size: 0.9rem;
   }
+  .circle-demo {
+    display: grid;
+    grid-template-columns: 1fr minmax(12rem, 18rem);
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+  .circle-demo h2 {
+    margin: 0.25rem 0;
+  }
+  .circle-demo p:not(.eyebrow) {
+    color: var(--color-text-muted);
+  }
+  .circle-demo label {
+    display: block;
+    font-weight: 600;
+  }
+  .circle-demo input {
+    width: min(100%, 25rem);
+    accent-color: var(--color-accent);
+  }
+  .circle-demo__graphic {
+    width: 100%;
+    color: var(--color-accent);
+  }
+  .circle-demo__note {
+    font-size: 0.85rem;
+  }
   @media (max-width: 40rem) {
+    .circle-demo {
+      grid-template-columns: 1fr;
+    }
+    .circle-demo__graphic {
+      max-width: 15rem;
+    }
     .research-context {
       grid-template-columns: 1fr;
     }

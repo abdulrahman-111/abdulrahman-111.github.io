@@ -50,14 +50,28 @@ const related = (await getCollection('projects'))
         <span>{project.data.collaborative ? 'Collaborative system' : 'Solo system'}</span>
       </div>
       <h1>{project.data.title}</h1>
+      {
+        project.id === 'cityfix' && (
+          <a class="win" href="/blog/cityfix-solvethe17-hackathon-journey/">
+            1st place · SolveThe17 2.0 — Read the story →
+          </a>
+        )
+      }
       <p>{project.data.summary}</p>
+      {
+        project.data.collaborative && (
+          <p class="owner">
+            <strong>My role</strong> · {project.data.contribution[0]}
+          </p>
+        )
+      }
       <TagList tags={project.data.tags} />
       <div class="project-hero__actions">
         {
           ['end-to-end-devops-pipeline', 'warsha-hub', 'rv32i-minios'].includes(project.id) && (
             <a
               class="button-link button-link--secondary"
-              href={`/?lab=${project.id === 'warsha-hub' ? 'peers' : project.id === 'rv32i-minios' ? 'scheduler' : 'pipeline'}#sandbox`}
+              href={`/playground/?lab=${project.id === 'warsha-hub' ? 'peers' : project.id === 'rv32i-minios' ? 'scheduler' : 'pipeline'}#sandbox`}
             >
               Try the interactive lab
             </a>
@@ -66,7 +80,7 @@ const related = (await getCollection('projects'))
         {
           project.data.repoUrl && (
             <a class="button-link" href={project.data.repoUrl}>
-              View repository
+              {project.id === 'taxiflow' ? 'Repository placeholder' : 'View repository'}
             </a>
           )
         }
@@ -307,5 +321,17 @@ const related = (await getCollection('projects'))
 
   .project-contact {
     margin-top: var(--space-6);
+  }
+  .win {
+    display: inline-block;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  .project-hero .owner {
+    font-size: 1rem;
+    line-height: 1.6;
+    border-left: 2px solid var(--color-accent);
+    padding-left: 1rem;
   }
 </style>

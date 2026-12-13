@@ -75,7 +75,7 @@
     "src": "/projects/taxiflow.svg",
     "thumbnail": "/projects/taxiflow.svg",
     "alt": "From training to serving: Taxi trip features, Model training, ONNX export + parity, FastAPI + Docker",
-    "caption": "Architecture illustration \u00b7 CV-documented project; public source incomplete",
+    "caption": "Architecture illustration \u00b7 public source incomplete",
     "kind": "Architecture illustration",
     "width": 1440,
     "height": 900

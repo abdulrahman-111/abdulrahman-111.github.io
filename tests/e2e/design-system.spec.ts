@@ -15,11 +15,11 @@ test('uses approved navy and mint tokens without grid background', async ({ page
     };
   });
   expect(theme).toEqual({
-    canvas: '#0a192f',
-    surface: '#112240',
+    canvas: '#080f1e',
+    surface: '#101c30',
     text: '#ccd6f6',
-    muted: '#a7b4cf',
-    accent: '#64ffda',
+    muted: '#a8b7cc',
+    accent: '#42f5c8',
     backgroundImage: 'none',
   });
 });

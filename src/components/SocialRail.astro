@@ -30,7 +30,7 @@ const profiles = [
   ) : (
     <aside class="side-rail side-rail--email">
       <a aria-label="Email Abdulrahman" href={`mailto:${siteConfig.email}`}>
-        {siteConfig.email}
+        Email
       </a>
     </aside>
   )
@@ -46,7 +46,7 @@ const profiles = [
       display: block;
       position: fixed;
       z-index: 10;
-      bottom: 0;
+      bottom: 4.5rem;
       color: var(--color-text-muted);
       font-family: var(--font-mono);
       font-size: 0.72rem;
@@ -56,7 +56,7 @@ const profiles = [
     .side-rail::after {
       display: block;
       width: 1px;
-      height: 5.5rem;
+      height: 2.5rem;
       margin: var(--space-3) auto 0;
       background: var(--color-text-muted);
       content: '';

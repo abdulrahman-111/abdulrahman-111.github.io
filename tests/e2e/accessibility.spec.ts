@@ -5,6 +5,8 @@ const routeFamilies = [
   '/',
   '/projects/',
   '/research/',
+  '/experience/',
+  '/playground/',
   '/projects/end-to-end-devops-pipeline/',
   '/projects/rv32i-minios/',
   '/blog/cityfix-solvethe17-hackathon-journey/',
