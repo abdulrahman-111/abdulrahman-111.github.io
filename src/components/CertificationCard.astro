@@ -1,4 +1,5 @@
 ---
+import { slugify } from '../lib/content';
 import type { z } from 'astro/zod';
 import type { certificationSchema } from '../lib/content-schemas';
 
@@ -19,6 +20,8 @@ const issued = certification.issued
 ---
 
 <article
+  id={slugify(certification.name)}
+  tabindex="-1"
   class="credential-card"
   data-credential
   data-search={`${certification.name} ${certification.issuer} ${certification.skills.join(' ')}`.toLowerCase()}
@@ -68,6 +71,14 @@ const issued = certification.issued
 </article>
 
 <style>
+  article[id] {
+    scroll-margin-top: 6rem;
+  }
+  article:target {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
   .credential-card {
     display: grid;
     min-height: 100%;

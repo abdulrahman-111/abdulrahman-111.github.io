@@ -1,5 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
+import credentials from '../data/certifications.json';
+import { slugify } from '../lib/content';
+import { blueprints } from '../data/architecture';
 import { siteConfig } from '../data/site';
 const [projects, posts] = await Promise.all([getCollection('projects'), getCollection('blog')]);
 const entries = [
@@ -9,10 +12,43 @@ const entries = [
     detail: 'Page',
     href: ['/', '/about/', '/certifications/'][i],
   })),
+  ...siteConfig.awards.map((award) => ({
+    title: award.event + ' · ' + award.title,
+    detail: 'Award · ' + award.detail,
+    href: award.href,
+  })),
+  ...siteConfig.resumes.map((item) => ({
+    title: item.label,
+    detail: 'PDF · ' + item.focus,
+    href: '/resume/#' + slugify(item.label),
+  })),
+  ...[
+    ['pipeline', 'Delivery pipeline', 'Test failure, health check and rollback'],
+    ['peers', 'Peer recommendations', 'Compare skills with Jaccard similarity'],
+    ['scheduler', 'CPU scheduling', 'Round robin, shortest job first and FCFS'],
+    ['terminal', 'Portfolio terminal', 'Shell commands and history'],
+    ['ai', 'Sentiment analysis', 'Word counts and negation'],
+  ].map(([key, title, description]) => ({
+    title,
+    detail: 'Playground · ' + description,
+    href: '/playground/?lab=' + key + '#sandbox',
+  })),
   ...projects.map((project) => ({
     title: project.data.title,
     detail: `Project · ${project.data.summary}`,
     href: `/projects/${project.id}/`,
+  })),
+  ...projects.map((project) => ({
+    title: project.data.title + ' architecture',
+    detail: 'Diagram · ' + blueprints[project.id]!.scope + ' · SVG and draw.io',
+    href: '/projects/' + project.id + '/#architecture',
+    keywords: project.data.tags.join(' '),
+  })),
+  ...credentials.map((item) => ({
+    title: item.name,
+    detail: 'Certificate · ' + item.issuer,
+    href: '/certifications/#' + slugify(item.name),
+    keywords: item.skills.join(' '),
   })),
   ...posts
     .filter((post) => !import.meta.env.PROD || !post.data.draft)
@@ -35,18 +71,19 @@ const entries = [
       <p class="eyebrow">Explore the portfolio</p><h2 id="command-search-title">Search</h2>
     </div><button type="button" data-command-close aria-label="Close search">×</button>
   </div>
-  <label for="command-query">Search projects, writing, and experience</label>
+  <label for="command-query">Search the portfolio</label>
   <input
     id="command-query"
     type="search"
     autocomplete="off"
-    placeholder="Try Docker, Kubernetes, or Linux"
+    placeholder="Try rollback, AWS, or DevOps résumé"
   />
   <p class="command-search__hint">Use ↑ ↓ to move through results · Esc to close</p>
   <p class="command-search__count" aria-live="polite"></p>
   <ul class="command-search__results"></ul>
 </dialog>
 <script
+  is:inline
   type="application/json"
   id="command-data"
   set:html={JSON.stringify(entries).replace(/</g, '\\u003c')}
@@ -55,7 +92,7 @@ const entries = [
 <div class="reading-progress" aria-hidden="true"><span></span></div>
 <span class="utility-announcement" aria-live="polite"></span>
 <script>
-  type Entry = { title: string; detail: string; href: string };
+  type Entry = { title: string; detail: string; href: string; keywords?: string };
   const dialog = document.querySelector<HTMLDialogElement>('.command-search');
   const query = document.querySelector<HTMLInputElement>('#command-query');
   const results = document.querySelector<HTMLUListElement>('.command-search__results');
@@ -65,16 +102,26 @@ const entries = [
   const tools = document.querySelector<HTMLElement>('.site-header .tools');
   const data = document.querySelector<HTMLScriptElement>('#command-data');
   const entries: Entry[] = data?.textContent ? JSON.parse(data.textContent) : [];
+  const normalize = (text: string) =>
+    text
+      .normalize('NFKD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      .replace(/[./_-]/g, ' ');
+  const index = entries.map((entry) => ({
+    entry,
+    title: normalize(entry.title),
+    text: normalize([entry.title, entry.detail, entry.keywords].join(' ')),
+  }));
   if (tools) tools.hidden = false;
   let previousFocus: HTMLElement | null = null;
   const render = () => {
     if (!query || !results || !count) return;
-    const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const matches = entries
-      .filter((entry) =>
-        terms.every((term) => `${entry.title} ${entry.detail}`.toLowerCase().includes(term)),
-      )
-      .slice(0, 12);
+    const terms = normalize(query.value).split(/\s+/).filter(Boolean);
+    const found = index.filter(({ text }) => terms.every((term) => text.includes(term)));
+    const score = (title: string) => terms.filter((term) => title.includes(term)).length;
+    if (terms.length) found.sort((a, b) => score(b.title) - score(a.title));
+    const matches = found.slice(0, 12).map((item) => item.entry);
     results.replaceChildren();
     matches.forEach((entry) => {
       const li = document.createElement('li');
@@ -88,16 +135,21 @@ const entries = [
       li.append(link);
       results.append(li);
     });
-    count.textContent = matches.length
-      ? `${matches.length} result${matches.length === 1 ? '' : 's'}`
-      : 'No results found.';
+    count.textContent =
+      found.length > matches.length
+        ? 'Showing 12 of ' + found.length + ' results. Type to narrow the list.'
+        : matches.length
+          ? `${matches.length} result${matches.length === 1 ? '' : 's'}`
+          : 'No matches. Try a project name, skill, or lab.';
   };
   const open = () => {
     if (!dialog || dialog.open) return;
     previousFocus = document.activeElement as HTMLElement;
     render();
     dialog.showModal();
+    dialog.scrollTop = 0;
     query?.focus();
+    query?.select();
   };
   searchButton?.addEventListener('click', open);
   document.querySelector('[data-command-close]')?.addEventListener('click', () => dialog?.close());
@@ -120,6 +172,10 @@ const entries = [
     const links = Array.from(results?.querySelectorAll<HTMLAnchorElement>('a') ?? []);
     if (!links.length) return;
     event.preventDefault();
+    if (event.key === 'ArrowUp' && document.activeElement === links[0]) {
+      query?.focus();
+      return;
+    }
     const current =
       document.activeElement === query && event.key === 'ArrowUp'
         ? 0
@@ -202,13 +258,37 @@ const entries = [
 <style>
   .command-search {
     width: min(42rem, calc(100% - 2rem));
-    max-height: min(80vh, 45rem);
+    max-height: min(85dvh, 45rem);
     padding: var(--space-4);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius);
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: 0 1rem 4rem #0008;
+  }
+  .command-search[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .command-search__results {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding: 0.4rem;
+  }
+  .command-search__hint,
+  .command-search__count {
+    margin: 0.45rem 0;
+  }
+  .command-search__results :global(a:focus-visible) {
+    outline-offset: -2px;
+  }
+  @media (max-width: 35rem) {
+    .command-search {
+      padding: 1rem;
+    }
+    .command-search__hint {
+      display: none;
+    }
   }
   .command-search::backdrop {
     background: #020c1bcc;

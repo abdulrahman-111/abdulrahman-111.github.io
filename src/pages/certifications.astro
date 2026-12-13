@@ -91,6 +91,21 @@ const groups = [
     });
     if (count) count.textContent = `${total} ${total === 1 ? 'credential' : 'credentials'} found`;
   }
+  // A search deep link can target a credential hidden by the current filters.
+  const reveal = () => {
+    const card = document.getElementById(location.hash.slice(1));
+    if (!card?.matches('[data-credential]') || !card.hidden || !search || !domain) return;
+    search.value = '';
+    domain.value = 'all';
+    filterCredentials();
+    card.focus({ preventScroll: true });
+    card.scrollIntoView();
+  };
+  window.addEventListener('hashchange', reveal);
+  window.addEventListener('pageshow', reveal);
+  document
+    .querySelector('.command-search')
+    ?.addEventListener('click', () => requestAnimationFrame(reveal));
   search?.addEventListener('input', filterCredentials);
   domain?.addEventListener('change', filterCredentials);
 </script>
