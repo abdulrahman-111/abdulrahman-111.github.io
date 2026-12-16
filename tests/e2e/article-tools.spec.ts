@@ -9,7 +9,7 @@ test('article exposes navigation, source, author, copy, and edit utilities', asy
   await expect(page.getByRole('link', { name: 'Originally published on Medium' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copy article link' })).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Written by Abdulrahman Gomaa Hassan' }),
+    page.getByRole('heading', { name: 'Written by Abdelrahman Gomaa Hassaan' }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Edit this article on GitHub' })).toHaveAttribute(
     'href',

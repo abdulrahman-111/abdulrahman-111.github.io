@@ -129,11 +129,11 @@ export function portfolioCommand(input: string): string {
   const command = input.trim().toLowerCase();
   const responses: Record<string, string> = {
     help: 'Commands: help, whoami, about, experience, achievements, projects, projects --devops, contact, clear',
-    whoami: 'Abdulrahman — software engineer focused on systems, DevOps, and applied AI.',
+    whoami: 'Abdelrahman — software engineer focused on systems, DevOps, and applied AI.',
     experience: 'Explore experience at /about/#experience.',
     achievements: 'Explore certifications at /certifications/.',
     'projects --devops': 'Explore the delivery pipeline at /projects/end-to-end-devops-pipeline/.',
-    about: 'Abdulrahman builds software across systems, DevOps, and applied AI.',
+    about: 'Abdelrahman builds software across systems, DevOps, and applied AI.',
     projects: 'Explore projects at /projects/',
     contact: 'Find contact details on the home page at /#contact.',
     clear: '',

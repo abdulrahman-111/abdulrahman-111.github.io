@@ -28,11 +28,11 @@ Students browse teacher profiles and groups, request enrollment, and follow less
 
 The application uses Next.js 16, React 19, and TypeScript, with Supabase Auth, Postgres, and Storage for identity, structured data, and resources. Feature modules separate data access, domain logic, and interface code.
 
-A separate Next.js administrator application shares the Supabase project while keeping its own login session and Vercel deployment settings. Ordered database migrations and documented local setup make backend changes reproducible.
+Separating domain logic from interface code makes individual features easier to check, but changes that cross modules still need integration coverage. A separate Next.js administrator application shares the Supabase project while keeping its own login session and Vercel deployment settings. Ordered database migrations and documented local setup make backend changes reproducible.
 
 ## Delivery and validation
 
-The repository includes unit, database, and API integration coverage, along with type checks and application-boundary checks. Vercel handles hosting and scheduled jobs. The repository documents a local Supabase workflow, deployment configuration, and release checks.
+To review a complete flow, follow enrollment from a student request to teacher management and the resulting schedule, using the local Supabase setup documented in the repository. The repository includes unit, database, and API integration coverage, along with type checks and application-boundary checks. Vercel handles hosting and scheduled jobs. The repository documents a local Supabase workflow, deployment configuration, and release checks.
 
 [Explore the architecture](https://github.com/abdulrahman-111/DarSak/blob/main/docs/ARCHITECTURE.md) or [view the screenshot gallery](https://github.com/abdulrahman-111/DarSak/blob/main/docs/screenshots/README.md).
 

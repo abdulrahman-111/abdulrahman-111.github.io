@@ -1,7 +1,7 @@
 <div class="opening-sequence" aria-hidden="true">
-  <div class="opening-sequence__mark">AG<span>BUILD · DEPLOY · RESEARCH</span></div><div
-    class="opening-sequence__code"
-  >
+  <div class="opening-sequence__mark">
+    <img src="/favicon.svg" width="60" height="60" alt="" /><span>BUILD · DEPLOY · RESEARCH</span>
+  </div><div class="opening-sequence__code">
     <svg viewBox="0 0 300 52" width="260" fill="none" stroke="currentColor" stroke-width="2"
       ><path
         pathLength="1"
@@ -35,6 +35,7 @@
           if (event.target === intro) finish();
         });
         window.addEventListener('keydown', finish, { once: true });
+        window.addEventListener('pointerdown', finish, { once: true });
         setTimeout(finish, 1500);
       }
     } catch {
@@ -56,7 +57,7 @@
   }
   .opening-sequence.is-playing {
     display: grid;
-    animation: opening 1.38s ease-out both;
+    animation: opening 0.85s ease-out both;
   }
   .opening-sequence__mark {
     font-size: clamp(4rem, 15vw, 7rem);

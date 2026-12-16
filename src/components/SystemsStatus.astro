@@ -122,6 +122,7 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
       >Inference ↗</a
     >
   </nav>
+  <div class="layer-note" aria-hidden="true"></div>
   <div class="bottom">
     <a href="/playground/">Try the playground →</a><button
       type="button"
@@ -154,6 +155,25 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
   const toggle = panel?.querySelector<HTMLButtonElement>('[data-motion-toggle]');
   if (panel && toggle) {
     toggle.hidden = false;
+    const detail = panel.querySelector<HTMLElement>('.layer-note')!;
+    const labels = [
+      'RV32I CPU · Logisim & Verilog',
+      'Kubernetes · Jenkins & Argo CD',
+      'Smart Attendance · Computer vision',
+    ];
+    panel.querySelectorAll<HTMLAnchorElement>('.stack a').forEach((link, i) => {
+      const show = () => {
+        detail.textContent = labels[i]!;
+        panel.dataset.layer = String(i);
+      };
+      const clear = () => {
+        delete panel.dataset.layer;
+      };
+      link.addEventListener('pointerenter', show);
+      link.addEventListener('focus', show);
+      link.addEventListener('pointerleave', clear);
+      link.addEventListener('blur', clear);
+    });
     let inViewport = false;
     const syncMotion = () => panel.classList.toggle('is-outside', document.hidden || !inViewport);
     new IntersectionObserver(([entry]) => {
@@ -169,6 +189,45 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
   }
 </script>
 <style>
+  .layer-note {
+    display: none;
+  }
+  @media (min-width: 54.01rem) {
+    .systems-status {
+      position: relative;
+    }
+    .systems-status[data-layer] .layer-note {
+      display: block;
+      position: absolute;
+      top: 57px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 96%;
+      text-align: center;
+      padding: 0.35rem 0.7rem;
+      font: 500 0.79rem var(--font-mono);
+      color: #d2faff;
+      background: #08182e;
+      border: 1px solid #30506c;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .systems-status[data-layer='0'] svg > g[data-layer='0'][transform],
+    .systems-status[data-layer='1'] svg > g[data-layer='1'][transform],
+    .systems-status[data-layer='2'] svg > g[data-layer='2'][transform] {
+      translate: 0 -7px;
+      filter: drop-shadow(0 3px 7px #52d9f340);
+    }
+    .systems-status svg > g[data-layer][transform] {
+      transition:
+        translate 0.25s ease,
+        opacity 0.2s;
+    }
+  }
+
   .systems-status {
     min-width: 0;
     border: 1px solid #2c4666;

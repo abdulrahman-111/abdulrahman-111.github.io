@@ -52,12 +52,12 @@ def main():
         'master-cv': source,
         'ml-ai-resume': focused_document(
             source,
-            'Computer Engineering undergraduate focused on applied AI research, computer vision, NLP, and reproducible ML delivery. Research Assistant at Nile University and DevOps Engineer at Azouz Tech Group, with experience in research and platform delivery.',
+            'Computer Engineering undergraduate focused on applied AI research, computer vision, NLP, and reproducible ML delivery. Previously a research assistant at Nile University and a DevOps engineer at Azouz Tech Group.',
             ['AI-Powered Customer Complaint Analyzer', 'TaxiFlow', 'Smart Attendance System', 'FIFA Career Mode AI Assistant', 'CityFix / CityCycle'],
         ),
         'devops-cloud-resume': focused_document(
             source,
-            'DevOps Engineer at Azouz Tech Group and Computer Engineering undergraduate with experience in infrastructure, networking, CI/CD, Docker, Kubernetes, AWS, and GitOps. Research and teaching experience complement hands-on platform delivery.',
+            'Computer Engineering undergraduate and AWS Certified Cloud Practitioner. Built CI/CD pipelines at Azouz Tech Group and deployed a containerized application to Kubernetes with Helm and Argo CD.',
             ['End-to-End DevOps Pipeline', 'TaxiFlow', 'Road to My Own Shell', 'RV32I CPU and miniOS', 'DarSak'],
         ),
     }

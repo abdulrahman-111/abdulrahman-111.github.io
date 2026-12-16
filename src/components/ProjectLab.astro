@@ -30,7 +30,14 @@ const icons = [
 
 <section class="project-lab" id="sandbox" aria-labelledby="lab-title">
   <div class="lab-heading">
-    <h1 id="lab-title">Playground</h1><span class="local">Runs locally in your browser</span>
+    <div>
+      <p class="lab-eyebrow">7 INTERACTIVE LABS</p><h1 id="lab-title">Playground</h1><p
+        class="lab-lede"
+      >
+        Take a server offline, test a classifier or step through a release. All seven simulations
+        use local examples.
+      </p>
+    </div><span class="local">Runs locally in your browser</span>
   </div>
   <nav class="lab-deep" aria-label="Advanced simulations">
     <a href="/playground/cluster/"
@@ -49,6 +56,15 @@ const icons = [
       ></a
     >
   </nav>
+  <div class="workspace-toolbar">
+    <div><strong>Experiment workspace</strong><span>Five quick experiments</span></div>
+    <div class="workspace-actions">
+      <button type="button" data-focus-workspace aria-pressed="false">Expand workspace</button
+      ><button type="button" data-share-lab>Copy lab link</button><span
+        data-share-status
+        role="status"></span>
+    </div>
+  </div>
   <div class="lab-controls" data-lab-controls role="group" aria-label="Choose a sandbox">
     {
       tabs.map(([id, short, label, path]) => (
@@ -71,6 +87,11 @@ const icons = [
       ))
     }
   </div>
+  <aside class="lab-guide" aria-label="Experiment prompt">
+    <span>TRY THIS</span><p data-guide>
+      Run a clean release, then inject a failed health check. Where does the pipeline stop?
+    </p>
+  </aside>
   <div class="lab-panel" data-lab-panel="pipeline">
     <div class="intro">
       <div>
@@ -301,7 +322,16 @@ const icons = [
   if (lab) {
     const buttons = [...lab.querySelectorAll<HTMLButtonElement>('[data-lab-select]')];
     const panels = [...lab.querySelectorAll<HTMLElement>('[data-lab-panel]')];
+    const prompts: Record<string, string> = {
+      pipeline:
+        'Run a clean release, then inject a failed health check. Where does the pipeline stop?',
+      peers: 'Choose a different mix of skills. How does the ranking change as interests overlap?',
+      scheduler: 'Compare round robin with shortest job first. Which process waits longest?',
+      terminal: 'Try “help”, then explore a project using one of the suggested commands.',
+      ai: 'Try “not helpful”. Why does the word-count rule miss the meaning?',
+    };
     const select = (name: string) => {
+      lab.querySelector('[data-guide]')!.textContent = prompts[name] ?? '';
       buttons.forEach((button) =>
         button.setAttribute('aria-pressed', String(button.dataset.labSelect === name)),
       );
@@ -318,6 +348,36 @@ const icons = [
       }),
     );
 
+    const focusButton = lab.querySelector<HTMLButtonElement>('[data-focus-workspace]')!;
+    focusButton.addEventListener('click', () => {
+      const expanded = lab.classList.toggle('is-expanded');
+      focusButton.setAttribute('aria-pressed', String(expanded));
+      focusButton.textContent = expanded ? 'Exit expanded view' : 'Expand workspace';
+    });
+    document.addEventListener('keydown', (event) => {
+      if (
+        event.key === 'Escape' &&
+        lab.classList.contains('is-expanded') &&
+        !document.querySelector('dialog[open]')
+      ) {
+        focusButton.click();
+        focusButton.focus();
+      }
+    });
+    lab.querySelector('[data-share-lab]')!.addEventListener('click', async () => {
+      const status = lab.querySelector<HTMLElement>('[data-share-status]')!;
+      try {
+        const link = new URL('/playground/', location.origin);
+        const active = buttons.find((button) => button.getAttribute('aria-pressed') === 'true')
+          ?.dataset.labSelect;
+        link.searchParams.set('lab', active ?? 'pipeline');
+        link.hash = 'sandbox';
+        await navigator.clipboard.writeText(link.href);
+        status.textContent = 'Lab link copied';
+      } catch {
+        status.textContent = 'Copy the link from your address bar';
+      }
+    });
     lab.dataset.ready = '';
     const requested = new URL(location.href).searchParams.get('lab');
     select(

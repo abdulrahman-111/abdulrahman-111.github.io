@@ -13,20 +13,28 @@ const milestones = [
     link: 'Education',
   },
   {
-    period: '2024–2025',
+    period: '2024–present',
     title: 'Teaching programming',
     detail:
-      'Supported more than 200 students in CSE 021 and CSE 123 labs and office hours across Fall 2024, Spring 2025, and Fall 2025.',
+      'In CSE 021, I helped students trace programs line by line. In CSE 123 and CSE 221, we compared data structures and worked through the time and space costs of different solutions. I’ve supported over 200 students across these appointments.',
     href: '/experience/',
     link: 'Experience',
   },
   {
-    period: '2024–2026',
+    period: '2025–2026',
     title: 'IEEE Computer Society secretary',
     detail:
       'Coordinated technical events, workshops, and hackathons reaching more than 100 students.',
     href: '/about/#leadership',
     link: 'Leadership',
+  },
+  {
+    period: 'May 2026',
+    title: 'AWS Certified Cloud Practitioner',
+    detail:
+      'After working with EC2, IAM and VPC in the NTI cloud program, I passed the CLF-C02 exam on 25 May 2026.',
+    href: '/certifications/#aws-certified-cloud-practitioner',
+    link: 'View certificate',
   },
   {
     period: '2025–2026',
@@ -56,7 +64,7 @@ const milestones = [
     title: 'DevOps at Azouz Tech Group',
     detail: siteConfig.experience[0]!.summary,
     href: '/experience/#role-1',
-    link: 'Current role',
+    link: 'Experience',
   },
   {
     period: '2026',
@@ -78,13 +86,13 @@ const milestones = [
 
 <BaseLayout
   title={`Journey | ${siteConfig.name}`}
-  description="A timeline of Abdulrahman’s education, teaching, leadership, projects, and awards."
+  description="A timeline of Abdelrahman’s education, teaching, leadership, projects, and awards."
 >
   <section class="journey page-shell">
     <SectionHeader
       eyebrow="Learning in public"
-      title="A journey through building and teaching"
-      description="A selection of milestones across computer engineering, community work, and projects."
+      title="Building systems and teaching algorithms"
+      description="I started with programming labs at EUI. Today I help students compare algorithms while I study how an operating system schedules them."
     />
     <ol class="journey__timeline">
       {

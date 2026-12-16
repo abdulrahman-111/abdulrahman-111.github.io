@@ -1,4 +1,5 @@
 ---
+import { earlierProjects } from '../data/earlier-projects';
 import { getCollection } from 'astro:content';
 import credentials from '../data/certifications.json';
 import { slugify } from '../lib/content';
@@ -6,12 +7,23 @@ import { blueprints } from '../data/architecture';
 import { siteConfig } from '../data/site';
 const [projects, posts] = await Promise.all([getCollection('projects'), getCollection('blog')]);
 const entries = [
+  ...earlierProjects.map((item) => ({
+    title: item.name,
+    detail: 'Earlier work · ' + item.year,
+    href: '/projects/#' + item.repo,
+    keywords: item.detail,
+  })),
   ...siteConfig.navigation.map((page) => ({ title: page.label, detail: 'Page', href: page.href })),
   ...['Home', 'About', 'Credentials'].map((title, i) => ({
     title,
     detail: 'Page',
     href: ['/', '/about/', '/certifications/'][i],
   })),
+  {
+    title: 'Academic honors and competitions',
+    detail: 'Scholarship · President’s List · Dean’s List · ECPC · SolveThe17',
+    href: '/certifications/#honors',
+  },
   { title: 'Journey', detail: 'Teaching, leadership and milestones', href: '/journey/' },
   {
     title: 'Kubernetes cluster',

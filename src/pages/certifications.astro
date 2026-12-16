@@ -18,15 +18,70 @@ const groups = [
 ---
 
 <BaseLayout
-  title="Certifications | Abdulrahman Gomaa Hassan"
-  description="Redacted previews of verified professional, ML, cloud, DevOps, programming, networking, and language credentials."
+  title="Certifications | Abdelrahman Gomaa Hassaan"
+  description="EUI academic honors, SolveThe17 and ICPC results, AWS certification, and course records with redacted previews and public verification links."
 >
   <section class="credentials page-shell">
     <SectionHeader
       eyebrow="Training and credentials"
-      title="Certifications"
-      description="Search by issuer or skill. Select a certificate to inspect it."
+      title="Honors & certificates"
+      description="Academic recognition, competition results, professional certification and training. Search credentials by issuer or skill."
     />
+    <nav class="recognition-nav" aria-label="On this page">
+      <a href="#honors">Honors</a><a href="#aws-certified-cloud-practitioner">AWS certification</a
+      ><a href="#records">Browse {certifications.length} credentials ↓</a>
+    </nav>
+    <section id="honors" class="honors" aria-labelledby="honors-title">
+      <div>
+        <p class="eyebrow">Egypt University of Informatics</p>
+        <h2 id="honors-title">Academic honors</h2>
+        <p>
+          I earned a full scholarship to study Computer Engineering. I rank second in my program
+          with a CGPA of 3.98/4.00.
+        </p>
+        <dl>
+          <div><dt>President’s List</dt><dd>2 times</dd></div><div>
+            <dt>Dean’s List</dt><dd>6 times</dd>
+          </div>
+        </dl>
+        <p class="detail">
+          Selected awards include Top Achievers in Fall 2023 and Fall 2024 and the Dean’s List in
+          Fall 2025.
+        </p>
+      </div>
+      <div>
+        <p class="eyebrow">Team and individual results</p>
+        <h2>Competitions</h2>
+        <ul>
+          <li>
+            <b>1st</b><div>
+              <strong>SolveThe17 2.0</strong><p>Team award · October 2026</p><a
+                href="/blog/cityfix-solvethe17-hackathon-journey/">How we built CityFix →</a
+              >
+            </div>
+          </li>
+          <li>
+            <b>28th</b><div>
+              <strong>ICPC ECPC Qualifications</strong><p>Day 7 · July 2024 · EUI</p>
+            </div>
+          </li>
+          <li>
+            <b>194th</b><div>
+              <strong>ICPC ECPC Qualifications</strong><p>Day 2 · August 2026 · EUI</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <div id="records">
+      <p class="eyebrow">Certification, coursework & training</p>
+      <h2>Credential library</h2>
+      <p>
+        Open a redacted certificate or follow an issuer’s verification link when available. <a
+          href="https://confirmation.eocs.net/26-9831">EOCS training confirmation ↗</a
+        >
+      </p>
+    </div>
     <div hidden class="credential-controls" role="search" aria-label="Filter credentials">
       <label for="credential-search">Search credentials or issuer</label>
       <input id="credential-search" type="search" placeholder="e.g. AWS or NVIDIA" />
@@ -115,6 +170,94 @@ const groups = [
     display: grid;
     gap: var(--space-6);
     padding-block: var(--space-6);
+  }
+
+  .recognition-nav {
+    display: flex;
+    gap: 1.4rem;
+    flex-wrap: wrap;
+    margin-top: -1.4rem;
+  }
+  .recognition-nav a {
+    font-weight: 600;
+    font-size: 0.93rem;
+  }
+  .honors,
+  #records {
+    scroll-margin-top: 6rem;
+  }
+  .honors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+  .honors > div {
+    padding: clamp(1.1rem, 3vw, 2.2rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+  .honors h2,
+  #records h2 {
+    margin: 0.4rem 0 1rem;
+    font-size: clamp(1.55rem, 3vw, 2.25rem);
+    letter-spacing: -0.04em;
+  }
+  .honors p,
+  #records p {
+    line-height: 1.6;
+    margin: 0;
+  }
+  .honors dl {
+    display: flex;
+    gap: 2rem;
+    padding-block: 1.1rem;
+    border-block: 1px solid var(--color-border);
+    flex-wrap: wrap;
+  }
+  .honors dd,
+  .honors b {
+    font-size: 1.6rem;
+    color: var(--color-accent);
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.045em;
+  }
+  .honors ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .honors li {
+    display: grid;
+    grid-template-columns: 4.3rem 1fr;
+    gap: 0.4rem;
+    align-items: start;
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .honors li p,
+  .detail,
+  .honors dt {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+  .honors li a {
+    font-size: 0.9rem;
+  }
+  #records {
+    margin-bottom: -1.2rem;
+  }
+  @media (max-width: 780px) {
+    .honors {
+      grid-template-columns: 1fr;
+    }
+    .recognition-nav {
+      gap: 0.7rem 1rem;
+    }
+    .honors dl {
+      gap: 1rem;
+    }
   }
   .credential-controls {
     display: flex;

@@ -5,7 +5,9 @@
     "category": "ml-ai",
     "previewPath": "/certificates/aws-ai-practitioner-challenge.webp",
     "featured": true,
-    "skills": ["AWS AI services", "Generative AI"]
+    "skills": ["AWS AI services", "Generative AI"],
+    "issued": "2026-06-29",
+    "verificationUrl": "https://www.udacity.com/certificate/e/f0f467a0-3418-11f1-b54b-c721d2316601"
   },
   {
     "name": "AWS Certified Cloud Practitioner",
@@ -18,17 +20,16 @@
     "skills": ["AWS", "Cloud fundamentals", "CLF-C02"]
   },
   {
-    "name": "Duolingo English Test \u2014 CEFR B2 (115)",
+    "name": "Duolingo English Test — CEFR B2 (115)",
     "issuer": "Duolingo",
     "issued": "2025-05-06",
     "category": "language",
     "previewPath": "/certificates/duolingo-english-test.webp",
     "featured": false,
-    "skills": ["English \u2014 CEFR B2", "Overall score 115"],
-    "verificationUrl": "https://certs.duolingo.com/3nzcfz1rk1r8p002"
+    "skills": ["English — CEFR B2", "Overall score 115"]
   },
   {
-    "name": "Python Programming \u2014 Introduction & Intermediate",
+    "name": "Python Programming — Introduction & Intermediate",
     "issuer": "MCIT",
     "issued": "2025-09-04",
     "category": "programming-systems",
@@ -71,7 +72,8 @@
     "category": "ml-ai",
     "previewPath": "/certificates/nvidia-deep-learning.webp",
     "featured": false,
-    "skills": ["Deep learning", "Neural networks"]
+    "skills": ["Deep learning", "Neural networks"],
+    "verificationUrl": "https://learn.nvidia.com/certificates?id=YU9ZC4RnQ7KoGLCUgvzrcg"
   },
   {
     "name": "Network Essentials",
@@ -98,15 +100,17 @@
     "category": "cloud-devops",
     "previewPath": "/certificates/microsoft-azure-cloud-concepts.webp",
     "featured": false,
-    "skills": ["Microsoft Azure", "Cloud concepts"]
+    "skills": ["Microsoft Azure", "Cloud concepts"],
+    "verificationUrl": "https://learn.microsoft.com/en-us/users/abdulrahmangomaahassan-3685/achievements/print/cyuuqpj9?tab=credentials-tab"
   },
   {
     "name": "DevOps Foundations",
-    "issuer": "Sprints \u00d7 Microsoft",
+    "issuer": "Sprints × Microsoft",
     "category": "cloud-devops",
     "previewPath": "/certificates/sprints-devops-foundations.webp",
     "featured": true,
-    "skills": ["DevOps", "40 training hours"]
+    "skills": ["DevOps", "40 training hours"],
+    "verificationUrl": "https://sprints.ai/journeys/learning/ID%20-%20SPR%20-%20560I12/view-certificate-serial"
   },
   {
     "name": "Docker from Zero to Hero",
@@ -143,5 +147,55 @@
     "previewPath": "/certificates/kodekloud-kubernetes.webp",
     "featured": false,
     "skills": ["Kubernetes", "Container orchestration"]
+  },
+  {
+    "name": "Advanced Learning Algorithms",
+    "issuer": "DeepLearning.AI and Stanford Online",
+    "issued": "2026-08-28",
+    "category": "ml-ai",
+    "featured": false,
+    "skills": ["Machine learning"],
+    "verificationUrl": "https://coursera.org/verify/ZPELGGW7EDZ7"
+  },
+  {
+    "name": "Supervised Machine Learning: Regression and Classification",
+    "issuer": "DeepLearning.AI and Stanford Online",
+    "issued": "2026-07-25",
+    "category": "ml-ai",
+    "featured": false,
+    "skills": ["Machine learning", "Regression", "Classification"],
+    "verificationUrl": "https://coursera.org/verify/UF3Y7Y8FPN5D"
+  },
+  {
+    "name": "The MLOps Practitioner Course",
+    "issuer": "MLOps MENA Community",
+    "issued": "2026-10-19",
+    "category": "ml-ai",
+    "featured": false,
+    "skills": ["MLOps", "Attendance"]
+  },
+  {
+    "name": "Industrial Automation",
+    "issuer": "Information Technology Institute",
+    "issued": "2024-09-12",
+    "category": "programming-systems",
+    "featured": false,
+    "skills": ["102 training hours", "PLC", "HMI"]
+  },
+  {
+    "name": "Software Development – DevOps Engineer",
+    "issuer": "Digital Egypt Pioneers Initiative",
+    "issued": "2026-07-01",
+    "category": "cloud-devops",
+    "featured": false,
+    "skills": ["DevOps", "Certificate of Achievement"]
+  },
+  {
+    "name": "Summer Research Internship",
+    "issuer": "Nile University",
+    "issued": "2026-08-31",
+    "category": "ml-ai",
+    "featured": false,
+    "skills": ["Research internship"]
   }
 ]

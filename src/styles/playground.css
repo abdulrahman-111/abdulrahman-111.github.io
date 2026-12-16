@@ -852,3 +852,93 @@ html:not(.has-js) .project-lab :is(.lab-controls, .lab-workbench, .actions, .flo
     content: none;
   }
 }
+
+.project-lab .lab-heading {
+  align-items: end;
+  padding: 1rem 0 1.2rem;
+}
+.project-lab .lab-eyebrow {
+  color: var(--mint);
+  font: 600 0.72rem var(--font-mono);
+  letter-spacing: 0.12em;
+  margin-bottom: 0.8rem;
+}
+.project-lab .lab-lede {
+  max-width: 58ch;
+  margin-top: 0.7rem;
+}
+.project-lab .workspace-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+}
+.project-lab .workspace-toolbar strong,
+.project-lab .workspace-toolbar span {
+  display: block;
+}
+.project-lab .workspace-toolbar span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.project-lab .workspace-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.project-lab .workspace-actions button {
+  background: var(--paper);
+}
+.project-lab .lab-guide {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--mint);
+  border-radius: 0.6rem;
+  background: var(--color-accent-soft);
+}
+.project-lab .lab-guide span {
+  flex: none;
+  color: var(--mint);
+  font: 600 0.7rem var(--font-mono);
+  letter-spacing: 0.08em;
+}
+.project-lab .lab-guide p {
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+.project-lab.is-expanded {
+  position: relative;
+  width: min(96vw, 100rem);
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+.project-lab.is-expanded .lab-heading,
+.project-lab.is-expanded .lab-deep {
+  display: none;
+}
+.project-lab.is-expanded .workspace-toolbar {
+  margin-top: 0;
+}
+@media (max-width: 48rem) {
+  .project-lab .workspace-actions {
+    width: 100%;
+  }
+  .project-lab .workspace-actions button {
+    flex: 1;
+  }
+  .project-lab .lab-guide {
+    align-items: start;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+}
+html:not(.has-js) .project-lab :is(.workspace-toolbar, .lab-guide) {
+  display: none;
+}

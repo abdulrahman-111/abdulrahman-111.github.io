@@ -1,4 +1,5 @@
 ---
+import { earlierProjects } from '../../data/earlier-projects';
 import { getCollection } from 'astro:content';
 import ProjectDiscovery from '../../components/ProjectDiscovery.astro';
 import ContactCta from '../../components/ContactCta.astro';
@@ -14,7 +15,7 @@ const projects = (await getCollection('projects')).sort(
 ---
 
 <BaseLayout
-  title="Projects | Abdulrahman Gomaa Hassan"
+  title="Projects | Abdelrahman Gomaa Hassaan"
   description="Explore cloud delivery, bilingual web applications, applied machine learning, and systems programming projects."
 >
   <section class="projects page-shell">
@@ -25,6 +26,7 @@ const projects = (await getCollection('projects')).sort(
         description="Browse by area or search for a tool, language, or framework."
       />
       <p class="collection">
+        <a href="#earlier">Earlier work ({earlierProjects.length}) ↓</a> ·
         <a href="/architecture/portfolio.drawio" download
           >Download all {projects.length} architecture diagrams (.drawio) ↓</a
         >
@@ -92,11 +94,61 @@ const projects = (await getCollection('projects')).sort(
         }
       </div>
     </ProjectDiscovery>
+    <section id="earlier" aria-labelledby="earlier-title">
+      <p class="eyebrow">2023–2025 · GitHub archive</p><h2 id="earlier-title">
+        Earlier engineering work
+      </h2>
+      {
+        earlierProjects.map((item) => (
+          <div class="archive-line" id={item.repo}>
+            <>
+              <>
+                <span>{item.year}</span>
+                <h3>
+                  <a href={'https://github.com/abdulrahman-111/' + item.repo}>{item.name} ↗</a>
+                </h3>
+                <p>{item.detail}</p>
+              </>
+            </>
+          </div>
+        ))
+      }
+    </section>
     <ContactCta />
   </section>
 </BaseLayout>
 
 <style>
+  #earlier,
+  .archive-line {
+    scroll-margin-top: 6rem;
+  }
+  .archive-line {
+    display: grid;
+    grid-template-columns: 5rem 1fr 1.6fr;
+    gap: 1rem;
+    border-top: 1px solid var(--color-border);
+    padding-block: 1.5rem;
+  }
+  .archive-line span {
+    color: var(--color-accent);
+    font: 500 0.86rem/1.7 var(--font-mono);
+  }
+  .archive-line h3,
+  .archive-line p {
+    margin: 0;
+    line-height: 1.55;
+  }
+  .archive-line p {
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 700px) {
+    .archive-line {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+  }
+
   .collection {
     margin-block: 0.65rem 0;
     font-size: 0.92rem;

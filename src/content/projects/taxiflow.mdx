@@ -28,7 +28,7 @@ The FastAPI service includes health and metadata endpoints, single and batch pre
 
 ## Packaging and verification
 
-I exported the model to ONNX and checked its predictions against the original model. I used pytest for tests and a multi-stage Dockerfile to run the service as a non-root user. Docker Compose starts the local service.
+I exported the model to ONNX and checked its predictions against the original model. Exporting gives the service a portable inference artifact, but requires checking that the exported model preserves the original predictions. I used pytest for tests and a multi-stage Dockerfile to run the service as a non-root user. Docker Compose starts the local service.
 
 ## Public source status
 

@@ -9,8 +9,8 @@ const isCurrentRoute = (href: string) =>
 <header class="site-header">
   <div class="page-shell site-header__inner">
     <a class="site-header__identity" href="/" aria-label={`${siteConfig.name} home`}>
-      <span aria-hidden="true">AG</span>
-      <span class="site-header__identity-name">Abdulrahman Gomaa</span>
+      <span aria-hidden="true"><img src="/favicon.svg" width="32" height="32" alt="" /></span>
+      <span class="site-header__identity-name">Abdelrahman Gomaa</span>
     </a>
 
     <div class="tools" hidden>
@@ -173,7 +173,7 @@ const isCurrentRoute = (href: string) =>
     width: 2rem;
     height: 2rem;
     place-items: center;
-    border: 1px solid var(--color-accent);
+    outline: 1px solid var(--color-accent);
     border-radius: var(--radius);
     color: var(--color-accent);
   }

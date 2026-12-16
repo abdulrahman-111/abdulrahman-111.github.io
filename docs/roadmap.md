@@ -1,5 +1,7 @@
 # Portfolio goals and assessment
 
+See the [latest refinement checklist](refinements.md) for the current release. The measurements below describe earlier builds.
+
 ## December 13, 2026 · Implementation review
 
 | Phase | Delivered | How to check |

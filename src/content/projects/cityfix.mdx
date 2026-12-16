@@ -32,11 +32,11 @@ I contributed to ideation, the mobile application, frontend development, smart-b
 
 A household requests a recycling pickup. A collector accepts the job, records material weights and the amount paid, and the household confirms the weight. Mobile, citizen-web, and Command Center clients share a FastAPI backend. Smart-bin simulators submit fill readings for monitoring and route planning.
 
-The payment records track amounts; the platform does not move money or integrate a payment provider.
+Using one backend gives the clients a shared pickup record, while mock mode makes interface development possible without a running backend. That convenience also means a working screen alone does not establish that the live integration works. The payment records track amounts; the platform does not move money or integrate a payment provider.
 
 ## Prototype status
 
-The repository includes backend tests for pickups, bins, route optimization, and fill forecasting. Citizen-web and mobile interfaces use mock mode by default. Hardware consists of browser and PC simulators, ESP32 Wokwi prototypes, and design documents; it has not been validated as a physical build.
+To review the workflow, follow a pickup from request through collector weight entry and household confirmation, then compare it with the backend tests for pickups. The repository also includes tests for bins, route optimization, and fill forecasting. Citizen-web and mobile interfaces use mock mode by default. Hardware consists of browser and PC simulators, ESP32 Wokwi prototypes, and design documents; it has not been validated as a physical build.
 
 Team-provided hosted URLs are documented in the repository. Live end-to-end operation and production OR-Tools behavior remain unverified.
 

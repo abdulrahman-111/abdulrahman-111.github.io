@@ -14,7 +14,7 @@ featured: false
 draft: false
 ---
 
-Jenkins can apply Kubernetes objects directly, but that gives CI and Argo CD competing ways to change a release. In the End-to-End DevOps Pipeline project, Terraform provisions AWS infrastructure, Ansible configures the cluster, Jenkins validates images, and Argo CD reconciles the Helm release. Each handoff has a different failure mode.
+Jenkins can apply Kubernetes objects directly, but that gives CI and Argo CD competing ways to change a release. In the End-to-End DevOps Pipeline project, Terraform provisions AWS infrastructure, Ansible configures the cluster, Jenkins validates images, and Argo CD reconciles the Helm release. Each handoff has a different failure mode. In the DEPI team project, I built Terraform modules and Ansible roles, configured container workloads across hosts, and investigated Kubernetes DNS, node and control-plane problems. The [team repository](https://github.com/nhahub/NHA-4-147) provides the implementation context for this guide.
 
 ## Start with an ownership map
 

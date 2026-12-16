@@ -9,12 +9,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title={`About | ${siteConfig.name}`}
-  description="The background, experience, education, and engineering interests behind Abdulrahman’s ML systems and DevOps work."
+  description="The background, experience, education, and engineering interests behind Abdelrahman’s ML systems and DevOps work."
 >
   <section class="about page-shell">
     <SectionHeader
       eyebrow="Profile · Cairo"
-      title="Abdulrahman Gomaa Hassan"
+      title="Abdelrahman Gomaa Hassaan"
       description="Computer Engineering student at Egypt University of Informatics."
     />
 
@@ -26,8 +26,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </nav>
     <div class="about__intro panel" data-reveal>
       <p>
-        I manage infrastructure at Azouz Tech Group and work as a research assistant at Nile
-        University. At EUI, I’ve supported more than 200 students as a junior teaching assistant.
+        I worked in DevOps at Azouz Tech Group and as a research assistant at Nile University. At
+        EUI, I’ve supported more than 200 students as a junior teaching assistant.
       </p>
     </div>
 
@@ -61,6 +61,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <section id="education" aria-labelledby="education-title" data-reveal>
       <p class="eyebrow">Foundation</p>
       <h2 id="education-title">Education</h2>
+      <p>
+        I grew up in a village in Assiut and moved away from home to study at EUI on a full
+        scholarship.
+      </p>
+      <p><a href="/certifications/#honors">Academic honors →</a></p>
       <div class="record-grid">
         {
           siteConfig.education.map((item) => (
@@ -102,12 +107,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p class="eyebrow">Leadership & service</p>
       <h2 id="leadership-title">IEEE leadership</h2>
       <p>
-        As Vice Head of the IEEE Computer Society at the EUI Student Branch (September
-        2026–present), I have delivered technical sessions on Docker and GitHub Actions and
-        contributed to organizing A3det Shai, an event with an audience of more than 500.
+        As Vice Head of the IEEE Computer Society at the EUI Student Branch (October 2026–present),
+        I have delivered technical sessions on Docker and GitHub Actions and contributed to
+        organizing A3det Shai, an event with an audience of more than 500.
       </p>
       <p>
-        Previously, as Secretary (December 2024–August 2026), I coordinated technical events,
+        Previously, as Secretary (October 2025–September 2026), I coordinated technical events,
         workshops, and hackathons reaching more than 100 students, and maintained meeting records,
         reports, and communication with members and faculty advisors.
       </p>
@@ -122,7 +127,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p class="eyebrow">Languages</p>
       <h2 id="languages-title">English proficiency</h2>
       <p>Duolingo English Test: 115/160 · CEFR B2 · Taken 6 May 2025.</p>
-      <a href="https://certs.duolingo.com/3nzcfz1rk1r8p002">View English test credential</a>
+      <a href="/certifications/#language">View English test credential</a>
     </section>
 
     <section class="about__profiles panel" aria-labelledby="profiles-title" data-reveal>

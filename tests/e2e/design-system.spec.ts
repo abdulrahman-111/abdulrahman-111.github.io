@@ -41,11 +41,11 @@ test('desktop rails expose public profiles and email without covering mobile', a
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(page.getByRole('navigation', { name: 'Desktop social links' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Email Abdulrahman' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Email Abdelrahman' })).toBeVisible();
 
   await page.setViewportSize({ width: 768, height: 1024 });
   await expect(page.getByRole('navigation', { name: 'Desktop social links' })).toBeHidden();
-  await expect(page.getByRole('link', { name: 'Email Abdulrahman' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Email Abdelrahman' })).toBeHidden();
 });
 
 test('desktop social rail stays outside the content shell at its display threshold', async ({

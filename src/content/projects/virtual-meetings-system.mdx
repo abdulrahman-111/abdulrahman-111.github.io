@@ -34,6 +34,8 @@ The repository separates event management, event types, user management, and dat
 
 Organizers can create and update events, postpone or cancel them, and manage participation. Participants can browse and search events, register, join a waitlist when capacity is reached, and leave feedback.
 
+To inspect the capacity behavior, create an event with a limited capacity, register participants until it is full, and check that the next participant joins the waitlist. The shared manager simplifies access to event state, but a central instance also couples callers to that shared state. The repository does not establish comprehensive coverage of every workflow.
+
 This is an event-management project; the documented scope is scheduling and participation rather than hosting video calls.
 
 The transcript above shows a local run using a copied sample database and a synthetic account. It verifies the displayed menu, not every workflow.

@@ -13,6 +13,7 @@ const Heading = headingLevel;
 const issued = certification.issued
   ? certification.issued.toLocaleDateString('en-US', {
       month: 'short',
+      ...(certification.category === 'professional' ? { day: 'numeric' as const } : {}),
       year: 'numeric',
       timeZone: 'UTC',
     })
@@ -26,22 +27,26 @@ const issued = certification.issued
   data-credential
   data-search={`${certification.name} ${certification.issuer} ${certification.skills.join(' ')}`.toLowerCase()}
 >
-  <a
-    class="credential-card__preview"
-    href={certification.previewPath}
-    aria-label={`Enlarge ${certification.name} certificate`}
-    data-image-viewer
-  >
-    <img
-      src={certification.previewPath}
-      alt={`${certification.name} certificate preview with private identifiers redacted`}
-      loading={certification.featured ? 'eager' : 'lazy'}
-      decoding="async"
-      width="1200"
-      height="900"
-    />
-    <span class="credential-card__zoom">View certificate →</span>
-  </a>
+  {
+    certification.previewPath && (
+      <a
+        class="credential-card__preview"
+        href={certification.previewPath}
+        aria-label={`Enlarge ${certification.name} certificate`}
+        data-image-viewer
+      >
+        <img
+          src={certification.previewPath}
+          alt={`${certification.name} certificate preview with private identifiers redacted`}
+          loading={certification.featured ? 'eager' : 'lazy'}
+          decoding="async"
+          width="1200"
+          height="900"
+        />
+        <span class="credential-card__zoom">View certificate →</span>
+      </a>
+    )
+  }
   <div class="credential-card__body">
     <p class="credential-card__meta">{certification.issuer}{issued && ` · Issued ${issued}`}</p>
     {
@@ -50,6 +55,7 @@ const issued = certification.issued
           Expires{' '}
           {certification.expires.toLocaleDateString('en-US', {
             month: 'short',
+            ...(certification.category === 'professional' ? { day: 'numeric' as const } : {}),
             year: 'numeric',
             timeZone: 'UTC',
           })}
@@ -57,6 +63,19 @@ const issued = certification.issued
       )
     }
     <Heading>{certification.name}</Heading>
+    {
+      certification.category === 'professional' && (
+        <p class="issuer-note">
+          AWS verifies this credential with the validation code on the original certificate. The
+          public copy hides that code.
+        </p>
+      )
+    }
+    {
+      certification.category === 'professional' && (
+        <a href="https://aws.amazon.com/verification">AWS verification portal ↗</a>
+      )
+    }
     <ul aria-label="Credential skills">
       {certification.skills.map((skill) => <li>{skill}</li>)}
     </ul>
@@ -71,6 +90,21 @@ const issued = certification.issued
 </article>
 
 <style>
+  .issuer-note {
+    max-width: 46ch;
+    line-height: 1.55;
+    margin: 0;
+  }
+  @media (min-width: 720px) {
+    :global(#professional) .credential-card {
+      grid-template-columns: minmax(17rem, 42%) 1fr;
+      align-items: center;
+    }
+    :global(#professional) .credential-card__preview img {
+      max-width: 100%;
+    }
+  }
+
   article[id] {
     scroll-margin-top: 6rem;
   }

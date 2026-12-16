@@ -1,13 +1,18 @@
-# Abdulrahman Gomaa Hassan · Engineering portfolio
+# Abdelrahman Gomaa Hassaan · Engineering portfolio
 
-Abdulrahman Gomaa Hassan’s portfolio and engineering blog, built with Astro, TypeScript, local Markdown/MDX, and project-owned CSS. It publishes static pages for projects, writing, experience, credentials, and interactive educational labs.
+Abdelrahman Gomaa Hassaan’s portfolio and engineering blog, built with Astro, TypeScript, local Markdown/MDX, and project-owned CSS. It publishes static pages for projects, writing, experience, credentials, and interactive educational labs.
 
 ![Homepage](docs/screenshots/home.webp)
 [Light mode](docs/screenshots/light.webp) · [Mobile layout](docs/screenshots/mobile.webp) · [Live site](https://abdulrahman-111.github.io/)
 
 [Download the 11-page draw.io collection](https://abdulrahman-111.github.io/architecture/portfolio.drawio) or [inspect an individual diagram](https://abdulrahman-111.github.io/projects/end-to-end-devops-pipeline/#architecture). The [diagram guide](docs/project-media.md#editable-architecture-diagrams) explains the scope of each view and how to update it.
 
+[Refinement checklist](docs/refinements.md) · [Honors preview](docs/screenshots/honors.webp) · [Implementation reviews](docs/repository-guide.md#review-an-implementation) · [Quality checks](#quality-checks)
+
 ## Explore the portfolio
+
+- [Honors and certificates](https://abdulrahman-111.github.io/certifications/) covers my AWS certification, scholarship, academic honors, competition results and training records.
+- [Projects](https://abdulrahman-111.github.io/projects/) includes eleven case studies and six earlier engineering projects.
 
 - [Recruiter overview](https://abdulrahman-111.github.io/recruiters/) groups evidence and PDFs by role. Print the page for a one-page A4 summary.
 - [Journey](https://abdulrahman-111.github.io/journey/) traces my teaching, engineering work and IEEE responsibilities.

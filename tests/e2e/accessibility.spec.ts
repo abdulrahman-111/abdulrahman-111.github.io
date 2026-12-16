@@ -44,7 +44,7 @@ test('article reading utilities have accessible names and landmarks', async ({ p
   await expect(page.getByRole('link', { name: 'Back to all articles' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copy article link' })).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Written by Abdulrahman Gomaa Hassan' }),
+    page.getByRole('heading', { name: 'Written by Abdelrahman Gomaa Hassaan' }),
   ).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Article pagination' })).toBeVisible();
 });

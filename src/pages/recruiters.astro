@@ -2,13 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../data/site';
 
-const vcard = `BEGIN:VCARD\r\nVERSION:3.0\r\nN:Hassan;Abdulrahman;Gomaa;;\r\nFN:${siteConfig.name}\r\nEMAIL:${siteConfig.email}\r\nURL:${siteConfig.url}\r\nADR:;;;Cairo;;;Egypt\r\nEND:VCARD\r\n`;
+const vcard = `BEGIN:VCARD\r\nVERSION:3.0\r\nN:Hassaan;Abdelrahman;Gomaa;;\r\nFN:${siteConfig.name}\r\nEMAIL:${siteConfig.email}\r\nURL:${siteConfig.url}\r\nADR:;;;Cairo;;;Egypt\r\nEND:VCARD\r\n`;
 const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
 ---
 
 <BaseLayout
   title={`For recruiters | ${siteConfig.name}`}
-  description="A concise overview of Abdulrahman Gomaa Hassan’s DevOps, AI, and systems work, with project evidence and focused résumés."
+  description="A concise overview of Abdelrahman Gomaa Hassaan’s DevOps, AI, and systems work, with project evidence and focused résumés."
 >
   <div class="recruiters page-shell">
     <header class="intro">
@@ -17,7 +17,7 @@ const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
         <h1>{siteConfig.name}</h1>
         <p class="intro__role">{siteConfig.role}</p>
         <p class="intro__summary">
-          I automate deployments at Azouz Tech Group and build Linux tools in C. My team won first
+          I automated deployments at Azouz Tech Group and build Linux tools in C. My team won first
           place at SolveThe17 2.0 with <a href="/projects/cityfix/">CityFix</a>.
         </p>
         <div class="actions">
@@ -29,11 +29,15 @@ const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
       </div>
       <aside class="snapshot" aria-label="At a glance">
         <p class="eyebrow">At a glance</p>
-        <p><strong>DevOps Engineer</strong><br />Azouz Tech Group</p>
-        <p><strong>Research Assistant</strong><br />Nile University · CIS</p>
+        <p>
+          <a href="/certifications/#aws-certified-cloud-practitioner"
+            ><strong>AWS Certified Cloud Practitioner</strong></a
+          ><br />CLF-C02 · Valid through May 2029
+        </p><p><strong>DevOps Engineer</strong><br />Azouz Tech Group · Sep–Nov 2026</p>
+        <p><strong>Research Assistant</strong><br />Nile University · CIS · Jul–Sep 2026</p>
         <p>
           <strong>Computer Engineering</strong><br />Egypt University of Informatics · 3.98/4.00
-          CGPA · Expected 2028
+          CGPA · Ranked 2nd · Expected 2028
         </p>
       </aside>
     </header>
@@ -50,8 +54,8 @@ const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
         <p class="card-number">01 / PLATFORM</p>
         <h2>DevOps &amp; Cloud</h2>
         <p>
-          Infrastructure, containerization, CI/CD and GitOps, from current work at Azouz Tech Group
-          to DEPI training.
+          Infrastructure, containerization, CI/CD and GitOps, from work at Azouz Tech Group to DEPI
+          training.
         </p>
         <p class="skills">Docker · Kubernetes · Terraform · Jenkins · Argo CD</p>
         <div class="evidence">
@@ -104,11 +108,13 @@ const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
         <p class="eyebrow">Beyond the work</p>
         <h2>Teaching &amp; collaboration</h2>
         <p>
-          As a junior teaching assistant at Egypt University of Informatics, Abdulrahman supported
+          As a junior teaching assistant at Egypt University of Informatics, Abdelrahman supported
           more than 200 students with programming tasks and coding problems in labs and office
           hours.
         </p>
-        <a href="/experience/">Explore experience →</a>
+        <a href="/experience/">Explore experience →</a> · <a href="/certifications/#honors"
+          >Academic honors →</a
+        >
       </div>
       <div class="contact">
         <p class="eyebrow">Start a conversation</p>

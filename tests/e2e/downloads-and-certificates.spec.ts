@@ -46,9 +46,11 @@ test('certification metadata is schema-valid and uses each allowlisted preview o
   ) as unknown;
   expect(Array.isArray(metadata)).toBe(true);
   if (!Array.isArray(metadata)) return;
-  expect(metadata).toHaveLength(certificatePreviewPaths.length);
+  expect(metadata).toHaveLength(22);
   for (const entry of metadata) expect(certificationSchema.safeParse(entry).success).toBe(true);
-  const previewPaths = metadata.map((entry) => (entry as { previewPath?: unknown }).previewPath);
+  const previewPaths = metadata
+    .map((entry) => (entry as { previewPath?: unknown }).previewPath)
+    .filter(Boolean);
   expect(new Set(previewPaths).size).toBe(certificatePreviewPaths.length);
   expect([...previewPaths].sort()).toEqual([...certificatePreviewPaths].sort());
 });

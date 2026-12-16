@@ -14,7 +14,7 @@ draft: false
 
 A shell's `cd` command exposes an early design constraint: changing directory in a child process leaves the parent shell where it started. External programs, meanwhile, need their own processes. Road to My Own Shell approaches this and other boundaries in stages, from Femto through Micro.
 
-The examples below illustrate the design; they are not a claim of full shell compatibility.
+I built Femto, Pico, Nano and Micro shells after implementing utilities including `echo`, `pwd`, `cd`, `cp` and `mv` in C. Across the stages I worked on command parsing, process execution, history, environment variables, built-ins and input, output and error redirection. The [Micro Shell source](https://github.com/abdulrahman-111/Road-to-my-own-shell/blob/main/micro_shell.c) shows the project; the examples below illustrate the design rather than claim full shell compatibility.
 
 ## Begin with a loop whose failures are visible
 

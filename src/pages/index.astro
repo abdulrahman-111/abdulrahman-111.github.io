@@ -42,11 +42,11 @@ const posts = allPosts.slice(0, 3);
     <section class="hero page-shell" aria-labelledby="hero-title">
       <div class="hero__copy">
         <p class="eyebrow" data-reveal><span class="pulse"></span>Cairo, Egypt</p>
-        <h1 id="hero-title">Abdulrahman <br />Gomaa Hassan</h1>
+        <h1 id="hero-title">Abdelrahman <br />Gomaa Hassaan</h1>
         <p class="role">DevOps Engineer <span>&amp;</span> AI Researcher</p>
         <p class="summary">
-          I automate deployments at Azouz Tech Group. I also build Linux tools in C and work as a
-          research assistant at Nile University.
+          I automate deployments and write Linux tools in C. At Egypt University of Informatics, I
+          teach students how to trace and compare algorithms.
         </p>
         <div class="hero__actions">
           <a class="button-link button-link--primary" href="/projects/">Explore work →</a><a
@@ -139,15 +139,21 @@ const posts = allPosts.slice(0, 3);
     </section>
     <div class="split">
       <section>
-        <p class="eyebrow">Experience</p><h2>Current roles</h2>{
-          site.experience.slice(0, 2).map((job) => (
-            <div class="item">
-              <>
-                <strong>{job.role}</strong>
-                <p>{job.organization}</p>
-              </>
-            </div>
-          ))
+        <p class="eyebrow">Experience</p><h2>Engineering & teaching</h2>{
+          site.experience
+            .filter(
+              (job) => job.role.includes('Teaching') || job.organization === 'Azouz Tech Group',
+            )
+            .map((job) => (
+              <div class="item">
+                <>
+                  <strong>{job.role}</strong>
+                  <p>
+                    {job.organization} · {job.period}
+                  </p>
+                </>
+              </div>
+            ))
         }<a href="/experience/">Experience & internships →</a><a class="history" href="/journey/"
           >Teaching & leadership →</a
         >
@@ -166,6 +172,40 @@ const posts = allPosts.slice(0, 3);
         </div>
       </section>
     </div>
+    <section class="recognition home-section" aria-labelledby="recognition">
+      <p class="eyebrow">Recognition</p>
+      <div class="line">
+        <h2 id="recognition">Honors & certificates</h2><a href="/certifications/"
+          >All credentials →</a
+        >
+      </div>
+      <div class="proofs">
+        <a class="aws" href="/certifications/#aws-certified-cloud-practitioner">
+          <img
+            src="/certificates/aws-certified-cloud-practitioner.webp"
+            width="1200"
+            height="900"
+            alt=""
+            loading="lazy"
+          />
+          <div>
+            <span>Amazon Web Services · CLF-C02</span><h3>AWS Certified Cloud Practitioner ↗</h3><p>
+              25 May 2026 – 25 May 2029
+            </p>
+          </div>
+        </a>
+        <div class="distinctions">
+          <a href="/certifications/#honors"
+            ><b>2nd</b><div>
+              <h3>Computer Engineering at EUI</h3><p>Full scholarship · 3.98/4.00 CGPA</p>
+            </div></a
+          >
+          <a href="/blog/cityfix-solvethe17-hackathon-journey/"
+            ><b>1st</b><div><h3>SolveThe17 2.0</h3><p>CityFix / CityCycle · Team award</p></div></a
+          >
+        </div>
+      </div>
+    </section>
     <Activity />
     <section class="home-section">
       <p class="eyebrow">Writing</p><div class="line">
@@ -188,6 +228,98 @@ const posts = allPosts.slice(0, 3);
   </div></BaseLayout
 >
 <style>
+  .proofs {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(1rem, 3vw, 3rem);
+  }
+  .proofs a {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .proofs h3 {
+    margin: 0;
+    font-size: clamp(1.04rem, 1.6vw, 1.35rem);
+    line-height: 1.25;
+  }
+  .proofs p {
+    margin: 0.4rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+  .proofs a:hover h3 {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+  .aws {
+    padding: 1.25rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .aws img {
+    width: 40%;
+    height: auto;
+    border-radius: 0.4rem;
+  }
+  .aws span {
+    display: block;
+    color: var(--color-accent);
+    font: 600 0.78rem/1.5 var(--font-mono);
+    margin-bottom: 0.6rem;
+  }
+  .distinctions {
+    display: grid;
+  }
+  .distinctions a {
+    padding: 0.95rem 0.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .distinctions b {
+    font-size: 1.95rem;
+    min-width: 3.7rem;
+    letter-spacing: -0.05em;
+    color: var(--color-accent);
+  }
+  .distinctions a + a b {
+    color: var(--gold, #ffca78);
+  }
+  :global([data-theme='light']) .distinctions a + a b {
+    color: #86510f;
+  }
+  @media (max-width: 850px) {
+    .proofs {
+      grid-template-columns: 1fr;
+    }
+    .aws img {
+      max-width: 12rem;
+    }
+  }
+  @media (max-width: 540px) {
+    .aws {
+      gap: 0.8rem;
+      padding: 0.85rem;
+    }
+    .aws img {
+      width: 30%;
+      max-width: 7rem;
+    }
+    .aws h3 {
+      font-size: 1rem;
+    }
+    .aws span,
+    .aws p {
+      font-size: 0.76rem;
+    }
+    .recognition .line {
+      align-items: start;
+      flex-direction: column;
+    }
+  }
+
   .mast {
     background: radial-gradient(
       ellipse at 73% 52%,
@@ -475,7 +607,7 @@ const posts = allPosts.slice(0, 3);
       padding-left: 0.65rem;
     }
     .home {
-      gap: 2.25rem;
+      gap: 1.9rem;
     }
     .feature {
       display: grid;

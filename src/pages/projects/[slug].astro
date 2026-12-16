@@ -1,5 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { reviews } from '../../data/review';
 import mediaData from '../../data/project-media.json';
 import ArchitectureMap from '../../components/ArchitectureMap.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
@@ -38,6 +39,10 @@ const demo =
         }
       : null;
 const media = mediaData[project.id as keyof typeof mediaData];
+const review = reviews[project.id]!;
+const checkUrl = review.path.startsWith('blob/')
+  ? project.data.repoUrl + '/' + review.path
+  : review.path;
 const { Content, headings } = await render(project);
 const related = (await getCollection('projects'))
   .filter((item) => item.id !== project.id && item.data.domain === project.data.domain)
@@ -46,9 +51,9 @@ const related = (await getCollection('projects'))
 ---
 
 <BaseLayout
-  title={`${project.data.title} | Abdulrahman Gomaa Hassan`}
+  title={`${project.data.title} | Abdelrahman Gomaa Hassaan`}
   description={project.data.summary}
-  {...project.data.image ? { image: project.data.image } : {}}
+  image={`/social/${project.id}.webp`}
   type="article"
 >
   <article class="project-detail">
@@ -156,6 +161,12 @@ const related = (await getCollection('projects'))
         </section>
       )
     }
+    <section class="review page-shell" aria-labelledby="review-title">
+      <div>
+        <p class="eyebrow">Engineering check</p><h2 id="review-title">{review.question}</h2>
+      </div>
+      <div><p>{review.check}</p><a href={checkUrl}>{review.label} →</a></div>
+    </section>
     <ArchitectureMap slug={project.id} />
     <section class="project-visual page-shell" aria-label="System overview">
       <ArchitectureDiagram projectId={project.id} />
@@ -185,6 +196,31 @@ const related = (await getCollection('projects'))
 </BaseLayout>
 
 <style>
+  .review {
+    margin-block: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 2rem;
+    padding-block: 2rem;
+    border-block: 1px solid var(--color-border);
+  }
+  .review h2 {
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    margin: 0.5rem 0;
+    line-height: 1.18;
+    letter-spacing: -0.035em;
+  }
+  .review p {
+    line-height: 1.65;
+    margin: 0 0 0.7rem;
+  }
+  @media (max-width: 720px) {
+    .review {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+
   .project-capture {
     margin: 0;
   }

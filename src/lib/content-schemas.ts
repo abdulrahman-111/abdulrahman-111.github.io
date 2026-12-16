@@ -74,7 +74,7 @@ export const certificationSchema = z.object({
   expires: z.coerce.date().optional(),
   category: z.enum(certificationCategories),
   verificationUrl: z.string().url().optional(),
-  previewPath: z.string().trim().min(1),
+  previewPath: z.string().trim().min(1).optional(),
   featured: z.boolean(),
   skills: z.array(z.string().trim().min(1)).min(1),
 });

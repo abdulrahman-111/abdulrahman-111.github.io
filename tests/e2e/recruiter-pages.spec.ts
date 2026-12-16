@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 const pages = [
-  ['/', 'Abdulrahman Gomaa Hassan'],
-  ['/about/', 'Abdulrahman Gomaa Hassan'],
-  ['/certifications/', 'Certifications'],
+  ['/', 'Abdelrahman Gomaa Hassaan'],
+  ['/about/', 'Abdelrahman Gomaa Hassaan'],
+  ['/certifications/', 'Honors & certificates'],
   ['/resume/', 'CV and résumés'],
 ] as const;
 
@@ -29,7 +29,7 @@ test('homepage uses simple narrative sections and preserves primary message', as
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Abdulrahman Gomaa Hassan',
+      name: 'Abdelrahman Gomaa Hassaan',
     }),
   ).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Explore by interest' })).toBeVisible();
