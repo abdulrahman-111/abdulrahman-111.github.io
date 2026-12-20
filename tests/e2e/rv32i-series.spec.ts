@@ -38,3 +38,19 @@ test('the CPU guide and a chapter pass automated accessibility checks', async ({
     expect(results.violations, href).toEqual([]);
   }
 });
+
+test('readers can open the series without visiting a chapter', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const route of [
+    '/',
+    '/blog/',
+    '/blog/category/systems-programming/',
+    '/blog/tag/rv32i-in-logisim/',
+    '/projects/rv32i-minios/',
+  ]) {
+    await page.goto(route);
+    await page.locator('main a[href="/blog/rv32i/"]').first().click({ timeout: 5000 });
+    await expect(page).toHaveURL('/blog/rv32i/');
+    await expect(page.locator('.chapter')).toHaveCount(4);
+  }
+});

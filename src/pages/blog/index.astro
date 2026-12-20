@@ -1,4 +1,5 @@
 ---
+import CpuSeries from '../../components/CpuSeries.astro';
 import { getCollection } from 'astro:content';
 import BlogControls from '../../components/BlogControls.astro';
 import ContactCta from '../../components/ContactCta.astro';
@@ -34,6 +35,7 @@ const categoryLabels: Record<string, string> = {
       description="Follow a RISC-V instruction, read a TCP trace or explore projects in Linux, DevOps and applied AI."
     />
 
+    <CpuSeries />
     <details class="blog-filters">
       <summary>Browse categories & tags</summary>
       <nav aria-label="Filter articles">

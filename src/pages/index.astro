@@ -1,4 +1,5 @@
 ---
+import CpuSeries from '../components/CpuSeries.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Activity from '../components/Activity.astro';
@@ -28,7 +29,14 @@ const selected = [
   ],
 ] as const;
 const allPosts = getPublishedEntries(await getCollection('blog'), import.meta.env.PROD);
-const posts = allPosts.slice(0, 3);
+const categories = new Set<string>();
+const posts = allPosts
+  .filter((post) => {
+    if (post.id.startsWith('rv32i-') || categories.has(post.data.category)) return false;
+    categories.add(post.data.category);
+    return true;
+  })
+  .slice(0, 3);
 ---
 
 <BaseLayout title={site.name + ' — ' + site.role} description={site.description}>
@@ -211,6 +219,7 @@ const posts = allPosts.slice(0, 3);
       <p class="eyebrow">Writing</p><div class="line">
         <h2>Engineering notes</h2><a href="/blog/">All articles →</a>
       </div>
+      <CpuSeries />
       {
         posts.map((post) => (
           <div class="note">
