@@ -1,0 +1,269 @@
+---
+title: 'When TCP stops moving, look at the ACKs'
+description: 'How duplicate ACKs, selective acknowledgments and zero-window probes distinguish packet loss from a stalled reader.'
+published: 2026-12-20
+category: networking
+tags: [TCP Field Notes, TCP, Wireshark, Flow control]
+draft: false
+---
+
+In one trace, the receiver kept asking for byte 1,900,541 while accepting later data. In another, it kept asking for byte 49,153 and refused to accept even one more byte. Both transfers stalled. The first needed a missing range repaired. The second needed a Python process to wake up.
+
+The difference matters when debugging a slow service. A retransmission counter can point you toward the network while a slow consumer is holding up the sender. A throughput graph can show exactly when progress stopped and still leave the cause unresolved.
+
+I ran two experiments on the Windows loopback interface. In one, I changed the probability of packet loss and added delay. In the other, I left the network alone and changed when the receiving application called `recv()`.
+
+## First experiment — change the delivery conditions
+
+I ran iPerf3 for 30 seconds, three times per condition. Both endpoints used `127.0.0.1`. I assigned a distinct client port to each test so Clumsy could intercept the data connection without also impairing iPerf3's control connection or the returning ACKs.
+
+Here is the command for run C1, with the server already listening on 5201.
+
+```powershell
+iperf3.exe -c 127.0.0.1 -p 5201 --cport 42007 -t 30 -i 1 -J
+```
+
+The Clumsy filter applied to the outbound loopback direction.
+
+```text
+outbound and loopback and ip and tcp and tcp.DstPort == 5201 and tcp.SrcPort >= 42001 and tcp.SrcPort <= 42099
+```
+
+I tested interception separately before collecting the runs. Median delivery time went from 0.052 ms to 125.119 ms with lag enabled, then back to 0.209 ms. A 100% drop test timed out and recovered after I disabled it. That established that the filter could affect the intended traffic.
+
+| Group | Configured condition   | Mean receiver rate | Reduction from A | Wireshark flags/run | Flags/delivered GiB |
+| ----- | ---------------------- | -----------------: | ---------------: | ------------------: | ------------------: |
+| A     | Baseline               |   19,957.66 Mbit/s |               0% |                   0 |                   0 |
+| B     | 1% drop                |    1,871.91 Mbit/s |           90.62% |            1,862.00 |               284.7 |
+| C     | 5% drop                |      274.37 Mbit/s |           98.63% |            1,353.67 |             1,412.3 |
+| D     | 5% drop and 100 ms lag |        8.05 Mbit/s |           99.96% |               14.33 |               509.8 |
+
+_D1–D3 logs record the intended settings. I recreated the settings screenshot later, so it cannot independently confirm the live controls during those runs._
+
+<figure>
+  <a href="/blog/tcp-field-notes/rate-loss.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/rate-loss.png"
+      alt="Comparison chart of receiver throughput and percentage reduction across groups A through D"
+      width="1485"
+      height="219"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The rate panel uses a logarithmic scale. The reduction panel is linear. Each receiver mean gives
+    the three runs equal weight.
+  </figcaption>
+</figure>
+
+The surprising column was the fourth numeric one. At 5% configured loss, there were almost five times as many flagged frames per delivered GiB as at 1%. Yet the raw count per run **fell**.
+
+<figure>
+  <a href="/blog/tcp-field-notes/flags.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/flags.png"
+      alt="Retransmission flags per trial compared with flags per delivered GiB"
+      width="1485"
+      height="219"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    B leads in absolute counts. C leads after normalization by delivery volume.
+  </figcaption>
+</figure>
+
+The three B runs delivered about 21.07 GB. The C runs delivered only 3.09 GB. With fixed-duration tests, a slower sender has fewer opportunities to transmit anything, including repeated data. I divided each group's total flagged frames by its total delivered bytes in GiB. That ratio describes the recovery activity visible per unit of useful delivery. It cannot estimate the actual drop probability.
+
+The Windows iPerf3 build omitted the sender retransmission counter in all twelve JSON logs. I counted each Wireshark frame matching the following filter once, changing the source port for each run.
+
+```text
+tcp.srcport == 42007 && tcp.len > 0 && (tcp.analysis.retransmission || tcp.analysis.fast_retransmission || tcp.analysis.spurious_retransmission)
+```
+
+That distinction matters. A packet may be visible at the local capture point before Clumsy drops it. Wireshark also infers retransmissions from the packets it can see. I wanted to know what the **receiver** had actually acknowledged.
+
+## Anatomy of a 65,495-byte gap
+
+<figure>
+  <a href="/blog/tcp-field-notes/g307.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/g307.png"
+      alt="Wireshark throughput for C1 showing dips and subsequent recovery"
+      width="1514"
+      height="660"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    C1 averaged 290.36 Mbit/s. The rate falls close to zero near eight seconds. The graph alone
+    cannot identify which sequence ranges were missing.
+  </figcaption>
+</figure>
+
+The most informative sequence in C1 was only ten frames long. Frame 95 ended at byte 1,900,540. The next observed data in frame 97 started at 1,966,036. The receiver's cumulative ACK stayed at 1,900,541.
+
+<figure>
+  <a href="/blog/tcp-field-notes/sack.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/sack.png"
+      alt="C1 frames 95 through 104 with the three duplicate ACKs and final ACK annotated"
+      width="1485"
+      height="345"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Read down the acknowledgment column. The same number means something different once you inspect
+    the SACK blocks.
+  </figcaption>
+</figure>
+
+The receiver used selective acknowledgment to describe the bytes it had buffered above the gap. A SACK block includes its left edge and excludes its right edge.
+
+| ACK frame | Cumulative ACK | SACK left edge | SACK right edge | Buffered above gap |
+| --------- | -------------: | -------------: | --------------: | -----------------: |
+| 98        |      1,900,541 |      1,966,036 |       1,966,118 |               82 B |
+| 100       |      1,900,541 |      1,966,036 |       2,031,613 |           65,577 B |
+| 102       |      1,900,541 |      1,966,036 |       2,097,108 |          131,072 B |
+
+The SACK right edge grew twice while the ACK stayed fixed. Later data was arriving, but the application could not receive a contiguous stream beyond the hole.
+
+Frame 103 supplied the missing 65,495 bytes, 80 µs after the third duplicate ACK. Frame 104 then advanced the cumulative ACK by **196,567 bytes**.
+
+```text
+Missing range       1,966,036 − 1,900,541 =  65,495 bytes
+Buffered range      2,097,108 − 1,966,036 = 131,072 bytes
+Cumulative advance  2,097,108 − 1,900,541 = 196,567 bytes
+```
+
+The repair unlocked twice its own size in previously buffered data. The 80 µs measures the delay from the third duplicate ACK to the repair. The missing original was absent from this trace, so I could not measure its transmission-to-retransmission delay.
+
+## A repeated sequence range can be misleading
+
+Elsewhere in C1 I found two copies of the same 65,495-byte range. Frames 40059 and 40065 were 213 µs apart.
+
+<figure>
+  <a href="/blog/tcp-field-notes/repeat.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/repeat.png"
+      alt="Original and repeated C1 segments with a covering ACK before the repeat"
+      width="1485"
+      height="219"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>The important packet is frame 40064, between the two marked copies.</figcaption>
+</figure>
+
+Both copies started at Seq 907,345,917. The exclusive right edge was 907,411,412. Frame 40064 had already acknowledged 907,411,494, another 82 bytes beyond that edge. Wireshark classified the second copy as spurious. The capture shows a repeat of already acknowledged bytes. It cannot tell me exactly when the sender processed that ACK.
+
+I also found a reason to be careful with RTT. D1's median ACK RTT was just 0.042 ms despite the configured 100 ms delay. Its mean was 13.429 ms, and only 41 of 513 measured samples reached 100 ms. A capture after interception may miss some of the injected delay. Delayed ACKs, retransmissions and ambiguous matching change which samples are available. Treating that median as a measurement of the configured lag would be a mistake.
+
+## Second experiment — stop reading for five seconds
+
+I disabled Clumsy and switched to Python TCP sockets on port 9000. The supplied sender made 160 blocking calls of 65,536 bytes each. The receiver delivered exactly 10 MiB in every run. Both socket buffers were configured at 16 KiB.
+
+| Reader                           | Receiver time |             Rate | Longest send() | Calls ≥100 ms |
+| -------------------------------- | ------------: | ---------------: | -------------: | ------------: |
+| Continuous reads                 |    0.034482 s | 2,432.757 Mbit/s |       15.98 ms |             0 |
+| 4 KiB read, then 10 ms sleep     |   26.931715 s |     3.115 Mbit/s |      171.44 ms |           158 |
+| Five-second pause before reading |    5.041280 s |    16.640 Mbit/s |    5,000.95 ms |             1 |
+
+<figure>
+  <a href="/blog/tcp-field-notes/blocking.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/blocking.png"
+      alt="Longest blocking send duration beside the number of calls exceeding the 100 ms threshold"
+      width="1485"
+      height="183"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Here A, B and C mean continuous, slow and paused readers. The longest-call scale is logarithmic.
+    The count scale is linear.
+  </figcaption>
+</figure>
+
+The slow reader needed sixteen reads to consume one 64 KiB write. Sixteen nominal sleeps total 160 ms. The measured median call took 168.71 ms. The nominal rate ceiling from those sleeps alone was `4096 × 8 / 0.010 = 3.2768 Mbit/s`, close to the observed 3.115 Mbit/s.
+
+The paused reader exposed a problem with tail summaries. Its 95th percentile send time was **0.1727 ms**. Its second call took **5,000.95 ms**. One long stall in 160 calls barely affected the percentile, yet it dominated the transfer.
+
+<figure>
+  <a href="/blog/tcp-field-notes/g403.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/g403.png"
+      alt="Paused receiver time-sequence graph with a five-second plateau"
+      width="1514"
+      height="661"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The first 49,152 bytes entered the stream quickly. The remaining data moved after the
+    application started reading.
+  </figcaption>
+</figure>
+
+## The ACK that changed nothing except the window
+
+In the paused run, I filtered `frame.number >= 4 && frame.number <= 19`. The receiver was the endpoint sending from port 9000.
+
+<figure>
+  <a href="/blog/tcp-field-notes/probes.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/probes.png"
+      alt="Zero advertisement, four persist probes and the reopening window update in the paused transfer"
+      width="1485"
+      height="462"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Read the window in the receiver-to-sender direction. A probe in the other direction advertises
+    the probing endpoint's own receive capacity.
+  </figcaption>
+</figure>
+
+- **Frame 9, 0.000499 s.** The receiver advertised Win 0 at Ack 49,153.
+- **Frames 10–17.** Four one-byte probes elicited the same ACK and zero window. Successive probe intervals grew from about 608 ms to 1.203 s and 2.403 s.
+- **Frame 18, 5.001298 s.** The ACK remained 49,153. The window reopened to 16,384 bytes.
+- **Frame 19, 5.001330 s.** Data resumed 32 µs later.
+
+<figure>
+  <a href="/blog/tcp-field-notes/g406.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/g406.png"
+      alt="Wireshark receive-window graph for the paused application"
+      width="1514"
+      height="661"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The first closed interval lasted 5,000.799 ms. A packet-weighted mean window of 16,232 bytes
+    hides how long the receiver spent closed.
+  </figcaption>
+</figure>
+
+That last observation changed how I summarize traces. ACKs arrive frequently during an active transfer and sparsely during a stall. An arithmetic mean over packets gives the busy period most of the weight. For an application that waits five seconds, duration at zero is more informative.
+
+**My diagnostic rule now starts with the packet immediately before progress resumes.** If the ACK leaps across a range already reported by SACK, look for a repaired gap. If the ACK stays fixed and the advertised window grows, check when the application drained its socket.
+
+Flow control protects the receiver's available space. Congestion control limits how much traffic the sender puts into the network. Both can constrain outstanding data, but only the advertised receive window is in the TCP header. I cannot recover the sender's congestion window or identify its exact algorithm from the slope of a sequence graph.
+
+_Earlier — [Two clocks for one transfer](/blog/tcp-field-notes-01-two-clocks/) · Next — [Matching packets across IPv4 fragmentation and NAT](/blog/tcp-field-notes-03-packet-identity/)._
+
+**Protocol references** · [Selective acknowledgment, RFC 2018](https://www.rfc-editor.org/rfc/rfc2018) · [TCP congestion control, RFC 5681](https://www.rfc-editor.org/rfc/rfc5681) · [Zero-window probing, RFC 9293 §3.8.6.1](https://www.rfc-editor.org/rfc/rfc9293#section-3.8.6.1)
+
+_I captured the traffic on my own Windows loopback interface. The socket tests used the sender and receiver supplied for CSE 332 at Egypt University of Informatics._

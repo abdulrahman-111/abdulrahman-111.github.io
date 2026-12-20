@@ -42,8 +42,8 @@ test('hackathon article and ongoing miniOS have accurate status and navigation',
 }) => {
   await page.goto('/');
   await page
-    .getByRole('heading', { name: 'From CityFix to First Place: Our SolveThe17 2.0 Journey' })
-    .getByRole('link')
+    .locator('.distinctions')
+    .getByRole('link', { name: /SolveThe17/ })
     .click();
   await expect(page.locator('main')).toContainText('first place at SolveThe17 2.0');
   await page.getByRole('link', { name: 'Explore the CityFix / CityCycle case study' }).click();

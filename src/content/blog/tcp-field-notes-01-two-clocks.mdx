@@ -1,0 +1,206 @@
+---
+title: 'How the same 100 MiB transfer measured 829 Mbit/s and 21.74 Gbit/s'
+description: 'Why iPerf3 and Wireshark reported different rates for exactly 104,857,600 bytes on Windows loopback.'
+published: 2026-12-20
+category: networking
+tags: [TCP Field Notes, TCP, Wireshark, iPerf3]
+draft: false
+---
+
+The first number came from iPerf3. I calculated the second from a Wireshark capture of the same run. Both calculations used exactly 104,857,600 bytes. One was 26 times faster.
+
+I could have explained a small discrepancy with protocol overhead. A factor of 26 sent me back to the packet timestamps.
+
+<figure>
+  <a href="/blog/tcp-field-notes/g204.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/g204.png"
+      alt="Wireshark Stevens graph showing a steep rise to 100 MiB followed by a long plateau"
+      width="1514"
+      height="661"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The horizontal axis is the clue. Almost all the sequence-number progress happens near the left
+    edge of the graph.
+  </figcaption>
+</figure>
+
+I ran both endpoints on Windows 11 using iPerf3 3.22.1 and captured the Npcap loopback interface with Wireshark 4.4.9. The address on both sides was `127.0.0.1`. I disabled packet impairment for these tests. My first task was to prove exactly which bytes belonged in the calculation.
+
+## Find the connection that carries the test
+
+I started with a smaller transfer so I could follow it from SYN to FIN. I launched the server in one terminal, started a fresh loopback capture, then ran the client in a second terminal.
+
+```powershell
+iperf3.exe -s -p 5201
+```
+
+```powershell
+iperf3.exe -c 127.0.0.1 -p 5201 -n 1M
+```
+
+In my handshake trace, the first SYN went to port 5201. Following it would have taken me through the **control connection**. The client opened that connection from port 58663 to coordinate the test. The bulk transfer used a second connection from port 58664.
+
+The capture filter `tcp port 5201 and host 127.0.0.1` kept both connections. I used **Statistics → Conversations → TCP** to compare their byte totals, then isolated the data connection with the display filter `tcp.stream == 1`. Stream numbers and client ports belong to a particular capture. Check them again after each run.
+
+<figure>
+<a href="/blog/tcp-field-notes/handshake.png" data-image-viewer><img src="/blog/tcp-field-notes/handshake.png" alt="Original handshake diagram with the three TCP segments, directions, relative numbers and MSS" width="1485" height="468" loading="lazy" decoding="async" /></a>
+
+</figure>
+
+<figure>
+  <a href="/blog/tcp-field-notes/syn-ack.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/syn-ack.png"
+      alt="Wireshark TCP header rows annotated with frames 14, 15 and 16"
+      width="1485"
+      height="198"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The ports reverse in frame 15. The two ACK values of 1 refer to different sequence spaces.
+  </figcaption>
+</figure>
+
+Each endpoint chooses an initial sequence number. Wireshark displays each SYN at relative sequence zero. A SYN consumes one position, so the server acknowledges the client with 1. The client independently acknowledges the server with 1.
+
+There was another detail worth checking before counting bytes. The SYNs advertised a maximum segment size of 65,495 bytes and a window scale shift of 8. The SYN window fields themselves are unscaled. In frame 16, the raw window of 255 represents `255 × 256 = 65,280` bytes. That scale applies to windows advertised by that endpoint. It has no role in multiplying the payload length.
+
+## Why the first test byte was number 38
+
+Frame 17 carried a 37-byte iPerf3 cookie on the data connection. It started at Seq 1. Frame 18 acknowledged 38. Summing every client TCP payload on that connection would already put my application counter 37 bytes ahead.
+
+For consecutive in-order data segments without SYN or FIN, I used the half-open interval `[Seq, Seq + Len)`. The right edge is the next expected sequence number.
+
+| Data frame |   Start | TCP bytes | Right edge | ACK frame | ACK value |
+| ---------- | ------: | --------: | ---------: | --------: | --------: |
+| 23         |      38 |    65,280 |     65,318 |        24 |    65,318 |
+| 25         |  65,318 |    65,280 |    130,598 |        26 |   130,598 |
+| 27         | 130,598 |       512 |    131,110 |        28 |   131,110 |
+| 29         | 131,110 |    65,495 |    196,605 |        30 |   196,605 |
+| 31         | 196,605 |    65,495 |    262,100 |        33 |   327,421 |
+| 32         | 262,100 |    65,321 |    327,421 |        33 |   327,421 |
+
+<figure>
+  <a href="/blog/tcp-field-notes/cumulative-ack.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/cumulative-ack.png"
+      alt="Annotated packet list showing two data segments followed by the cumulative ACK in frame 33"
+      width="1485"
+      height="243"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Frame 33 advances the ACK by 130,816 bytes. That is exactly 65,495 plus 65,321.
+  </figcaption>
+</figure>
+
+I used the end of the connection as a cross-check. Frame 56 acknowledged 1,048,614. Subtract the SYN position and the cookie and the result is exactly 1 MiB. The client FIN later consumed one more position. Pure ACKs carried no payload and consumed none.
+
+Even a clean trace offers several different byte counts. Frame 23 was 65,324 bytes long. Four bytes of loopback framing and two 20-byte headers leave 65,280 TCP payload bytes. Those large local segments tell me what Windows exposed at the capture point. They tell me very little about the MTU of an Ethernet path.
+
+## Reconstruct the 100 MiB burst
+
+For the larger test I used `-n 100M -J`. An earlier capture had recorded only part of the traffic, so I repeated the run with a 128-byte snapshot length to reduce disk writes. This retained the headers I needed to calculate TCP lengths while discarding most payload contents. The size of that capture file is useless as an application byte counter.
+
+In run `P100M-1-R1` I selected the client direction with this Wireshark display filter.
+
+```text
+tcp.srcport == 65305 && tcp.len > 0
+```
+
+Frame 29 was the cookie. The first test segment was frame 35 at 5.898853 seconds. The last was frame 3236 at 5.937447 seconds. The test payload lengths summed to 104,857,600 bytes. With retransmissions, I would first have to merge overlapping sequence ranges to avoid counting repeated bytes.
+
+| Measurement                         |   Interval | Calculation                   |          Rate |
+| ----------------------------------- | ---------: | ----------------------------- | ------------: |
+| iPerf3 receiver                     | 1.011549 s | 838,860,800 bits / 1.011549 s | 829.28 Mbit/s |
+| First to last observed test segment | 0.038594 s | 838,860,800 bits / 0.038594 s |  21.74 Gbit/s |
+
+The timestamp span between the first and last packets is an estimate of burst activity. It excludes time before the first observation and after the last. The receiver summary measures the application's test interval. The difference is **972.955 ms**. Neither trace nor summary tells me how to allocate that entire difference among buffering, scheduling and test completion.
+
+I tried changing one more variable. With `-n 10M` and the default reporting interval, the receiver recorded 1.019007 s and 82.321 Mbit/s. With `-n 10M -i 0.1`, it recorded 0.114494 s and 732.668 Mbit/s. Both logs contained one interval. The shorter reporting setting coincided with much earlier completion. A single pair cannot establish a causal mechanism.
+
+## What happens if the clock sets the workload?
+
+I switched from a byte target to a duration. For the ten-second run I used `iperf3.exe -c 127.0.0.1 -p 5201 -t 10 -J`.
+
+| Target | Bytes received | Receiver mean | Sender interval range, max minus min |
+| ------ | -------------: | ------------: | -----------------------------------: |
+| 5 s    | 13,501,857,792 |  21.56 Gbit/s |                        790.73 Mbit/s |
+| 10 s   | 24,312,545,280 |  19.43 Gbit/s |                      6,053.06 Mbit/s |
+| 20 s   | 43,019,010,048 |  17.20 Gbit/s |                      6,188.05 Mbit/s |
+
+<figure>
+  <a href="/blog/tcp-field-notes/g201.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/g201.png"
+      alt="Original ten-second throughput plot for port 52344 toward 5201"
+      width="1514"
+      height="660"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The moving average drops around 4.5 seconds. The one-second sender rates ranged from 16.81 to
+    22.86 Gbit/s.
+  </figcaption>
+</figure>
+
+My first version of this plot was a flat line at zero. I had selected traffic from 5201 back to 52344. Most packets in that direction were pure ACKs. **Switch Direction** exposed the data stream.
+
+<figure>
+  <a href="/blog/tcp-field-notes/g203.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/g203.png"
+      alt="Wireshark time-sequence plot with five wraps during T10"
+      width="1514"
+      height="661"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Five downward resets on one connection. A 32-bit sequence number wraps every 4,294,967,296
+    bytes.
+  </figcaption>
+</figure>
+
+The receiver got 24.31 billion bytes, enough for five complete wraps in this relative plot. The increasing distance between resets after the rate drop reflects slower progress. Treating each reset as a restart would split one healthy test into six imaginary connections.
+
+## What an RTT sample actually measures
+
+For the same run I filtered `tcp.dstport == 52344 && tcp.analysis.ack_rtt` and added `tcp.analysis.acks_frame` and `tcp.analysis.ack_rtt` as columns. I skipped the handshake and cookie ACKs.
+
+<figure>
+  <a href="/blog/tcp-field-notes/ack-rtt.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/ack-rtt.png"
+      alt="ACK timing columns with three measured RTTs marked in microseconds"
+      width="1485"
+      height="396"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Frame 26 acknowledges frame 25 after 46 µs. The time column is in seconds.
+  </figcaption>
+</figure>
+
+My first ten eligible samples totaled 315 µs, giving a mean of **31.5 µs** and a range of 11–46 µs. That is a small sample near the start of one run. ACK scheduling and cumulative acknowledgments influence which packets contribute measurements. A single ACK can cover several segments, as frame 33 did in the earlier trace.
+
+I now write down three things beside a throughput result before interpreting it. Which direction carried the data? Which bytes were counted? Which events started and stopped the clock? In this case, the byte totals agreed to the last byte. The clocks explained the factor of 26.
+
+_Next in the series — [When TCP stops moving](/blog/tcp-field-notes-02-loss-or-backpressure/)._
+
+**Protocol references** · [TCP sequence numbers, RFC 9293 §3.4](https://www.rfc-editor.org/rfc/rfc9293#section-3.4) · [Window scaling, RFC 7323 §2](https://www.rfc-editor.org/rfc/rfc7323#section-2)
+
+_Measurements, diagrams and annotated Wireshark captures from my Windows loopback experiments for CSE 332 at Egypt University of Informatics._

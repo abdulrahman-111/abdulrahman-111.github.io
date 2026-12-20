@@ -4,6 +4,7 @@ export const blogCategories = [
   'devops',
   'ml-systems',
   'systems-programming',
+  'networking',
   'project-stories',
 ] as const;
 export const certificationCategories = [

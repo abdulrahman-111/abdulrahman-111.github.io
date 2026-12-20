@@ -21,10 +21,17 @@ interface Props {
 }
 
 const { post, headings, readingTime, relatedPosts, neighbors } = Astro.props;
+const tcpParts = [
+  { slug: 'tcp-field-notes-01-two-clocks', label: 'Two clocks' },
+  { slug: 'tcp-field-notes-02-loss-or-backpressure', label: 'Loss or backpressure' },
+  { slug: 'tcp-field-notes-03-packet-identity', label: 'Packet identity' },
+];
+const part = tcpParts.findIndex((item) => item.slug === post.id);
 const categoryLabels: Record<string, string> = {
   devops: 'DevOps',
   'ml-systems': 'ML Systems',
   'systems-programming': 'Systems Programming',
+  networking: 'Networking',
   'project-stories': 'Project Stories',
 };
 const categoryLabel = categoryLabels[post.data.category] ?? post.data.category;
@@ -87,6 +94,26 @@ const articleData = {
         <TableOfContents headings={headings} />
       </aside>
       <div class="article-prose">
+        {
+          part >= 0 && (
+            <nav class="tcp-series" aria-label="TCP Field Notes">
+              <a href="/blog/tag/tcp-field-notes/">TCP Field Notes · Part {part + 1} of 3</a>
+              <ol>
+                {tcpParts.map((item, i) => (
+                  <li>
+                    <a
+                      href={'/blog/' + item.slug + '/'}
+                      aria-current={part === i ? 'page' : undefined}
+                    >
+                      {i + 1}. {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              <small>Select any figure to enlarge it.</small>
+            </nav>
+          )
+        }
         <slot />
         <AuthorCard />
         <a
@@ -150,6 +177,43 @@ const articleData = {
 </BaseLayout>
 
 <style>
+  .tcp-series {
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-surface);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin-bottom: 1.6rem;
+  }
+  .tcp-series > a {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .tcp-series ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    list-style: none;
+    margin: 0.65rem 0;
+    padding: 0;
+  }
+  .tcp-series li {
+    font-size: 0.94rem;
+  }
+  .tcp-series [aria-current] {
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .tcp-series small {
+    color: var(--color-text-muted);
+  }
+  .article-prose :global(figure a[data-image-viewer]) {
+    cursor: zoom-in;
+    display: block;
+    background: white;
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+
   .article-shell {
     padding-block: var(--space-6);
   }

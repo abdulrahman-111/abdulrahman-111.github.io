@@ -30,6 +30,24 @@ const approvedProjects = [
 
 const approvedArticles = [
   {
+    id: 'tcp-field-notes-01-two-clocks',
+    title: 'How the same 100 MiB transfer measured 829 Mbit/s and 21.74 Gbit/s',
+    published: '2026-12-20',
+    sourceUrl: undefined,
+  },
+  {
+    id: 'tcp-field-notes-02-loss-or-backpressure',
+    title: 'When TCP stops moving, look at the ACKs',
+    published: '2026-12-20',
+    sourceUrl: undefined,
+  },
+  {
+    id: 'tcp-field-notes-03-packet-identity',
+    title: 'Following a packet when its address changes or it splits in two',
+    published: '2026-12-20',
+    sourceUrl: undefined,
+  },
+  {
     id: 'scheduling-toward-a-minios',
     title: 'Scheduling toward a miniOS: a development journal',
     published: '2026-12-13',

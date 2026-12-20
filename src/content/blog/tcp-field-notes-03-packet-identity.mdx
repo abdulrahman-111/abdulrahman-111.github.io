@@ -1,0 +1,290 @@
+---
+title: 'Following a packet when its address changes or it splits in two'
+description: 'Matching IPv4 fragments and TCP byte ranges across a NAT gateway when two capture clocks disagree.'
+published: 2026-12-20
+category: networking
+tags: [TCP Field Notes, TCP, Wireshark, NAT, IPv4]
+draft: false
+---
+
+On the ISP side of a NAT gateway, I found two TCP segments with the same source, destination, sequence number, acknowledgment number, payload length and TCP checksum. Both looked like a match for the response in my home-side capture.
+
+Choosing the closest timestamp would have been a poor way to break the tie. The clocks were far enough apart that the response seemed to reach the private host **before** it arrived at the gateway.
+
+I worked through this problem using three instructor-supplied packet captures from my networking course. One contains a fragmented ICMP request. The other two observe a TCP connection on opposite sides of a NAT device. In each case, I had to decide which fields could identify the traffic and which ones I should expect to change.
+
+## First, reconstruct a datagram from two frames
+
+In `ipv4frags.pcap` I started with this display filter.
+
+```text
+ip.flags.mf == 1 || ip.frag_offset > 0
+```
+
+The first clause catches fragments that declare more data to come. The second catches a final fragment with a nonzero offset, even though its More Fragments flag is clear. Filtering only for MF would have hidden the very packet that tells me where the original payload ends.
+
+<figure>
+  <a href="/blog/tcp-field-notes/fragments.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/fragments.png"
+      alt="Wireshark fragment comparison with MF set in frame 1 and clear in frame 2"
+      width="1485"
+      height="120"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Both fragments travel from 2.1.1.2 to 2.1.1.1, carry protocol 1 (ICMP) and share IPv4
+    identification 0xb5d0.
+  </figcaption>
+</figure>
+
+I grouped the fragments by source address, destination address, upper-layer protocol and identification. A 16-bit identification value can recur, so I would also restrict the time window in a long capture. Here the frames arrived just 65 µs apart.
+
+| IPv4 field          |  Frame 1 |      Frame 2 |
+| ------------------- | -------: | -----------: |
+| Total length        |    996 B |        452 B |
+| IHL in 32-bit words |        5 |            5 |
+| Header length       |     20 B |         20 B |
+| DF / MF             |    0 / 1 |        0 / 0 |
+| Encoded offset      |        0 |          122 |
+| Payload length      |    976 B |        432 B |
+| Payload interval    | [0, 976) | [976, 1,408) |
+
+The IPv4 offset is measured in groups of eight bytes. That allows a 13-bit field to address positions across the IPv4 datagram size range. A nonfinal fragment therefore needs a payload length divisible by eight. The first one carries exactly 122 groups.
+
+The packet list showed 122 and the expanded detail showed 976. Those are two representations of the same position.
+
+```text
+Frame 1 payload     996 − 20 = 976 bytes
+Frame 2 payload     452 − 20 = 432 bytes
+Frame 2 begins      122 × 8  = 976
+Final right edge    976 + 432 = 1,408
+Original IP length  20 + 1,408 = 1,428 bytes
+```
+
+<figure>
+  <a href="/blog/tcp-field-notes/reassembly.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/reassembly.png"
+      alt="Original fragmentation diagram showing the header, byte ranges, MF flags and reconstructed datagram"
+      width="1485"
+      height="558"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The two intervals meet at byte 976. Each fragment has its own header. The reconstructed datagram
+    needs only one.
+  </figcaption>
+</figure>
+
+MF zero tells the receiver where this fragmented payload ends. It cannot establish by itself that every earlier byte arrived. The receiver needs complete coverage from zero to the final right edge. If a range never arrives, the incomplete reassembly eventually expires.
+
+<figure>
+  <a href="/blog/tcp-field-notes/reassembled.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/reassembled.png"
+      alt="Wireshark reassembly tree showing the two contributing frames and the 1,408-byte IPv4 payload"
+      width="1485"
+      height="207"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Wireshark independently reports the same length. The 1,408 bytes include the ICMP header.
+  </figcaption>
+</figure>
+
+Adding the two observed IPv4 lengths gives 1,448 bytes. The extra 20 bytes are the second IPv4 header. Frame 3 is an echo reply with the endpoints reversed and ID `0x83f6`. It is a separate datagram.
+
+## Can I infer the MTU?
+
+Only with a stated assumption. Suppose a router filled the first fragment with the largest aligned payload it could send and the header occupied 20 bytes.
+
+```text
+8 × floor((MTU − 20) / 8) = 976
+996 ≤ MTU ≤ 1,003 bytes
+```
+
+An MTU of 1,004 bytes would allow a 984-byte aligned payload. So would any larger MTU up to the next alignment boundary. The observed 996-byte fragment is consistent with an MTU of 1,000, but the capture cannot distinguish that value from the other candidates under this assumption.
+
+The bound describes the link that produced this split under that packing rule. A different capture point might see the intact request before fragmentation or a reassembled view after processing. Host offloading can also change what is visible. The reverse-direction reply does not settle the forward path MTU.
+
+## Next, follow one TCP connection through NAT
+
+I opened `NAT_home_side.pcap` and `NAT_ISP_side.pcap` separately. I use **H** for home frames and **I** for ISP frames. I selected `tcp.stream == 0` in each, then checked the handshake and byte ranges. Stream indices are local to each file.
+
+<figure>
+  <a href="/blog/tcp-field-notes/nat.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/nat.png"
+      alt="Diagram of the private host, gateway, server and capture positions with forward and reverse address mappings"
+      width="1485"
+      height="462"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    TCP port 4330 survives this translation. The public address replaces the private client address
+    on the outbound leg.
+  </figcaption>
+</figure>
+
+| Endpoint          | Address and TCP port |
+| ----------------- | -------------------- |
+| Private client    | 192.168.1.100:4330   |
+| Translated client | 71.192.34.104:4330   |
+| Server            | 74.125.91.113:80     |
+
+<figure>
+  <a href="/blog/tcp-field-notes/home.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/home.png"
+      alt="Home-side packet list with the request and corresponding reply labeled"
+      width="1485"
+      height="198"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>Home frames 4–7 and 10–12. The request starts in H7. The response is H11.</figcaption>
+</figure>
+
+<figure>
+  <a href="/blog/tcp-field-notes/isp.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/isp.png"
+      alt="ISP-side packet list showing the public source and the earlier frame number for the reply"
+      width="1485"
+      height="198"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    ISP frames 4–10. I7 carries the request and I9 carries the response. Frame numbers diverge
+    because the captures include different traffic.
+  </figcaption>
+</figure>
+
+The handshake provided a starting point. Both client SYNs used raw Seq 952809727. Both server SYN-ACKs used raw Seq 2709749795. Each SYN consumed one sequence position. The request should therefore start at 952809728 and acknowledge 2709749796.
+
+<figure>
+  <a href="/blog/tcp-field-notes/raw-home.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/raw-home.png"
+      alt="Home request TCP details showing absolute sequence and acknowledgment numbers"
+      width="1485"
+      height="258"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>H7, before translation.</figcaption>
+</figure>
+
+<figure>
+  <a href="/blog/tcp-field-notes/raw-isp.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/raw-isp.png"
+      alt="ISP request with the same absolute sequence and acknowledgment values"
+      width="1485"
+      height="258"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    I7, after translation. Relative Seq 1 is common across new connections. This pair of absolute
+    numbers is much more selective.
+  </figcaption>
+</figure>
+
+The request contained 981 bytes. The response carried 799 bytes. I used those lengths to predict the next ACK in each direction before checking the packet list.
+
+| Event           | Home | ISP | Relative Seq | Relative ACK | Payload |
+| --------------- | ---: | --: | -----------: | -----------: | ------: |
+| SYN             |    4 |   4 |            0 |            — |       0 |
+| SYN-ACK         |    5 |   5 |            0 |            1 |       0 |
+| Handshake ACK   |    6 |   6 |            1 |            1 |       0 |
+| Client request  |    7 |   7 |            1 |            1 |     981 |
+| Server ACK      |   10 |   8 |            1 |          982 |       0 |
+| Server response |   11 |   9 |            1 |          982 |     799 |
+| Client ACK      |   12 |  10 |          982 |          800 |       0 |
+
+The gateway rewrote the client address without changing the TCP byte stream. For replies, it used the connection mapping to translate the destination back to the private endpoint. Port address translation can also change a transport port so multiple flows can share a public address. The preserved port here tells me what happened to **this flow**. It cannot establish the gateway's allocation policy for other clients.
+
+## Breaking the tie between I9 and I11
+
+Both ISP candidates carried 799 bytes at raw Seq 2709749796 with Ack 952810709. Both had TCP checksum `0xffe3`. Their IPv4 identification fields differed.
+
+<figure>
+  <a href="/blog/tcp-field-notes/external.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/external.png"
+      alt="ISP frame 9 showing ID 0x6353 and destination 71.192.34.104"
+      width="1485"
+      height="327"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>I9, before the inbound destination rewrite.</figcaption>
+</figure>
+
+<figure>
+  <a href="/blog/tcp-field-notes/internal.png" data-image-viewer>
+    <img
+      src="/blog/tcp-field-notes/internal.png"
+      alt="Home frame 11 showing ID 0x6353 and destination 192.168.1.100"
+      width="1485"
+      height="327"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>H11, after the rewrite.</figcaption>
+</figure>
+
+H11 and I9 share ID `0x6353`. I11 carries `0x6354`. More importantly, I10 already acknowledges the response before I11 appears. I9 is the earlier copy consistent with the home-side exchange. I used the ID as corroboration because this gateway preserved it in the matched packets. Another device might rewrite it.
+
+| Field         | Request H7 → I7         | Response I9 → H11       |
+| ------------- | ----------------------- | ----------------------- |
+| TTL           | 128 → 127               | 52 → 51                 |
+| IPv4 checksum | ec91 → 4576             | 1028 → b943             |
+| TCP checksum  | 6bea → bcb3             | ffe3 → a7ff             |
+| TCP ports     | 4330 → 80 on both sides | 80 → 4330 on both sides |
+
+Forwarding decrements TTL. Address translation changes an IPv4 address. Both changes affect the IPv4 header checksum. The TCP checksum also covers a pseudo-header containing the IP addresses, so an address change matters even when the TCP payload and ports are identical. H7 shows a partial checksum consistent with offloading. I would avoid attributing the entire observed checksum difference to NAT alone.
+
+## The impossible negative delay
+
+I subtracted the home timestamp from the ISP timestamp in both directions.
+
+| Pair     | Home epoch seconds | ISP epoch seconds | ISP minus home |
+| -------- | -----------------: | ----------------: | -------------: |
+| H7 / I7  |  1253479381.477175 | 1253479381.898954 |    +421.779 ms |
+| H11 / I9 |  1253479381.543197 | 1253479381.963720 |    +420.523 ms |
+
+For the reply, I9 must precede H11 in travel order. The timestamps appear to say the opposite. I cannot use these clocks directly for one-way delay.
+
+There is still a useful calculation. Measure the request-to-response interval **within each capture**.
+
+- At home, H11 minus H7 gives **66.022 ms**.
+- At the ISP, I9 minus I7 gives **64.766 ms**.
+- The difference is **1.256 ms**.
+
+A constant clock offset cancels in each subtraction. If clock rates are stable over this short exchange, the difference estimates the additional round-trip time between the capture points, including measurement effects. It does not isolate gateway processing or justify dividing by two to assign one-way latency.
+
+That was the most useful result of the exercise for me. Fragment offsets let me reconstruct a datagram even when the frames have different lengths. TCP byte ranges let me match a connection even when an address changes. And when two clocks disagree, an interval measured on each clock can still answer a narrower question.
+
+_Earlier in the series — [Two clocks for one transfer](/blog/tcp-field-notes-01-two-clocks/) and [When TCP stops moving](/blog/tcp-field-notes-02-loss-or-backpressure/)._
+
+**Protocol references** · [IPv4 fragmentation, RFC 791 §3.2](https://www.rfc-editor.org/rfc/rfc791#section-3.2) · [IPv4 identification, RFC 6864](https://www.rfc-editor.org/rfc/rfc6864) · [Traditional NAT, RFC 3022](https://www.rfc-editor.org/rfc/rfc3022)
+
+_Trace provenance — the three captures were supplied for the CSE 332 bonus investigations at Egypt University of Informatics. I analyzed them in Wireshark and prepared the screenshots, calculations and diagrams. No traffic was sent to the public endpoints in these traces._
