@@ -1,0 +1,272 @@
+---
+title: 'Building a RISC-V CPU in Logisim, Part 4 — The branch was taken. Where did it go?'
+description: 'Use a ten-word program to trace forwarding, a load-use stall and a taken branch that went to the wrong address.'
+published: 2026-12-20
+category: systems-programming
+tags: [RV32I in Logisim, RISC-V, Logisim, Computer architecture, Pipelining]
+draft: false
+---
+
+At rising edge 9 the branch comparator saw 30 on both inputs. BranchTaken was high. The instruction PC was `0x18`, and the immediate probe showed eight. The target should have been `0x20`.
+
+Inside the branch controller, the immediate was `UUUUUUUU`.
+
+I had checked the signal at its source and assumed the destination received it. A gap between a tunnel and the subcircuit pin survived that check. Getting to the point where I could isolate it took a small program whose dependencies were easy to follow on paper.
+
+## Ten words that exercise four different paths
+
+Here is the [ROM image](/blog/rv32i/lab/integration.hex) from the pipeline walkthrough, disassembled. Addresses on the left are byte PCs. The last jump keeps the processor inside the ROM.
+
+```text
+00   00500093   addi x1, x0, 5
+04   00a00113   addi x2, x0, 10
+08   002081b3   add  x3, x1, x2
+0C   00302023   sw   x3, 0(x0)
+10   00002203   lw   x4, 0(x0)
+14   003202b3   add  x5, x4, x3
+18   00528463   beq  x5, x5, +8
+1C   06300313   addi x6, x0, 99
+20   00128393   addi x7, x5, 1
+24   0000006f   jal  x0, 0
+```
+
+Before running it, predict three values. The store should write 15. The first ADD after the load should produce 30. The wrong-path ADDI should never write 99. Initialize x6 to zero so that a mistaken write is obvious.
+
+## Edge 4 — Two operands, two forwarding sources
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-Forwarding_Unit.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-Forwarding_Unit.webp"
+      alt="Current forwarding circuit with register comparisons and separate ForwardA and ForwardB outputs"
+      width="4248"
+      height="1968"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    My forwarding circuit compares five-bit register numbers. Two downstream MUXes use its outputs
+    to select 32-bit values.
+  </figcaption>
+</figure>
+
+At edge 4 the ADD is in EX. The instruction producing x1 has reached WB. The instruction producing x2 is one stage younger, in MEM. The trace records ForwardA = 1 and ForwardB = 2, so the two ALU inputs are 5 and 10 respectively.
+
+| Selector | Operand source          |
+| -------- | ----------------------- |
+| 00       | Original ID/EX data     |
+| 01       | Final WB result         |
+| 10       | Available EX/MEM result |
+| 11       | Reserved                |
+
+Use two 32-bit 4-to-1 MUXes before the ALU operand selectors. Connect the MEM input to PC+4 for a link result and to ALUResult for ordinary arithmetic. For a load, the MEM ALU result is the address. Mark that producer unavailable until WB.
+
+For each source number `s`, I use the following priority rule. The consumer must be valid. Each producer also needs a valid instruction, an enabled register write and a nonzero destination.
+
+```text
+matchM = Valid_M & RegWrite_M & (rd_M != 0) & (rd_M == s)
+matchW = Valid_W & RegWrite_W & (rd_W != 0) & (rd_W == s)
+
+select[1] = matchM & MEMResultReady
+select[0] = matchW & !matchM
+```
+
+The last term matters when two instructions write the same destination. If a newer load targets x5, an older x5 value in WB is stale. Blocking the older value is necessary, and the stall logic must also prevent the dependent consumer from executing too early.
+
+At edge 5 the store takes 15 from the same forwarded B path. The address adder is using immediate zero on its B input. Run a separate wire from ForwardedB to EX/MEM.StoreData before that immediate MUX. A wrong connection can give you the right address and a stored value of zero.
+
+## When WB and decode need the same register
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-WB_ID_Bypass.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-WB_ID_Bypass.webp"
+      alt="WB-to-ID bypass comparing both decode sources with the WB destination"
+      width="5166"
+      height="3231"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>The bypass selects the WB value before ID/EX captures its operands.</figcaption>
+</figure>
+
+Consider an ADDI writing x5, followed by two independent instructions and then an ADD reading x5. When the consumer is in ID, the producer is in WB. At the next edge, the register file writes x5 and ID/EX samples its inputs. By the time the consumer reaches EX, the old producer has left WB.
+
+I handle this timing case by comparing each ID source with the live WB destination and selecting Result_W on a valid, nonzero write match. Test it by putting a recognizable old value in x5, then compare the raw read port and the value entering ID/EX. The latter must already show the new result before the sampling edge.
+
+## Edges 6 through 8 — Spending exactly one cycle on a load
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-Source_Usage_Decoder.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-Source_Usage_Decoder.webp"
+      alt="Source usage logic distinguishing actual register operands from immediate fields"
+      width="6087"
+      height="4158"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The decoder tells the hazard detector whether each raw instruction field is actually a register
+    source.
+  </figcaption>
+</figure>
+
+Try changing the instruction after `lw x5,0(x1)` from `add x6,x2,x5` to `addi x6,x2,5`. Bits 24 through 20 still contain 5. Only the first consumer reads x5. This is the same overlapping-field problem that caused the ADDI failure in [Part 1](/blog/rv32i-01-single-cycle-datapath/).
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-Hazard_Detection_Unit.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-Hazard_Detection_Unit.webp"
+      alt="Load-use hazard detector with source matching and validity checks"
+      width="4269"
+      height="2604"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The relevant producer is the load in EX. When reproducing the circuit, trace the memory-read
+    input back to ID/EX even if a local pin label suggests ID.
+  </figcaption>
+</figure>
+
+```text
+stall = Valid_D & Valid_E & MemRead_E & (rd_E != 0)
+      & ((UsesRs1_D & (rs1_D == rd_E))
+       | (UsesRs2_D & (rs2_D == rd_E)))
+```
+
+In the actual program, LW at 0x10 is producing x4 for the ADD at 0x14. At edge 6, Stall is high. PCWrite and IFIDWrite are low. IDEXFlush is high. These outputs determine what the registers capture at the following edge.
+
+<figure>
+  <video
+    controls
+    playsinline
+    preload="none"
+    poster="/blog/rv32i/preview/hazards.webp"
+    width="1200"
+    height="600"
+    aria-label="Replay of the load-use stall, forwarded ADD and branch recovery over six rising edges"
+    src="/blog/rv32i/assets/hazards.mp4"
+  />
+  <figcaption>
+    Recorded states after edges 6–11. Watch the PC remain at 0x18 during the stall and at 0x20
+    during recovery. The reasons are different.{' '}
+    <a href="/blog/rv32i/assets/hazards.gif">Open original GIF</a>
+  </figcaption>
+</figure>
+
+| Edge |  IF |  ID |  EX | MEM |  WB | Decision visible after edge |
+| ---: | --: | --: | --: | --: | --: | --------------------------- |
+|    6 |  18 |  14 |  10 |  0C |  08 | Hold PC and IF/ID           |
+|    7 |  18 |  14 |   — |  10 |  0C | Load advances, stall clears |
+|    8 |  1C |  18 |  14 |   — |  10 | Forward loaded 15 from WB   |
+|    9 |  20 |  1C |  18 |  14 |   — | Redirect to 20              |
+|   10 |  20 |   — |   — |  18 |  14 | Fetch target again          |
+|   11 |  24 |  20 |   — |   — |  18 | Target reaches decode       |
+
+The values in the five stage columns are hexadecimal byte addresses. At edge 8, ForwardA selects the newly loaded 15. ForwardedB already holds the original sum 15. The ADD produces 30.
+
+## Edge 9 — Probe both sides of the boundary
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-Jump_Redirect_Unit.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-Jump_Redirect_Unit.webp"
+      alt="Jump and redirect circuitry selecting direct and indirect targets"
+      width="4647"
+      height="3390"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The branch decision and the target address reach recovery logic through separate paths.
+  </figcaption>
+</figure>
+
+The branch immediately consumes x5. Both forwarding selectors are 10, so the comparator receives 30 twice. This proves the operand paths delivered the expected values for this case. It does not establish that the target adder received its displacement.
+
+The earlier failing snapshot recorded the following measurements.
+
+| Probe                    | Observed                  |
+| ------------------------ | ------------------------- |
+| Branch PC input          | 0x00000018                |
+| Comparator inputs        | 0x0000001E and 0x0000001E |
+| Immediate_EX tunnel      | 0x00000008                |
+| External BranchImm pin   | Unconnected               |
+| Internal BranchImm input | UUUUUUUU                  |
+| BranchTaken              | 1                         |
+
+In that snapshot the tunnel ended at canvas coordinate (2570,1150). The controller input was at (2590,1150). The corrected revision joined them. The next saved run showed TargetPC = 0x20 and Redirect = 1 at edge 9.
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-branch.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-branch.webp"
+      alt="Current wire from Immediate_EX to BranchImm on the branch controller"
+      width="1050"
+      height="690"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The current Main.circ connects (2560,1150) to (2590,1150). Follow the fourth input on the left
+    into BranchImm. This view shows the repaired connection. The values above come from the archived
+    runs.
+  </figcaption>
+</figure>
+
+The debugging technique is portable. Probe the producing net, then the receiving pin, then the first internal component. If the first known value turns into an unknown between probes, inspect that boundary before changing the arithmetic.
+
+## Why the fetch PC appears to stand still
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-Pipeline_Control_Unit.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-Pipeline_Control_Unit.webp"
+      alt="Pipeline control logic generating PCWrite, IFIDWrite and the two flushes"
+      width="3315"
+      height="1593"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The baseline resolves control transfers in EX and discards both younger slots on a taken
+    redirect.
+  </figcaption>
+</figure>
+
+At edge 9 fetch already happens to be at the branch target, 0x20. The generic recovery circuit still discards both younger slots and fetches 0x20 again. At edge 10 the PC therefore looks unchanged, just as it did during the load stall. The control signals explain the difference.
+
+| Event           | PCWrite | IFIDWrite | IFIDFlush | IDEXFlush |
+| --------------- | ------: | --------: | --------: | --------: |
+| Normal          |       1 |         1 |         0 |         0 |
+| Load dependency |       0 |         0 |         0 |         1 |
+| Taken redirect  |       1 |         1 |         1 |         1 |
+
+A redirect wins if both requests are asserted. Leave EX/MEM advancing so the transfer itself survives. JAL and JALR still need to write a link register when rd is nonzero.
+
+## What the run established
+
+The archived 30-edge test recorded physical register outputs x0 through x7 of **0, 5, 10, 15, 15, 30, 0, 31**. The load read back 15 after the store. That supports the round trip. There was no separate final RAM dump. The jump at 0x24 repeatedly redirects the machine, so I exclude it from any discussion of the useful program's branch count.
+
+There are two reasons I keep the [raw signal extract](/blog/rv32i/lab/trace.csv) beside the [register readback](/blog/rv32i/lab/registers.json). First, comparing x5 with itself always produces equality for ordinary known values. A design forwarding the same stale value to both ports could still pass the branch test. Check the operand probes and add a second test comparing x5 against an independently initialized x8 = 30. Second, an earlier arithmetic run showed a valid write of 20 to rd 15 while the register labeled x15 remained zero. Repeating the operation with x2 passed. A full register-address sweep is still needed to resolve that observation.
+
+My next experiment is to carry the predicted next PC alongside the instruction, then flush only on a mismatch in EX. Precise exceptions add a stricter test. An older fault must suppress a younger redirect, and an illegal word on a flushed path must never reach the trap handler. Those are planned extensions beyond the runs shown here.
+
+## From circuit traces to Verilog and miniOS
+
+A useful way to check a Verilog implementation against this trace is to compare the program counter, stage validity and register write enables after each rising edge. Start at the first disagreement. A matching final register value can hide an incorrect intermediate step, as the branch example shows.
+
+For miniOS, the question changes. If execution stops here, which instruction should resume, and which register values belong to that task? A register dump alone cannot tell me which instructions were flushed. I’m studying [CPU scheduling](/blog/scheduling-toward-a-minios/) as the next step. The traces here cover the processor tests only.
+
+_Series navigation · [Part 3 — Pipeline registers](/blog/rv32i-03-pipeline-registers/) · [Part 1 — Single-cycle execution](/blog/rv32i-01-single-cycle-datapath/)_
+
+[Explore all 33 Logisim circuits and the lab files](/blog/rv32i/)

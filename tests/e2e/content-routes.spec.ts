@@ -8,7 +8,7 @@ test('project and article route families expose their evidence navigation', asyn
   await expect(page.getByRole('navigation', { name: 'On this page' })).toBeVisible();
 });
 
-test('Medium imports show their original source and the blog lists thirteen posts newest first', async ({
+test('Medium imports show their original source and the blog lists seventeen posts newest first', async ({
   page,
 }) => {
   await page.goto('/blog/my-simple-guide-to-git-and-github/');
@@ -19,18 +19,24 @@ test('Medium imports show their original source and the blog lists thirteen post
 
   await page.goto('/blog/');
   const articleHeadings = page.locator('[data-blog-item] .post-card h2');
-  await expect(articleHeadings).toHaveCount(13);
+  await expect(articleHeadings).toHaveCount(17);
   const titles = await articleHeadings.allTextContents();
-  expect(titles.slice(0, 3)).toEqual([
+  expect(titles.slice(0, 4)).toEqual([
+    'Building a RISC-V CPU in Logisim, Part 1 — Why my ADDI subtracted 1,024',
+    'Building a RISC-V CPU in Logisim, Part 2 — Changing one byte without losing the other three',
+    'Building a RISC-V CPU in Logisim, Part 3 — Five instructions in flight',
+    'Building a RISC-V CPU in Logisim, Part 4 — The branch was taken. Where did it go?',
+  ]);
+  expect(titles.slice(4, 7)).toEqual([
     'How the same 100 MiB transfer measured 829 Mbit/s and 21.74 Gbit/s',
     'When TCP stops moving, look at the ACKs',
     'Following a packet when its address changes or it splits in two',
   ]);
-  expect(titles.slice(3, 5).sort()).toEqual([
+  expect(titles.slice(7, 9).sort()).toEqual([
     'Scheduling toward a miniOS: a development journal',
     'Search and recommendations in Warsha Hub',
   ]);
-  expect(titles.slice(5)).toEqual([
+  expect(titles.slice(9)).toEqual([
     'From CityFix to First Place: Our SolveThe17 2.0 Journey',
     'From Terraform to GitOps: Building an End-to-End Kubernetes Delivery Pipeline',
     'Designing a Real-Time Multi-Model Smart Attendance Pipeline',

@@ -26,7 +26,16 @@ const tcpParts = [
   { slug: 'tcp-field-notes-02-loss-or-backpressure', label: 'Loss or backpressure' },
   { slug: 'tcp-field-notes-03-packet-identity', label: 'Packet identity' },
 ];
-const part = tcpParts.findIndex((item) => item.slug === post.id);
+const cpuParts = [
+  { slug: 'rv32i-01-single-cycle-datapath', label: 'Datapath' },
+  { slug: 'rv32i-02-single-cycle-memory', label: 'Memory' },
+  { slug: 'rv32i-03-pipeline-registers', label: 'Pipeline registers' },
+  { slug: 'rv32i-04-hazards-and-debugging', label: 'Hazards' },
+];
+const isCpu = cpuParts.some((item) => item.slug === post.id);
+const series = isCpu ? cpuParts : tcpParts;
+const seriesTitle = isCpu ? 'RV32I in Logisim' : 'TCP Field Notes';
+const part = series.findIndex((item) => item.slug === post.id);
 const categoryLabels: Record<string, string> = {
   devops: 'DevOps',
   'ml-systems': 'ML Systems',
@@ -96,10 +105,15 @@ const articleData = {
       <div class="article-prose">
         {
           part >= 0 && (
-            <nav class="tcp-series" aria-label="TCP Field Notes">
-              <a href="/blog/tag/tcp-field-notes/">TCP Field Notes · Part {part + 1} of 3</a>
+            <nav
+              class:list={['series', isCpu ? 'cpu-series' : 'tcp-series']}
+              aria-label={seriesTitle}
+            >
+              <a href={isCpu ? '/blog/rv32i/' : '/blog/tag/tcp-field-notes/'}>
+                {seriesTitle} · Part {part + 1} of {series.length}
+              </a>
               <ol>
-                {tcpParts.map((item, i) => (
+                {series.map((item, i) => (
                   <li>
                     <a
                       href={'/blog/' + item.slug + '/'}
@@ -110,7 +124,11 @@ const articleData = {
                   </li>
                 ))}
               </ol>
-              <small>Select any figure to enlarge it.</small>
+              <small>
+                {isCpu
+                  ? 'Select a circuit to enlarge it. Use the video controls to pause each trace.'
+                  : 'Select any figure to enlarge it.'}
+              </small>
             </nav>
           )
         }
@@ -177,18 +195,26 @@ const articleData = {
 </BaseLayout>
 
 <style>
-  .tcp-series {
+  .article-prose :global(figure video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    background: #fff;
+  }
+
+  .series {
     padding: 1rem 1.25rem;
     border-left: 3px solid var(--color-accent);
     background: var(--color-surface);
     border-radius: 0 var(--radius) var(--radius) 0;
     margin-bottom: 1.6rem;
   }
-  .tcp-series > a {
+  .series > a {
     color: var(--color-accent);
     font-weight: 700;
   }
-  .tcp-series ol {
+  .series ol {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem 1.2rem;
@@ -196,14 +222,14 @@ const articleData = {
     margin: 0.65rem 0;
     padding: 0;
   }
-  .tcp-series li {
+  .series li {
     font-size: 0.94rem;
   }
-  .tcp-series [aria-current] {
+  .series [aria-current] {
     font-weight: 700;
     text-decoration: none;
   }
-  .tcp-series small {
+  .series small {
     color: var(--color-text-muted);
   }
   .article-prose :global(figure a[data-image-viewer]) {
@@ -256,6 +282,7 @@ const articleData = {
   }
 
   .article-hero h1 {
+    text-wrap: balance;
     max-width: 26ch;
     margin: var(--space-3) 0;
     font-size: clamp(2rem, 5vw, 3.8rem);

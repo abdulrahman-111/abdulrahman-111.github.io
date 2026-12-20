@@ -1,0 +1,225 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import circuits from '../../data/logisim.json';
+import { getPublishedEntries } from '../../lib/content';
+const parts = getPublishedEntries(await getCollection('blog'), import.meta.env.PROD).filter((p) =>
+  p.id.startsWith('rv32i-'),
+);
+const groups = [
+  ['sc', 'Single-cycle CPU'],
+  ['pipe', 'Pipelined CPU'],
+] as const;
+const lab = [
+  ['decoder.circ', 'Archived ALU decoder'],
+  ['integration.hex', 'Ten-word ROM image'],
+  ['trace.csv', 'Pipeline trace'],
+  ['registers.json', 'Register comparisons'],
+];
+---
+
+<BaseLayout
+  title="Building a RISC-V CPU in Logisim | Abdelrahman Gomaa Hassaan"
+  description="Four articles, 33 Logisim circuits and a pipeline trace. Follow an instruction through the CPU before moving to Verilog and miniOS."
+>
+  <article class="cpu page-shell">
+    <header>
+      <a href="/blog/">← Engineering notes</a>
+      <p class="eyebrow">Computer architecture · Egypt University of Informatics</p>
+      <h1>Building a <span>RISC-V CPU</span> in Logisim</h1>
+      <p>
+        What makes a processor subtract when it should add? I started with a failing instruction and
+        traced the wires in Logisim. These four articles show how I worked out what the CPU must do
+        before describing the hardware in Verilog and preparing for miniOS.
+      </p>
+      <nav aria-label="Series resources">
+        <a href="#parts">Read the series</a><a href="#lab">Lab files</a><a href="#sc"
+          >Single-cycle circuits</a
+        ><a href="#pipe">Pipeline circuits</a>
+      </nav>
+    </header>
+    <section id="parts">
+      <h2>From one instruction to five stages</h2>
+      <ol>
+        {
+          parts.map((post, i) => (
+            <li>
+              <a class="chapter" href={'/blog/' + post.id + '/'}>
+                <span class="eyebrow">Part 0{i + 1}</span>
+                <div>
+                  <h3>{post.data.title.split(' — ').at(-1)} →</h3>
+                  <p>{post.data.description}</p>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p>
+        Continue with the <a href="/projects/rv32i-minios/">RV32I project</a> and the <a
+          href="/blog/scheduling-toward-a-minios/">miniOS scheduling journal</a
+        >. The scheduling exercise runs in the browser. The operating system is still in
+        development.
+      </p>
+    </section>
+    <section id="lab">
+      <h2>Lab files</h2>
+      <p>
+        The decoder is the archived test copy. The recorded checks apply to that version only. Read
+        each CSV row as the state after a rising edge. Addresses and data are hexadecimal. A <code
+          >U</code
+        > marks an undefined value. The x15 discrepancy discussed in Part 4 remains open.
+      </p>
+      <div class="files">
+        {
+          lab.map(([file, label]) => (
+            <a href={'/blog/rv32i/lab/' + file} download>
+              {label} ↓<small>{file}</small>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+    {
+      groups.map(([key, title]) => (
+        <section id={key}>
+          <h2>{title}</h2>
+          <p>
+            Logisim Evolution 5.0.0 · These diagrams show the wiring. Select a diagram to inspect
+            the full-size PNG.
+          </p>
+          <div class="gallery">
+            {circuits
+              .filter((c) => c.file.startsWith(key + '-'))
+              .map((c) => (
+                <a href={'/blog/rv32i/assets/' + c.file} data-image-viewer>
+                  <img
+                    width={c.width}
+                    height={c.height}
+                    alt={title + ' · ' + c.title}
+                    loading="lazy"
+                    decoding="async"
+                    src={'/blog/rv32i/preview/' + c.file.replace('.png', '.webp')}
+                  />
+                  <div>
+                    {c.title}
+                    <small>
+                      {c.width} × {c.height} px
+                    </small>
+                  </div>
+                </a>
+              ))}
+          </div>
+        </section>
+      ))
+    }
+  </article>
+</BaseLayout>
+<style>
+  .cpu {
+    padding-block: clamp(2rem, 5vw, 5rem);
+    line-height: 1.65;
+  }
+  header,
+  .cpu section {
+    scroll-margin-top: 6rem;
+    margin-bottom: 3rem;
+  }
+  header p,
+  .cpu section > p {
+    max-width: 70ch;
+  }
+  header .eyebrow {
+    margin-top: 2rem;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    margin: 0.55rem 0;
+  }
+  h1 span {
+    white-space: nowrap;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 4.2rem);
+    max-width: 20ch;
+  }
+  h2 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+  }
+  nav {
+    display: flex;
+    gap: 0.75rem 1.4rem;
+    flex-wrap: wrap;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+  }
+  .chapter {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 0.6rem;
+    border-top: 1px solid var(--color-border);
+    padding: 1.2rem 0;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .chapter h3 {
+    margin-top: 0;
+    font-size: 1.3rem;
+  }
+  .chapter p {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--color-text-muted);
+  }
+  .chapter:hover h3 {
+    color: var(--color-accent);
+  }
+  .files,
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+  .gallery {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+  .files a,
+  .gallery a {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .files a,
+  .gallery div {
+    padding: 1rem;
+  }
+  .files a:hover,
+  .gallery a:hover {
+    border-color: var(--color-accent);
+  }
+  small {
+    display: block;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+  .gallery img {
+    width: 100%;
+    height: 13rem;
+    object-fit: contain;
+    display: block;
+    background: #fff;
+  }
+  @media (max-width: 36rem) {
+    .chapter {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

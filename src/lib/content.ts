@@ -1,4 +1,5 @@
 export interface PublishableEntry {
+  id?: string;
   data: {
     draft?: boolean;
     published: Date;
@@ -7,7 +8,9 @@ export interface PublishableEntry {
 
 export function sortByPublishedDesc<T extends PublishableEntry>(entries: readonly T[]): T[] {
   return [...entries].sort(
-    (first, second) => second.data.published.getTime() - first.data.published.getTime(),
+    (first, second) =>
+      second.data.published.getTime() - first.data.published.getTime() ||
+      (first.id ?? '').localeCompare(second.id ?? ''),
   );
 }
 

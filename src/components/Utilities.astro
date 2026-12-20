@@ -7,6 +7,12 @@ import { blueprints } from '../data/architecture';
 import { siteConfig } from '../data/site';
 const [projects, posts] = await Promise.all([getCollection('projects'), getCollection('blog')]);
 const entries = [
+  {
+    title: 'RV32I in Logisim',
+    detail: 'Series · CPU circuits and lab files',
+    href: '/blog/rv32i/',
+    keywords: 'RISC-V Verilog miniOS processor pipeline',
+  },
   ...earlierProjects.map((item) => ({
     title: item.name,
     detail: 'Earlier work · ' + item.year,

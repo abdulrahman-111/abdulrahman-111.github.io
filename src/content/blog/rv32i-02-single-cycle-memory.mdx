@@ -1,0 +1,207 @@
+---
+title: 'Building a RISC-V CPU in Logisim, Part 2 — Changing one byte without losing the other three'
+description: 'Follow a byte store through the RAM feedback path, then trace signed loads, branches and jumps.'
+published: 2026-12-20
+category: systems-programming
+tags: [RV32I in Logisim, RISC-V, Logisim, Computer architecture, Memory]
+draft: false
+---
+
+If I write the byte `AA` to address `0x101`, what should happen to the word at `0x100`?
+
+My first useful memory test starts with a word whose four bytes are different. I chose `0x11223344`. A byte store at offset one should produce `0x1122AA44`. That single expected value checks byte order, alignment, mask placement and preservation of the other lanes. Starting with an empty RAM would hide half those mistakes.
+
+In [Part 1](/blog/rv32i-01-single-cycle-datapath/) I followed an immediate into the ALU. Here I use the same adder to select a byte in memory, then connect loads, stores and jumps to the single-cycle datapath.
+
+## Give the address two jobs
+
+My RAM has 32-bit words and a 24-bit word index. RV32I instructions address bytes. With x1 set to `0x100`, the instruction `sb x5, 1(x1)` produces the byte address `0x101`.
+
+| Signal         | Value | Circuit destination          |
+| -------------- | ----- | ---------------------------- |
+| Address[25:2]  | 0x40  | RAM word address             |
+| Address[1:0]   | 01    | Byte lane selector           |
+| Address[31:26] | 0     | Outside the 24-bit row index |
+| Shift distance | 8     | Load and store shifters      |
+
+Follow the two branches of the ALU result. The path to Data Memory shifts right by two, then the RAM input takes the low 24 bits. The load and store units receive the original byte address so they can select the lane. A splitter used in reverse joins the two offset bits to three low zero bits. Its five-bit output can only be 0, 8, 16 or 24. This implements multiplication by eight without a multiplier.
+
+A wiring error here can survive a word-store test. If both the load and store use the full byte address as a word index, they may agree with each other while accessing the wrong RAM location. Inspect row `0x40` directly.
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-ram-path.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-ram-path.webp"
+      alt="Single-cycle RAM address shifter and old-word feedback loop"
+      width="3330"
+      height="1410"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The constant 0x02 sets the shift distance. Follow ReadData down and back to OldWord. The OR gate
+    below RAM lets MemWrite request a read even when MemRead is low.
+  </figcaption>
+</figure>
+
+## Build the store path from the bytes that must survive
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-Store_Unit_54195795.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-Store_Unit_54195795.webp"
+      alt="Project Store Unit with old-word feedback, byte offset, mask selection and merge logic"
+      width="3867"
+      height="2205"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The two AND paths serve different purposes. One preserves unselected bits from OldWord. The
+    other limits the shifted source to the selected lane.
+  </figcaption>
+</figure>
+
+The register file supplies x5 as store data. The ALU's second operand is the immediate 1. If you connect the store input to the output of that operand MUX, the processor will write the offset instead of x5. I split the second register path before selecting the ALU operand.
+
+Start with a 32-bit MUX controlled by funct3. Give SB the base mask `0x000000FF`, SH `0x0000FFFF` and SW `0xFFFFFFFF`. Shift the mask and the store data left by the same five-bit distance. Every gate in the merge path needs a 32-bit data width.
+
+```text
+mask     = baseMask << shift
+preserve = oldWord & ~mask
+insert   = (storeData << shift) & mask
+newWord  = preserve | insert
+```
+
+<figure>
+  <video
+    controls
+    playsinline
+    preload="none"
+    poster="/blog/rv32i/preview/lanes.webp"
+    width="1200"
+    height="600"
+    aria-label="Byte-store animation showing mask creation, preserved lanes and the final word"
+    src="/blog/rv32i/assets/lanes.mp4"
+  />
+  <figcaption>
+    This worked example displays the most significant byte on the left. In little-endian memory, the
+    lowest address appears on the right.{' '}
+    <a href="/blog/rv32i/assets/lanes.gif">Open original GIF</a>
+  </figcaption>
+</figure>
+
+For a stronger test, set x5 to `0xDEADBEAA`. A correct SB still changes exactly one byte. Without the mask on the shifted source, upper bits can leak into the neighboring lanes.
+
+```text
+Old word       11223344
+Mask           0000FF00
+Preserved      11220044
+Inserted       0000AA00
+New word       1122AA44
+```
+
+The read-modify-write path relies on a specific RAM timing model. OldWord must settle before the active write edge. I enable the RAM read path for a store as well as a load, and use separate read and write data paths. If your RAM produces data only after a clock edge, this circuit needs another cycle or a memory interface with byte enables. Check that timing before debugging the masking gates.
+
+## Load the same byte twice
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-Load_unit_dd484da8.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-Load_unit_dd484da8.webp"
+      alt="Project Load Unit showing a logical right shifter, extension paths and a funct3 multiplexer"
+      width="4086"
+      height="2070"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The Load Unit moves the requested lane to bit zero before extending it. The final selector
+    chooses the architectural load result.
+  </figcaption>
+</figure>
+
+Read the modified word and shift it logically right by eight. The low byte is now `AA`. Its high bit is one, which makes it useful for distinguishing the two extension paths.
+
+| Instruction with x1 = 0x100 | Expected register value |
+| --------------------------- | ----------------------- |
+| `lb x6, 1(x1)`              | 0xFFFFFFAA              |
+| `lbu x7, 1(x1)`             | 0x000000AA              |
+| `lh x8, 0(x1)`              | 0xFFFFAA44              |
+| `lhu x9, 0(x1)`             | 0x0000AA44              |
+| `lw x10, 0(x1)`             | 0x1122AA44              |
+
+Configure two 8-to-32 extenders and two 16-to-32 extenders. For each pair, use sign extension on one and zero extension on the other. Route the full word to LW. Use funct3 values 000, 001, 010, 100 and 101 for LB, LH, LW, LBU and LHU respectively.
+
+For this design I restrict halfwords to even addresses and words to addresses divisible by four. A single shift cannot retrieve the next word when an access crosses the boundary. The planned exception path will reject unsupported accesses. The table above exercises aligned cases only.
+
+## Close the single-cycle loop
+
+Three different values can reach the register-file write port. A 32-bit 4-to-1 MUX selects the ALU result on 00, the extended load result on 01, or PC+4 on 10. Reserve 11. A store must have RegWrite low even when its instruction bits happen to resemble a valid destination.
+
+The PC has its own selection problem. I kept branch comparison and the PC-relative adder separate from the arithmetic ALU. A branch compares the two register values while its target adder computes the instruction PC plus the signed displacement. The immediate generator already supplies the low zero bit for B and J offsets.
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-ImmediateGenerator.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-ImmediateGenerator.webp"
+      alt="Immediate generator with separate B and J paths"
+      width="3780"
+      height="1968"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Follow the B and J inputs to the selector. For a displacement of eight, the selected output
+    should already be eight before it reaches the PC adder.
+  </figcaption>
+</figure>
+
+For a concrete check, put a taken BEQ at `0x18` with displacement +8. The target must be `0x20`. A result of `0x24` suggests the adder used PC+4 as its base. A result of `0x28` suggests the displacement was shifted twice.
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-Branch_Controllrer.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-Branch_Controllrer.webp"
+      alt="Single-cycle branch comparison and target addition"
+      width="4992"
+      height="2319"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Check the two outputs separately. Equal operands can make BEQ succeed even if the target adder
+    receives the wrong displacement. Part 4 follows that failure in the pipeline.
+  </figcaption>
+</figure>
+
+JALR provides a second useful check. With rs1 equal to `0x201` and immediate 4, the ALU produces `0x205`. Clear bit zero to get `0x204`. If the jump itself is at PC `0x40`, the register file receives `0x44`. Probe both values on the same instruction. The next fetch address and the return address travel down different wires.
+
+## A small lab before pipelining
+
+Initialize RAM row 0x40 to `11223344`. Run the following sequence, stepping one instruction at a time on the single-cycle model.
+
+```asm
+addi x1, x0, 256
+addi x5, x0, 170
+sb   x5, 1(x1)
+lb   x6, 1(x1)
+lbu  x7, 1(x1)
+lw   x8, 0(x1)
+done: jal x0, done
+```
+
+Check the new RAM word immediately after SB, then check x6, x7 and x8 against the byte and word results above. These are expected values for the exercise.
+
+The longest path I now have to consider for LW goes from the PC through ROM, decode and register read, address addition, RAM, extraction and write-back. The store has its own long path through the old-word merge logic. Establishing which is slower takes timing measurements. The architectural constraint is already visible. Every instruction gets one clock period long enough for the slowest path.
+
+In [Part 3](/blog/rv32i-03-pipeline-registers/), I cut the datapath at four boundaries. The first question is what must travel across each one so the store still has the right address, data and write enable.
+
+_Reference · [RV32I loads, stores and control transfers](https://docs.riscv.org/reference/isa/unpriv/rv32.html)_
+
+[Explore all 33 Logisim circuits and the lab files](/blog/rv32i/)

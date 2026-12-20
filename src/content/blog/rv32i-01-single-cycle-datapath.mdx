@@ -1,0 +1,213 @@
+---
+title: 'Building a RISC-V CPU in Logisim, Part 1 — Why my ADDI subtracted 1,024'
+description: 'Trace ADDI through a single-cycle processor and see how an immediate bit can turn addition into subtraction.'
+published: 2026-12-20
+category: systems-programming
+tags: [RV32I in Logisim, RISC-V, Logisim, Computer architecture, ALU]
+draft: false
+---
+
+Five plus 1,024 gave me −1,019.
+
+That was the result of a three-word test on my processor. I could reproduce it without a branch dependency, a data memory access or a complicated program. Even the sign of the error was useful. The result was exactly what I would expect from a working subtractor.
+
+I found the bug while testing the pipelined CPU. To explain it, I want to go back to the single-cycle design. The mistake was already possible at the interface between two blocks there. If you are building along in Logisim, you can expose it with three input pins and a probe.
+
+## Why I started with Logisim
+
+Before writing the CPU in Verilog, I wanted to be able to point to the wire that explained a wrong result. Logisim let me follow one instruction from its bits in memory to the value written back to a register. That gave me a concrete test for each module when I moved to Verilog.
+
+These four articles follow that path from a single instruction to a pipeline with several instructions in flight. The next question for [my miniOS project](/projects/rv32i-minios/) is what state the processor must preserve to stop one task and resume another.
+
+## Start with the promise made by one clock edge
+
+Here is the entire test. The last instruction loops on itself so that the processor stays inside the program.
+
+| Byte PC | ROM word | Assembly            | Expected effect  |
+| ------- | -------- | ------------------- | ---------------- |
+| 0x00    | 00500093 | `addi x1, x0, 5`    | x1 becomes 5     |
+| 0x04    | 40008193 | `addi x3, x1, 1024` | x3 becomes 1,029 |
+| 0x08    | 0000006F | `jal x0, 0`         | PC remains 0x08  |
+
+For this first build, I use a 32-bit PC register, a combinational instruction ROM and a register file with two asynchronous read ports and one rising-edge write port. I connect the PC and register file to the same clock. Reset puts the PC at zero. The current instruction ROM has a 24-bit word address. Its splitter takes PC bits 25 through 2, dropping the two low bits that count bytes within a word. A byte PC of 4 selects word 1.
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-core.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-core.webp"
+      alt="Single-cycle datapath from instruction ROM through register write-back"
+      width="8520"
+      height="5640"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Start at Instruction Memory on the left. Find the Register File in the center, then follow the
+    ALU result down to the MUX that sends it back to the write port. The long bottom wire carries
+    the clock.
+  </figcaption>
+</figure>
+
+A separate adder continuously computes `PC + 4`. Registering that sum would introduce a dependency on the previous clock edge. When the PC changes, I want its sequential successor to change with it.
+
+<figure>
+  <video
+    controls
+    playsinline
+    preload="none"
+    poster="/blog/rv32i/preview/addi.webp"
+    width="1200"
+    height="600"
+    aria-label="Animated dependency path for ADDI from ROM through decode and ALU to x1"
+    src="/blog/rv32i/assets/addi.mp4"
+  />
+  <figcaption>
+    The animation slows down the dependencies of one instruction. All the highlighted combinational
+    paths settle within the same clock period. Only the final edge changes the architectural
+    registers. <a href="/blog/rv32i/assets/addi.gif">Open original GIF</a>
+  </figcaption>
+</figure>
+
+In Logisim, turn off automatic ticks and place probes at the PC output, instruction bus, both ALU inputs, ALU control, register write address and write data. Before the first edge, check that the bus feeding the register file already holds 5. After the edge, check the stored value in x1. Those are two different observations. A correct input does not prove that a register captured it.
+
+## Decode the failing word by hand
+
+Use a splitter with a 32-bit input. Assign the following bit groups explicitly. The order of the visible branches on the canvas depends on the splitter orientation.
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-instruction_decoder.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-instruction_decoder.webp"
+      alt="Instruction splitter and its six named outputs"
+      width="2280"
+      height="1074"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The splitter always labels the top seven bits funct7. For 0x40008193 those wires carry part of
+    the immediate. Decode the opcode before assigning meaning to the field.
+  </figcaption>
+</figure>
+
+| Bits of 0x40008193 | Value | Meaning for this instruction  |
+| ------------------ | ----- | ----------------------------- |
+| 6:0                | 0x13  | OP-IMM                        |
+| 11:7               | 3     | Destination x3                |
+| 14:12              | 000   | ADDI                          |
+| 19:15              | 1     | Source x1                     |
+| 31:20              | 0x400 | Signed 12-bit operand, +1,024 |
+
+The source operand is 5. Bit 31 is zero, so the sign extender produces `0x00000400`. Select the register-file output on ALU A and the immediate on ALU B. The write-back MUX selects the ALU output and RegWrite is high. Both memory enables stay low.
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-ALU.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-ALU.webp"
+      alt="The project&#x27;s original 32-bit ALU showing parallel operations feeding a result selector"
+      width="4083"
+      height="2322"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    My ALU subcircuit. The operation selector on the right determines which of the parallel results
+    reaches the output.
+  </figcaption>
+</figure>
+
+The original decoder exposed a subtle ambiguity. On a register instruction, bits 31 through 25 can identify an operation. On this ADDI, those same seven bits are the high part of the number 1,024. They happen to equal `0100000`, the pattern used to distinguish SUB from ADD in the register instruction family.
+
+Both instruction families reached the old decoder with the same ALUOp. With funct3 equal to zero and those seven bits equal to 0x20, it selected SUB. At 32 bits the consequence was precise.
+
+```text
+Expected   0x00000005 + 0x00000400 = 0x00000405
+Observed   0x00000005 - 0x00000400 = 0xFFFFFC05
+```
+
+Testing only small positive constants had hidden the problem. For values from 0 through 31 the upper seven bits are all zero. The broken logic could pass every one of those tests.
+
+## Give the decoder enough information
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-ALU_decoder_CPU.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-ALU_decoder_CPU.webp"
+      alt="Single-cycle ALUDecoder.circ and its operation selector"
+      width="4482"
+      height="3771"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The single-cycle project loads ALUDecoder.circ. Compare its ADD and SUB paths with the pipeline
+    decoder below. When moving a decoder between projects, check how the main control unit encodes
+    OP-IMM first.
+  </figcaption>
+</figure>
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-ALU_decoder_CPU.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-ALU_decoder_CPU.webp"
+      alt="Logisim arithmetic decoder showing gate conditions and operation selection"
+      width="7038"
+      height="4008"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The current pipeline decoder in RV32I_ALU_Decoder_Ready.circ. Trace ALUOp into the family
+    selection logic, then find the output selector. The lab below uses the archived test copy.
+  </figcaption>
+</figure>
+
+I used the fourth combination on the existing two-bit ALUOp bus to distinguish immediate arithmetic. That let me keep the decoder's three input ports.
+
+| ALUOp | Meaning in the corrected library                                                                   |
+| ----- | -------------------------------------------------------------------------------------------------- |
+| 00    | Force addition for addresses and other addition paths                                              |
+| 01    | Select subtraction for the branch category. The separate comparator determines the branch decision |
+| 10    | Decode register arithmetic, opcode 0x33                                                            |
+| 11    | Decode immediate arithmetic, opcode 0x13                                                           |
+
+The main control and ALU decoder must agree. Updating just the second block leaves ADDI arriving as a register operation. The corrected library uses internal ALU control hex 2 for ADD and 6 for SUB. Those values belong to this implementation. The ISA specifies the visible result, leaving the internal selector encoding to the designer.
+
+For the addition and subtraction paths, build three equality comparisons and qualify them by instruction family. These expressions show the relevant cases for legal encodings.
+
+```text
+selectSUB = OP     & (funct3 == 000) & (upper7 == 0x20)
+selectADD = forceADD
+          | (OP     & (funct3 == 000) & (upper7 == 0))
+          | (OP_IMM & (funct3 == 000))
+```
+
+Handle immediate shifts separately. SRLI and SRAI share funct3 and intentionally use upper encoding bits to distinguish their behavior. A blanket fix that ignores upper bits for every I-type instruction breaks that distinction. For a quick discriminator, shifting `0xFFFFFFFF` right by one should produce `0x7FFFFFFF` for SRLI and `0xFFFFFFFF` for SRAI.
+
+## Reproduce the fix before adding more hardware
+
+Open the [standalone decoder library](/blog/rv32i/lab/decoder.circ) in Logisim Evolution. Select ALU_decoder_CPU and toggle the inputs below. Values in the last two columns are hexadecimal.
+
+| ALUOp | funct3 | Upper seven bits | ALU control |
+| ----- | ------ | ---------------- | ----------- |
+| 10    | 000    | 00               | 2           |
+| 10    | 000    | 20               | 6           |
+| 11    | 000    | 20               | 2           |
+| 11    | 000    | 7F               | 2           |
+| 11    | 101    | 00               | B           |
+| 11    | 101    | 20               | A           |
+
+The most useful pair is rows two and three. Change only the instruction family. The same seven input bits should change meaning.
+
+The saved decoder regression exercised all 4,096 binary input combinations. Of those, 2,829 had a supported expected operation and passed comparison. The other 1,267 were outside that check. In the separate CPU arithmetic run, the physical output of x3 finally read `0x00000405`. Those figures describe the corrected test copy. They leave illegal-instruction handling and other CPU behavior open for separate verification.
+
+I kept the failing word as a regression case. It taught me to pick operands that look like another instruction's control fields. In [Part 2](/blog/rv32i-02-single-cycle-memory/), the same habit helps uncover a store that can destroy three neighboring bytes.
+
+_Reference · [RISC-V RV32I, register and immediate formats](https://docs.riscv.org/reference/isa/unpriv/rv32.html)_
+
+[Explore all 33 Logisim circuits and the lab files](/blog/rv32i/)

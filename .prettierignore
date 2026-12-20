@@ -5,3 +5,6 @@ package-lock.json
 .superpowers
 docs
 README.md
+
+# Preserve the original register dump for download
+public/blog/rv32i/lab/registers.json

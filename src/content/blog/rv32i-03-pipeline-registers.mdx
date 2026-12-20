@@ -1,0 +1,236 @@
+---
+title: 'Building a RISC-V CPU in Logisim, Part 3 — Five instructions in flight'
+description: 'Turn the single-cycle datapath into a five-stage pipeline and follow a store across four register boundaries.'
+published: 2026-12-20
+category: systems-programming
+tags: [RV32I in Logisim, RISC-V, Logisim, Computer architecture, Pipelining]
+draft: false
+---
+
+On the fourth rising edge of my integration run, the processor was fetching a load, decoding a store, adding two numbers, carrying an earlier result through memory and preparing to write x1. All five instructions were live. The address on the instruction ROM was `0x10`. The instruction about to write the register file came from `0x00`.
+
+That difference is where my single-cycle wiring stopped working as a mental model. In [Part 2](/blog/rv32i-02-single-cycle-memory/), one instruction supplied every decision. Here, a wire called RegWrite is ambiguous until I know which instruction owns it.
+
+<figure>
+  <video
+    controls
+    playsinline
+    preload="none"
+    poster="/blog/rv32i/preview/fill.webp"
+    width="1200"
+    height="600"
+    aria-label="Animation replaying the first five rising edges from the archived integration trace"
+    src="/blog/rv32i/assets/fill.mp4"
+  />
+  <figcaption>
+    The first five rising edges of the recorded run. The labels show the state after each edge. A WB
+    instruction has reached the write port and will commit on the next active edge.{' '}
+    <a href="/blog/rv32i/assets/fill.gif">Open original GIF</a>
+  </figcaption>
+</figure>
+
+## Start with the instruction that writes memory
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-main.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-main.webp"
+      alt="Current Logisim top-level pipelined processor with the return paths crossing the bottom of the canvas"
+      width="12576"
+      height="6501"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    My pipelined top level. Open the image at full resolution to follow the feedback paths. The
+    stage suffixes below are shortened for readability.
+  </figcaption>
+</figure>
+
+To decide what each pipeline register needs, I traced `sw x3, 0(x0)`. It enters the machine at byte address 0x0C. Decode reads x0 and x3, builds a signed S-type immediate and asserts MemWrite. Execute computes address zero and selects the newest available value of x3. Only when the store reaches MEM should RAM change.
+
+At that moment a completely different instruction is in ID. Wiring today's decoded MemWrite directly to RAM would let the younger instruction decide whether the older one writes. The fix is to capture MemWrite alongside the address calculation and carry it to the same stage as the data.
+
+The same reasoning works backwards for a load. WB needs a destination register number, a write enable and a selector. None of those can be recovered reliably from the live instruction bus by then.
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-execute.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-execute.webp"
+      alt="Execute stage between ID/EX and EX/MEM"
+      width="3660"
+      height="2610"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Trace ForwardedB twice. It can feed the ALU input MUX, and it goes directly to StoreData_in. For
+    sw x3, 0(x0), the ALU needs zero while the store needs 15.
+  </figcaption>
+</figure>
+
+## Build four boundaries
+
+I use one rising-edge clock for the PC, pipeline registers, register file and RAM writes. I grouped the fields below by the stage that consumes them. The saved project contains 4, 20, 11 and 8 register components in the four respective subcircuits.
+
+| Boundary | Values that cross it                                                                                               | What the next stage does                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| IF/ID    | Instruction, PC, PC+4, Valid                                                                                       | Decode the instruction and identify its sources             |
+| ID/EX    | Both operand values, rs1 and rs2 numbers, rd, immediate, PC pair, funct3, execution and downstream controls, Valid | Forward operands, execute, compare and resolve control flow |
+| EX/MEM   | ALU result, forwarded store value, PC pair, rd, funct3, memory and WB controls, Valid                              | Access memory or pass the result through                    |
+| MEM/WB   | ALU result, processed load value, PC pair, rd, result selector, RegWrite, Valid                                    | Select the final value and qualify the register write       |
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-IF_ID_Register.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-IF_ID_Register.webp"
+      alt="IF/ID register subcircuit with instruction, PC, PC plus four and validity"
+      width="3444"
+      height="2274"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    IF/ID keeps the instruction and its address together. The write enable must hold the entire
+    group.
+  </figcaption>
+</figure>
+
+For IF/ID, configure three 32-bit registers and one 1-bit register. Connect the data registers to a shared enable. Give the validity register its own enable so that a flush can override a hold.
+
+```text
+payloadWE = IFIDWrite & !IFIDFlush
+validWE   = IFIDWrite | IFIDFlush
+validD    = Valid_F & !IFIDFlush
+```
+
+Reset clears the state. With reset inactive, capture a valid ADDI at PC zero. Change the inputs to the next instruction at PC four and set IFIDWrite low. Apply an edge. Both instruction and PC should retain their old values. Now assert Flush while keeping Write low. Valid must become zero. This last test finds a surprisingly easy wiring mistake, feeding the same hold signal to every register.
+
+## Carry the source numbers as well as the values
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-ID_EX_Register.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-ID_EX_Register.webp"
+      alt="ID/EX subcircuit with separate source addresses and data registers"
+      width="6498"
+      height="5955"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    ID/EX is the widest boundary. Look for both the five-bit register addresses and the 32-bit data
+    buses.
+  </figcaption>
+</figure>
+
+An ADD instruction can leave ID holding stale values. EX still needs the source numbers to decide whether a newer producer has the right values. Keeping just the data would leave no way to distinguish two registers that happen to contain the same number.
+
+For the baseline ID/EX design I budgeted five 32-bit values, three 5-bit register numbers, funct3, 15 control bits and Valid. That gives 194 bits. The controls include ALUASrc, ALUSrc, ALUControl, Branch, Jump, JALR, MemRead, MemWrite, RegWrite and ResultSrc. Immediate generation and ALU decoding finish in ID, so their original selector inputs can stop there.
+
+ID/EX needs a different response to a load dependency. Freezing it would leave the load in EX, recreating the same hazard on the next cycle. Instead, the load advances into EX/MEM and the incoming EX slot becomes invalid.
+
+```text
+payloadWE = !IDEXFlush
+validWE   = 1
+validD    = Valid_D & !IDEXFlush
+```
+
+## A bubble can still display a perfectly reasonable PC
+
+The clearest example in my saved trace occurs after rising edge 7. EX still displays PC `0x10`, the address of the load. MEM also displays `0x10`. Looking only at those two buses, it appears that the processor duplicated the load.
+
+| Edge | PC in EX | Valid_EX | PC in MEM | Valid_MEM |
+| ---- | -------- | -------: | --------- | --------: |
+| 6    | 0x10     |        1 | 0x0C      |         1 |
+| 7    | 0x10     |        0 | 0x10      |         1 |
+| 8    | 0x14     |        1 | 0x10      |         0 |
+
+The single valid copy moves from EX into MEM. The invalid stage retains old bits because its payload was held. This is why I display Valid beside every stage PC. A bubble is an empty slot. An architectural NOP such as `addi x0,x0,0` is still a real instruction.
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-EX_MEM_Register.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-EX_MEM_Register.webp"
+      alt="EX/MEM subcircuit carrying store data, address and memory controls"
+      width="8664"
+      height="5760"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    EX/MEM contains the operands that RAM actually sees. Keep the store value separate from the
+    ALU's immediate input.
+  </figcaption>
+</figure>
+
+On the baseline machine, EX/MEM and MEM/WB continue to capture every edge during a load-use stall. A baseline taken branch also leaves these two boundaries free to advance. The branch is older than the two instructions being discarded.
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-MEM_WB_Register.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-MEM_WB_Register.webp"
+      alt="MEM/WB subcircuit carrying the three write-back candidates and register address"
+      width="5481"
+      height="4281"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The result MUX chooses among saved values belonging to the same instruction. The PC+4 input
+    carries a jump's link address.
+  </figcaption>
+</figure>
+
+The final write enables are where validity becomes observable. For the fixed-latency baseline, use the following conditions with reset inactive and valid addresses.
+
+```text
+RFWrite  = Valid_W & RegWrite_W & (rd_W != 0)
+RAMWrite = Valid_M & MemWrite_M
+RAMRead  = Valid_M & (MemRead_M | MemWrite_M)
+```
+
+The store read is intentional. The byte-lane merge from Part 2 still needs OldWord. Reuse the same validity discipline in forwarding, hazard detection and branch recovery. An invalid producer must never supply a newer operand.
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-memory.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-memory.webp"
+      alt="Pipelined RAM between EX/MEM and MEM/WB"
+      width="3750"
+      height="2400"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Compare this with the RAM loop in Part 2. Here the address and store value leave EX/MEM
+    together. Follow the gates below RAM to see how validity prevents a bubble from writing memory.
+  </figcaption>
+</figure>
+
+## Read the first five edges yourself
+
+Load [the ten-word integration image](/blog/rv32i/lab/integration.hex) into instruction ROM. Set the PC to zero, clear the four Valid bits and release reset. The table shows byte PCs in hexadecimal after rising edges. A dash means Valid is zero.
+
+| Edge |  IF |  ID |  EX | MEM |  WB |
+| ---: | --: | --: | --: | --: | --: |
+|    1 |  04 |  00 |   — |   — |   — |
+|    2 |  08 |  04 |  00 |   — |   — |
+|    3 |  0C |  08 |  04 |  00 |   — |
+|    4 |  10 |  0C |  08 |  04 |  00 |
+|    5 |  14 |  10 |  0C |  08 |  04 |
+
+The table captures the distinction between latency and throughput. An instruction still crosses five stages. Once filled, an ideal single-issue pipeline can finish one instruction per cycle. For N instructions and no stalls or flushes, that is N+4 stage cycles from the beginning of fetch through completion of the last WB stage. Clock period, register overhead and bubbles determine the actual speedup. The trace alone cannot establish a fivefold improvement.
+
+At edge 4, ADD at 0x08 needs x1 and x2. One producer is in WB and the other is in MEM. The register values captured during decode cannot both be current. [Part 4](/blog/rv32i-04-hazards-and-debugging/) follows the two forwarding selectors and then the branch that exposed a missing wire.
+
+_Reproduction data · [30 rising edges](/blog/rv32i/lab/trace.csv). The trace comes from an archived Logisim test copy. The stage names in the CSV preserve the original tunnel spelling._
+
+[Explore all 33 Logisim circuits and the lab files](/blog/rv32i/)

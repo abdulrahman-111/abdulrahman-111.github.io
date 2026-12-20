@@ -1,0 +1,200 @@
+[
+  {
+    "file": "sc-main.png",
+    "title": "Full processor",
+    "width": 13230,
+    "height": 5532
+  },
+  {
+    "file": "sc-ALU.png",
+    "title": "ALU",
+    "width": 4083,
+    "height": 2322
+  },
+  {
+    "file": "sc-ALU_decoder_CPU.png",
+    "title": "ALU decoder",
+    "width": 4482,
+    "height": 3771
+  },
+  {
+    "file": "sc-Branch_Controllrer.png",
+    "title": "Branch controller",
+    "width": 4992,
+    "height": 2319
+  },
+  {
+    "file": "sc-Data_memory.png",
+    "title": "Data memory",
+    "width": 2997,
+    "height": 1038
+  },
+  {
+    "file": "sc-ImmediateGenerator.png",
+    "title": "ImmediateGenerator",
+    "width": 3780,
+    "height": 1968
+  },
+  {
+    "file": "sc-Load_unit_dd484da8.png",
+    "title": "Load unit",
+    "width": 4086,
+    "height": 2070
+  },
+  {
+    "file": "sc-Store_Unit_54195795.png",
+    "title": "Store unit",
+    "width": 3867,
+    "height": 2205
+  },
+  {
+    "file": "sc-core.png",
+    "title": "Datapath detail",
+    "width": 8520,
+    "height": 5640
+  },
+  {
+    "file": "sc-instruction_decoder.png",
+    "title": "instruction decoder",
+    "width": 2280,
+    "height": 1074
+  },
+  {
+    "file": "sc-instruction_memory.png",
+    "title": "instruction memory",
+    "width": 4038,
+    "height": 1389
+  },
+  {
+    "file": "sc-main_control_unit.png",
+    "title": "Main control unit",
+    "width": 5160,
+    "height": 3945
+  },
+  {
+    "file": "sc-pc_riscv.png",
+    "title": "Program counter",
+    "width": 5736,
+    "height": 1812
+  },
+  {
+    "file": "sc-ram-path.png",
+    "title": "RAM feedback loop",
+    "width": 3330,
+    "height": 1410
+  },
+  {
+    "file": "sc-register_file.png",
+    "title": "register file",
+    "width": 8421,
+    "height": 3684
+  },
+  {
+    "file": "pipe-main.png",
+    "title": "Full processor",
+    "width": 12576,
+    "height": 6501
+  },
+  {
+    "file": "pipe-ALU_decoder_CPU.png",
+    "title": "ALU decoder",
+    "width": 7038,
+    "height": 4008
+  },
+  {
+    "file": "pipe-EX_MEM_Register.png",
+    "title": "EX MEM Register",
+    "width": 8664,
+    "height": 5760
+  },
+  {
+    "file": "pipe-Forwarding_Unit.png",
+    "title": "Forwarding Unit",
+    "width": 4248,
+    "height": 1968
+  },
+  {
+    "file": "pipe-Hazard_Detection_Unit.png",
+    "title": "Hazard Detection Unit",
+    "width": 4269,
+    "height": 2604
+  },
+  {
+    "file": "pipe-ID_EX_Register.png",
+    "title": "ID EX Register",
+    "width": 6498,
+    "height": 5955
+  },
+  {
+    "file": "pipe-IF_ID_Register.png",
+    "title": "IF ID Register",
+    "width": 3444,
+    "height": 2274
+  },
+  {
+    "file": "pipe-Jump_Redirect_Unit.png",
+    "title": "Jump Redirect Unit",
+    "width": 4647,
+    "height": 3390
+  },
+  {
+    "file": "pipe-Load_unit_dd484da8.png",
+    "title": "Load unit",
+    "width": 4056,
+    "height": 2070
+  },
+  {
+    "file": "pipe-MEM_WB_Register.png",
+    "title": "MEM WB Register",
+    "width": 5481,
+    "height": 4281
+  },
+  {
+    "file": "pipe-Pipeline_Control_Unit.png",
+    "title": "Pipeline Control Unit",
+    "width": 3315,
+    "height": 1593
+  },
+  {
+    "file": "pipe-Source_Usage_Decoder.png",
+    "title": "Source Usage Decoder",
+    "width": 6087,
+    "height": 4158
+  },
+  {
+    "file": "pipe-Store_Unit_54195795.png",
+    "title": "Store unit",
+    "width": 3867,
+    "height": 2205
+  },
+  {
+    "file": "pipe-WB_ID_Bypass.png",
+    "title": "WB ID Bypass",
+    "width": 5166,
+    "height": 3231
+  },
+  {
+    "file": "pipe-branch.png",
+    "title": "Branch immediate connection",
+    "width": 1050,
+    "height": 690
+  },
+  {
+    "file": "pipe-execute.png",
+    "title": "Execute stage",
+    "width": 3660,
+    "height": 2610
+  },
+  {
+    "file": "pipe-main_control_unit.png",
+    "title": "Main control unit",
+    "width": 6054,
+    "height": 4482
+  },
+  {
+    "file": "pipe-memory.png",
+    "title": "Memory stage",
+    "width": 3750,
+    "height": 2400
+  }
+]
