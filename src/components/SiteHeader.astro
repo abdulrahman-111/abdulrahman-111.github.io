@@ -232,6 +232,7 @@ const isCurrentRoute = (href: string) =>
 
   .site-header__nav ul {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.2rem;
     margin: 0;
     padding: var(--space-2);
@@ -239,7 +240,9 @@ const isCurrentRoute = (href: string) =>
   }
 
   .site-header__nav a {
-    display: block;
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius);
     min-height: 2.75rem;
     padding: 0.55rem;
     color: var(--color-text);
@@ -256,7 +259,6 @@ const isCurrentRoute = (href: string) =>
   .site-header__nav a[aria-current='page'] {
     color: var(--color-accent);
     background: var(--color-accent-soft);
-    border-radius: var(--radius);
   }
 
   .site-header__resume-action {

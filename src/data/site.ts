@@ -1,4 +1,5 @@
 export interface NavigationItem {
+  detail?: string;
   label: string;
   href: string;
 }
@@ -43,8 +44,9 @@ export const siteConfig: SiteConfig = {
     medium: 'https://medium.com/@agofficial',
   },
   navigation: [
+    { label: 'About', href: '/about/', detail: 'Background, education and skills' },
+    { label: 'Journey', href: '/journey/', detail: 'Teaching, leadership and milestones' },
     { label: 'Projects', href: '/projects/' },
-
     { label: 'Writing', href: '/blog/' },
     { label: 'Experience', href: '/experience/' },
     { label: 'Playground', href: '/playground/' },

@@ -19,18 +19,18 @@ const entries = [
     href: '/projects/#' + item.repo,
     keywords: item.detail,
   })),
-  ...siteConfig.navigation.map((page) => ({ title: page.label, detail: 'Page', href: page.href })),
-  ...['Home', 'About', 'Credentials'].map((title, i) => ({
-    title,
-    detail: 'Page',
-    href: ['/', '/about/', '/certifications/'][i],
+  ...siteConfig.navigation.map((page) => ({
+    title: page.label,
+    detail: page.detail ?? 'Page',
+    href: page.href,
   })),
+  { title: 'Home', detail: 'Page', href: '/' },
+  { title: 'Credentials', detail: 'Page', href: '/certifications/' },
   {
     title: 'Academic honors and competitions',
     detail: 'Scholarship · President’s List · Dean’s List · ECPC · SolveThe17',
     href: '/certifications/#honors',
   },
-  { title: 'Journey', detail: 'Teaching, leadership and milestones', href: '/journey/' },
   {
     title: 'Kubernetes cluster',
     detail: 'Playground · Pods, load balancing, monitoring and rollout',
