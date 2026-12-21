@@ -9,8 +9,15 @@ test('RV32I series links every lab, full-size circuit and chapter in reading ord
   await page.goto('/blog/rv32i/');
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await expect(page.locator('.files a[download]')).toHaveCount(4);
+  const downloads = await page
+    .locator('.files a[download]')
+    .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')?.split('/').pop()));
+  expect(downloads.sort()).toEqual(['integration.hex', 'registers.json', 'trace.csv']);
   await expect(page.locator('.gallery a[data-image-viewer]')).toHaveCount(33);
+  const gallery = await page
+    .locator('.gallery a[data-image-viewer]')
+    .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')));
+  const diagrams = new Set<string>();
   const chapters = await page
     .locator('.chapter')
     .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')!));
@@ -23,10 +30,14 @@ test('RV32I series links every lab, full-size circuit and chapter in reading ord
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), href).toBe(320);
     await expect(page.locator('.cpu-series [aria-current]')).toHaveAttribute('href', href);
-    await expect(page.locator('.article-prose figure')).toHaveCount(i < 2 ? 6 : 8);
+    const links = await page
+      .locator('.article-prose figure a[data-image-viewer]')
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')!));
+    for (const link of links) diagrams.add(link);
     await expect(page.locator('video[controls][poster]')).toHaveAttribute('preload', 'none');
     await expect(page.locator('.article-prose a[href$=".md"]')).toHaveCount(0);
   }
+  expect([...diagrams].sort()).toEqual(gallery.sort());
 });
 
 test('the CPU guide and a chapter pass automated accessibility checks', async ({ page }) => {

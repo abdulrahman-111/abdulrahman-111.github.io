@@ -14,7 +14,6 @@ const groups = [
   ['pipe', 'Pipelined CPU'],
 ] as const;
 const lab = [
-  ['decoder.circ', 'Archived ALU decoder'],
   ['integration.hex', 'Ten-word ROM image'],
   ['trace.csv', 'Pipeline trace'],
   ['registers.json', 'Register comparisons'],
@@ -59,9 +58,10 @@ const lab = [
         the next.
       </p>
       <p>
-        The core build implements ADDI, ADD, LW, SW, BEQ and JAL from RV32I. The readings show how
-        the larger design handles more instructions. You’ll wire the CPU yourself using the diagrams
-        below. The downloadable circuit is a decoder only.
+        The ten-word test uses ADDI, ADD, LW, SW, BEQ and JAL. The lessons also cover shifts,
+        comparisons, logic, upper immediates, byte and halfword accesses, signed and unsigned
+        branches and JALR. Use the diagrams to build each block and the recorded trace to compare
+        pipeline timing. The exercises do not establish full RV32I compliance.
       </p>
     </section>
     <section id="parts">
@@ -136,10 +136,9 @@ const lab = [
     <section id="lab">
       <h2>Lab files</h2>
       <p>
-        The decoder is the archived test copy. The recorded checks apply to that version only. Read
-        each CSV row as the state after a rising edge. Addresses and data are hexadecimal. A <code
-          >U</code
-        > marks an undefined value. The x15 discrepancy discussed in Part 4 remains open.
+        The trace and register readback come from the original pipeline test. Read each CSV row as
+        the state after a rising edge. Addresses and data are hexadecimal. A <code>U</code> marks an undefined
+        value. The x15 discrepancy discussed in Part 4 remains open.
       </p>
       <div class="files">
         {

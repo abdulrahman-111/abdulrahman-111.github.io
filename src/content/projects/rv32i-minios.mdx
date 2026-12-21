@@ -18,7 +18,7 @@ contribution: []
 
 ## Completed CPU work
 
-I completed CPU implementations in Logisim and Verilog. The design includes a program counter, control unit, ALU decoder, and instruction memory. I wrote assembly and hexadecimal programs to exercise the CPU. The complete processor source remains private. I’ve shared the archived decoder test circuit, ROM image, signal trace and register comparisons.
+I completed CPU implementations in Logisim and Verilog. The design includes a five-stage pipeline with operand forwarding, load-use stalls and branch recovery. I wrote assembly and hexadecimal programs to exercise the CPU. The complete processor source remains private. I’ve shared the circuit diagrams, ROM image, signal trace and register comparisons.
 
 [Building a RISC-V CPU in Logisim](/blog/rv32i/) follows the design from single-cycle execution to pipeline hazards. I used these circuits to understand the CPU before writing Verilog and preparing for miniOS.
 

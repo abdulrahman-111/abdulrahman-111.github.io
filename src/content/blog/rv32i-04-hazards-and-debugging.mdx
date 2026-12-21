@@ -1,5 +1,5 @@
 ---
-title: 'Building a RISC-V CPU in Logisim, Part 4 — The branch was taken. Where did it go?'
+title: 'Building a RISC-V CPU in Logisim, Part 4 — Forwarding, stalls and branch recovery'
 description: 'Use a ten-word program to trace forwarding, a load-use stall and a taken branch that went to the wrong address.'
 published: 2026-12-20
 category: systems-programming
@@ -96,7 +96,7 @@ Consider an ADDI writing x5, followed by two independent instructions and then a
 
 I handle this timing case by comparing each ID source with the live WB destination and selecting Result_W on a valid, nonzero write match. Test it by putting a recognizable old value in x5, then compare the raw read port and the value entering ID/EX. The latter must already show the new result before the sampling edge.
 
-## Edges 6 through 8 — Spending exactly one cycle on a load
+## Decode which sources are real
 
 <figure>
   <a href="/blog/rv32i/assets/pipe-Source_Usage_Decoder.png" data-image-viewer>
@@ -115,7 +115,29 @@ I handle this timing case by comparing each ID source with the live WB destinati
   </figcaption>
 </figure>
 
-Try changing the instruction after `lw x5,0(x1)` from `add x6,x2,x5` to `addi x6,x2,5`. Bits 24 through 20 still contain 5. Only the first consumer reads x5. This is the same overlapping-field problem that caused the ADDI failure in [Part 1](/blog/rv32i-01-single-cycle-datapath/).
+The hazard detector needs two extra bits per instruction in ID. Decode them from the opcode before comparing the source addresses with the load destination in EX.
+
+| Instruction family | Uses rs1 | Uses rs2 | Where the operand goes      |
+| ------------------ | -------- | -------- | --------------------------- |
+| OP                 | Yes      | Yes      | Both ALU inputs             |
+| OP-IMM, load       | Yes      | No       | ALU input A                 |
+| Store              | Yes      | Yes      | Address base and store data |
+| Branch             | Yes      | Yes      | Comparator                  |
+| JALR               | Yes      | No       | Target base                 |
+| LUI, AUIPC, JAL    | No       | No       | No register source          |
+
+For the implementation here, store data must be ready in EX to enter EX/MEM. A load followed by a store of that value needs the same one-cycle pause as an arithmetic consumer. A separate late bypass into MEM would change this rule.
+
+```text
+depends = (usesRS1_D & (rs1_D == rd_E))
+        | (usesRS2_D & (rs2_D == rd_E))
+stall   = Valid_D & Valid_E & MemRead_E
+        & (rd_E != 0) & depends
+```
+
+Try `lw x5, 0(x0)` followed by `addi x6, x0, 5`. The immediate puts 5 on the apparent rs2 address. Probe the source flags and address comparisons. The rs2 comparison should be true while the stall stays low. Replace the second word with `addi x6, x5, 5`. This time the dependency on rs1 must hold fetch.
+
+## Edges 6 through 8 — Spending exactly one cycle on a load
 
 <figure>
   <a href="/blog/rv32i/assets/pipe-Hazard_Detection_Unit.png" data-image-viewer>
@@ -133,12 +155,6 @@ Try changing the instruction after `lw x5,0(x1)` from `add x6,x2,x5` to `addi x6
     input back to ID/EX even if a local pin label suggests ID.
   </figcaption>
 </figure>
-
-```text
-stall = Valid_D & Valid_E & MemRead_E & (rd_E != 0)
-      & ((UsesRs1_D & (rs1_D == rd_E))
-       | (UsesRs2_D & (rs2_D == rd_E)))
-```
 
 In the actual program, LW at 0x10 is producing x4 for the ADD at 0x14. At edge 6, Stall is high. PCWrite and IFIDWrite are low. IDEXFlush is high. These outputs determine what the registers capture at the following edge.
 
@@ -216,7 +232,7 @@ In that snapshot the tunnel ended at canvas coordinate (2570,1150). The controll
     />
   </a>
   <figcaption>
-    The current Main.circ connects (2560,1150) to (2590,1150). Follow the fourth input on the left
+    The top-level circuit connects (2560,1150) to (2590,1150). Follow the fourth input on the left
     into BranchImm. This view shows the repaired connection. The values above come from the archived
     runs.
   </figcaption>
@@ -252,6 +268,50 @@ At edge 9 fetch already happens to be at the branch target, 0x20. The generic re
 | Taken redirect  |       1 |         1 |         1 |         1 |
 
 A redirect wins if both requests are asserted. Leave EX/MEM advancing so the transfer itself survives. JAL and JALR still need to write a link register when rd is nonzero.
+
+## Check the target before redirecting
+
+The jump unit receives two target candidates. The PC-relative adder uses `PC_E + Imm_E` for a branch or JAL. JALR takes the forwarded register plus the I immediate through the ALU and clears bit zero. The comparator must see the forwarded register values even if the ALU input muxes are selecting a PC or an immediate.
+
+```text
+request          = Valid_E & (Jump_E | BranchTaken_E)
+target           = JALR_E ? (ALUResult_E & 0xFFFFFFFE) : PC_E + Imm_E
+TargetMisaligned = request & (target[1] | target[0])
+Redirect         = request & !TargetMisaligned
+```
+
+Test this unit separately with a JALR sum of `0x205`, then `0x207`. The first selects `0x204`. The second produces `0x206` and should raise the alignment flag and suppress the redirect. Clear Valid and repeat. A discarded instruction must make neither request. These probes check the redirect gate. Delivering a precise architectural exception would also require saving the faulting PC and suppressing its side effects.
+
+## Follow the first useful write after the flush
+
+Open the [trace viewer](/blog/rv32i/#trace) at edge 10. The branch at `0x18` has left EX. The next useful instruction is `addi x7, x5, 1` at `0x20`. Follow its PC and valid bit together.
+
+| After edge | Where to look | What to check                                             |
+| ---------- | ------------- | --------------------------------------------------------- |
+| 10         | IF            | Fetch restarts at 20 with both younger slots invalid      |
+| 11         | ID            | The refetched word at 20 enters decode                    |
+| 12         | EX            | The ADDI uses 30 and 1                                    |
+| 13         | MEM           | The ADDI advances while the JAL at 24 redirects to itself |
+| 14         | WB            | PC 20 is valid and the result bus reads `0000001F`        |
+| 15         | Register file | Expect x7 to capture 31 on this edge                      |
+
+At edge 12 the CSV shows `ForwardedB = 5`. That is the second register value before the ALU mux. ADDI selects the immediate 1 after that point.
+
+The CSV shows stage PCs and the WB result. It does not sample the physical x7 output on every edge. The final register readback gives a separate check on that last prediction.
+
+## Try to break the pipeline
+
+Each experiment below is a proposed rerun. Reset between tests and initialize the data word at address zero to 12 for the load cases.
+
+| Test sequence                                          | Expected outcome                                     |
+| ------------------------------------------------------ | ---------------------------------------------------- |
+| `addi x1,x0,1` then `addi x1,x0,2` then `add x2,x1,x1` | Both inputs choose the newer result and x2 becomes 4 |
+| `addi x1,x0,1` then `lw x1,0(x0)` then `add x2,x1,x0`  | One pause, then x2 receives 12 from WB               |
+| `lw x0,0(x0)` then `add x2,x0,x0`                      | No register dependency and x2 stays zero             |
+| `lw x1,0(x0)` then `sw x1,4(x0)`                       | One pause and RAM row 1 receives 12                  |
+| `addi x1,x0,12` then `jalr x5,0(x1)` at PC 4           | Fetch redirects to 12 and x5 receives 8              |
+
+For the opposite branch outcome in the integration program, replace ROM row 6 with `00328463`. That changes `beq x5,x5,8` to `beq x5,x3,8`. With 30 and 15 on the comparator inputs the branch falls through. Now x6 should receive 99 and x7 should still receive 31. In a separate taken-branch run, put `sw x0,0(x0)` in the skipped slot. RAM word zero should keep its earlier 15. That checks the flush at the memory write pin as well as the register file.
 
 ## What the run established
 

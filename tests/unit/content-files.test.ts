@@ -31,26 +31,26 @@ const approvedProjects = [
 const approvedArticles = [
   {
     id: 'rv32i-01-single-cycle-datapath',
-    title: 'Building a RISC-V CPU in Logisim, Part 1 — Why my ADDI subtracted 1,024',
+    title:
+      'Building a RISC-V CPU in Logisim, Part 1 — Wiring the single-cycle datapath from fetch to writeback',
     published: '2026-12-20',
     sourceUrl: undefined,
   },
   {
     id: 'rv32i-02-single-cycle-memory',
-    title:
-      'Building a RISC-V CPU in Logisim, Part 2 — Changing one byte without losing the other three',
+    title: 'Building a RISC-V CPU in Logisim, Part 2 — Memory, branches and jumps',
     published: '2026-12-20',
     sourceUrl: undefined,
   },
   {
     id: 'rv32i-03-pipeline-registers',
-    title: 'Building a RISC-V CPU in Logisim, Part 3 — Five instructions in flight',
+    title: 'Building a RISC-V CPU in Logisim, Part 3 — Building the five-stage pipeline',
     published: '2026-12-20',
     sourceUrl: undefined,
   },
   {
     id: 'rv32i-04-hazards-and-debugging',
-    title: 'Building a RISC-V CPU in Logisim, Part 4 — The branch was taken. Where did it go?',
+    title: 'Building a RISC-V CPU in Logisim, Part 4 — Forwarding, stalls and branch recovery',
     published: '2026-12-20',
     sourceUrl: undefined,
   },

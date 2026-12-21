@@ -1,5 +1,5 @@
 ---
-title: 'Building a RISC-V CPU in Logisim, Part 2 — Changing one byte without losing the other three'
+title: 'Building a RISC-V CPU in Logisim, Part 2 — Memory, branches and jumps'
 description: 'Follow a byte store through the RAM feedback path, then trace signed loads, branches and jumps.'
 published: 2026-12-20
 category: systems-programming
@@ -44,6 +44,52 @@ A wiring error here can survive a word-store test. If both the load and store us
     below RAM lets MemWrite request a read even when MemRead is low.
   </figcaption>
 </figure>
+
+## Connect the RAM ports
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-Data_memory.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-Data_memory.webp"
+      alt="Data RAM with word address, read data, write data and clock connections"
+      width="2997"
+      height="1038"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Probe the RAM output and input separately. During a byte store you need to see both the previous
+    word and its replacement.
+  </figcaption>
+</figure>
+
+Use a 32-bit RAM with separate data ports. Connect the word index to its address input and route its read bus to both the load unit and the store unit. Only the store unit drives the write data input. Connect the clock to the same rising edge used by the register file. Keep automatic ticks off while you check the enables.
+
+| Operation            | Read old word | Write RAM | Write register         |
+| -------------------- | ------------- | --------- | ---------------------- |
+| LB, LBU, LH, LHU, LW | Yes           | No        | Yes, unless rd is zero |
+| SB, SH, SW           | Yes           | Yes       | No                     |
+| Arithmetic           | No            | No        | Yes, unless rd is zero |
+| Conditional branch   | No            | No        | No                     |
+
+The main decoder's `MemRead` identifies a load. When the RAM has a separate read enable, drive it with `MemRead OR MemWrite` so a partial store can see the old word. For a full store the merge replaces every bit, so the old value is immaterial.
+
+A 24-bit index selects 2²⁴ words, or 64 MiB of bytes. The splitter ignores address bits 31 through 26. With no range check, `0x04000100` and `0x00000100` reach the same row. Keep the lab addresses inside that window. An address splitter by itself gives no protection against an out-of-range access.
+
+### Choose the width before shifting
+
+Use the opcode to select load or store, then decode funct3 inside that family. The store source is always the low portion of rs2. The address tells you where that portion belongs in the destination word.
+
+| funct3 | Load | Store    | Unshifted store mask |
+| ------ | ---- | -------- | -------------------- |
+| 000    | LB   | SB       | `000000FF`           |
+| 001    | LH   | SH       | `0000FFFF`           |
+| 010    | LW   | SW       | `FFFFFFFF`           |
+| 100    | LBU  | No store | —                    |
+| 101    | LHU  | No store | —                    |
+
+For a second test, start over with `11223344` and execute `sh x5, 2(x1)` with x5 = `DEADBEEF`. The byte offset is 2, so shift the mask and the low halfword left by 16. The old low halfword survives and the new word is `BEEF3344`. Read offset 2 with LH and LHU. Expect `FFFFBEEF` and `0000BEEF` respectively. If both produce `00003344`, check the lane shift ahead of the extenders.
 
 ## Build the store path from the bytes that must survive
 
@@ -182,6 +228,38 @@ For a concrete check, put a taken BEQ at `0x18` with displacement +8. The target
 
 JALR provides a second useful check. With rs1 equal to `0x201` and immediate 4, the ALU produces `0x205`. Clear bit zero to get `0x204`. If the jump itself is at PC `0x40`, the register file receives `0x44`. Probe both values on the same instruction. The next fetch address and the return address travel down different wires.
 
+## Test the six branch conditions
+
+Wire the two register values to an equality comparator, a signed less-than comparator and an unsigned less-than comparator. Use funct3 to select one of those outputs or its inverse. Gate the selected condition with `Branch`. Otherwise a coincidental equality during another instruction could redirect fetch.
+
+Try rs1 = `FFFFFFFF` and rs2 = `00000001`. The same inputs represent −1 and 1 in signed arithmetic, or 4,294,967,295 and 1 in unsigned arithmetic.
+
+| funct3 | Instruction | Selected condition   | Taken |
+| ------ | ----------- | -------------------- | ----- |
+| 000    | BEQ         | Equal                | No    |
+| 001    | BNE         | Invert equal         | Yes   |
+| 100    | BLT         | Signed less          | Yes   |
+| 101    | BGE         | Invert signed less   | No    |
+| 110    | BLTU        | Unsigned less        | No    |
+| 111    | BGEU        | Invert unsigned less | Yes   |
+
+Repeat with equal operands. Both greater-or-equal instructions must now take the branch. For a backward branch at PC `0x20` with displacement −8, probe `FFFFFFF8` on the immediate bus and `00000018` on the target bus. With the condition false the PC should advance to `0x24` even though the target adder still shows `0x18`.
+
+## Make a call and return
+
+Start a fresh ROM at zero. This time use a nonzero destination for JAL so you can observe the link.
+
+| PC  | Word       | Assembly         | Next PC |
+| --- | ---------- | ---------------- | ------- |
+| 00  | `008000EF` | `jal x1, 8`      | 08      |
+| 04  | `0000006F` | `jal x0, 0`      | 04      |
+| 08  | `00700113` | `addi x2, x0, 7` | 0C      |
+| 0C  | `00008067` | `jalr x0, 0(x1)` | 04      |
+
+At the first edge x1 should capture 4 while the PC becomes 8. The small routine writes 7 to x2 and returns through x1. JALR computes a possible link of `0x10`, which x0 discards. The loop at 4 keeps the routine from running twice.
+
+Use the register-based target for JALR and the PC-relative target for JAL or a taken branch. Otherwise advance by four. Clearing JALR bit zero still permits a target ending in binary 10. This CPU fetches four-byte instructions, so both low bits must be zero. Dropping bit 1 at the ROM input would silently fetch the wrong instruction. Part 4 shows the pipeline's alignment check.
+
 ## A small lab before pipelining
 
 Initialize RAM row 0x40 to `11223344`. Run the following sequence, stepping one instruction at a time on the single-cycle model.
@@ -194,6 +272,18 @@ lb   x6, 1(x1)
 lbu  x7, 1(x1)
 lw   x8, 0(x1)
 done: jal x0, done
+```
+
+For direct entry, use these 32-bit ROM words starting at row zero.
+
+```text
+10000093
+0AA00293
+005080A3
+00108303
+0010C383
+0000A403
+0000006F
 ```
 
 Check the new RAM word immediately after SB, then check x6, x7 and x8 against the byte and word results above. These are expected values for the exercise.

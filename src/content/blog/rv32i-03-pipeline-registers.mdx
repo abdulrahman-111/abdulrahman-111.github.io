@@ -1,5 +1,5 @@
 ---
-title: 'Building a RISC-V CPU in Logisim, Part 3 — Five instructions in flight'
+title: 'Building a RISC-V CPU in Logisim, Part 3 — Building the five-stage pipeline'
 description: 'Turn the single-cycle datapath into a five-stage pipeline and follow a store across four register boundaries.'
 published: 2026-12-20
 category: systems-programming
@@ -109,6 +109,46 @@ validD    = Valid_F & !IFIDFlush
 
 Reset clears the state. With reset inactive, capture a valid ADDI at PC zero. Change the inputs to the next instruction at PC four and set IFIDWrite low. Apply an edge. Both instruction and PC should retain their old values. Now assert Flush while keeping Write low. Valid must become zero. This last test finds a surprisingly easy wiring mistake, feeding the same hold signal to every register.
 
+## Move control through the pipeline
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-main_control_unit.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-main_control_unit.webp"
+      alt="Pipeline opcode decoder with a separate immediate arithmetic selection"
+      width="6054"
+      height="4482"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Follow the OP-IMM comparison to the ALUOp selector. This is where the revised decoder receives
+    11 for immediate arithmetic.
+  </figcaption>
+</figure>
+
+In IF, connect PC to the ROM and the incrementer exactly as before. Put the instruction, its address and the return address on the same side of the IF/ID boundary. After each edge, probe the instruction in ID against the ROM row at `PC_D >> 2`. If you use the live fetch address to identify that word, you will usually be one row ahead.
+
+Decode the registered instruction in ID. Feed its opcode into main control, its function bits into the ALU decoder and its source addresses into the register file. Generate the immediate here too. The control diagram includes `ValidOpcode`. This says the opcode matches a known family. A pipeline valid bit tells you whether the slot contains a live instruction. Even a correctly encoded instruction can be on a path the CPU just discarded.
+
+I decide which wires cross a boundary by asking where each signal gets its last use.
+
+| Last use | Values to keep together                                                            | Failure if they come from the next instruction |
+| -------- | ---------------------------------------------------------------------------------- | ---------------------------------------------- |
+| ID       | ImmSrc, ALUOp and the instruction fields                                           | Wrong offset or operation                      |
+| EX       | PC, operand values and numbers, immediate, ALU selectors, branch and jump controls | Wrong address, comparison or redirect          |
+| MEM      | Effective address, forwarded store value, funct3, memory enables                   | Wrong row, lane or access width                |
+| WB       | ALU result, load result, PC + 4, rd, RegWrite and ResultSrc                        | Right answer written into the wrong register   |
+
+A field can have several consumers. A branch uses funct3 in EX, while a load needs it one stage later. Run the three funct3 wires through EX/MEM even when the ALU decoder has already finished with them.
+
+### Separate the three additions in EX
+
+For `auipc x4, 1` at byte PC `0x20`, select the saved EX PC on A and `0x1000` on B. Expect `0x1020`. For a load, select the base register and the signed offset instead. For a taken branch, use a separate target adder with the saved PC and the B offset while the comparator reads both register operands.
+
+A JAL at the same address with offset 12 needs target `0x2C` immediately and link `0x24` later. Route the target back to fetch. Carry the link forward to WB with the jump's destination. Recomputing the link from the live fetch PC after a redirect would give the caller an address inside the callee.
+
 ## Carry the source numbers as well as the values
 
 <figure>
@@ -214,6 +254,63 @@ The store read is intentional. The byte-lane merge from Part 2 still needs OldWo
     together. Follow the gates below RAM to see how validity prevents a bubble from writing memory.
   </figcaption>
 </figure>
+
+## Finish MEM and WB
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-Store_Unit_54195795.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-Store_Unit_54195795.webp"
+      alt="Pipeline store unit merging the saved store operand with the old memory word"
+      width="3867"
+      height="2205"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Check the lane selector against the low two bits of the address in EX/MEM while the following
+    instruction is using the ALU.
+  </figcaption>
+</figure>
+
+Rebuild the byte store from Part 2. At the start of MEM you need address `0x101`, rs2 data ending in `AA` and funct3 = 000 together. The RAM should display row `0x40`. With `11223344` on its output, the store unit must drive `1122AA44` before the next edge. Let the next instruction in EX calculate a different address, such as `0x108`. If the RAM address changes with it, the address wire bypassed EX/MEM.
+
+<figure>
+  <a href="/blog/rv32i/assets/pipe-Load_unit_dd484da8.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/pipe-Load_unit_dd484da8.webp"
+      alt="Pipeline load unit selecting and extending bytes and halfwords before MEM/WB"
+      width="4056"
+      height="2070"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Compare the raw word, selected lane and formatted result before advancing the clock.
+  </figcaption>
+</figure>
+
+Follow that store with `lb x6, 1(x1)`. On the edge that writes RAM, the load enters MEM. Allow the asynchronous read to settle. Its low address bits select lane one and its funct3 requests sign extension. At the next edge MEM/WB captures `FFFFFFAA` alongside destination 6 and ResultSrc 01. The ALU result traveling with it is still `00000101`. Seeing that address in x6 points to a writeback selection error.
+
+In WB connect the three saved candidates to the result mux. Send its output to the register write port and keep a tap for forwarding. Use the destination from MEM/WB. The instruction currently in ID may already be selecting two entirely different registers.
+
+## Bring up the stages without dependencies
+
+Clear the four valid bits and reset PC to zero. Start with `00500093`, `00A00113` and `00700193` in rows 0 through 2. Fill the next few rows with `00000013`, the encoding of `addi x0, x0, 0`. These are valid instructions that discard their results. A bubble has Valid low.
+
+| Just after edge | First ADDI | Second ADDI | Third ADDI | Newly stored value |
+| --------------- | ---------- | ----------- | ---------- | ------------------ |
+| 1               | ID         | IF          | —          | —                  |
+| 2               | EX         | ID          | IF         | —                  |
+| 3               | MEM        | EX          | ID         | —                  |
+| 4               | WB         | MEM         | EX         | —                  |
+| 5               | Done       | WB          | MEM        | x1 = 5             |
+| 6               | Done       | Done        | WB         | x2 = 10            |
+| 7               | Done       | Done        | Done       | x3 = 7             |
+
+At edge four the first result becomes visible on the WB bus. At edge five the register file samples that bus while MEM/WB captures the second result. If you inspect only the bus after edge five, you will see 10. Probe the physical x1 output to see the 5 that was actually stored. Once these three writes work, replace the independent program with the dependent sequence below.
 
 ## Read the first five edges yourself
 

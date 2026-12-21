@@ -1,17 +1,13 @@
 ---
-title: 'Building a RISC-V CPU in Logisim, Part 1 — Why my ADDI subtracted 1,024'
-description: 'Trace ADDI through a single-cycle processor and see how an immediate bit can turn addition into subtraction.'
+title: 'Building a RISC-V CPU in Logisim, Part 1 — Wiring the single-cycle datapath from fetch to writeback'
+description: 'Wire the PC, ROM, register file, immediate generator, control unit, ALU and writeback path. Trace two ADDI instructions through the circuit.'
 published: 2026-12-20
 category: systems-programming
 tags: [RV32I in Logisim, RISC-V, Logisim, Computer architecture, ALU]
 draft: false
 ---
 
-Five plus 1,024 gave me −1,019.
-
-That was the result of a three-word test on my processor. I could reproduce it without a branch dependency, a data memory access or a complicated program. Even the sign of the error was useful. The result was exactly what I would expect from a working subtractor.
-
-I found the bug while testing the pipelined CPU. To explain it, I want to go back to the single-cycle design. The mistake was already possible at the interface between two blocks there. If you are building along in Logisim, you can expose it with three input pins and a probe.
+What happens between fetching `40008193` and seeing 1,029 in x3? Follow the two clock edges that produce that value, then use the same probes to find out why my first run gave a negative number.
 
 ## Why I started with Logisim
 
@@ -71,9 +67,81 @@ A separate adder continuously computes `PC + 4`. Registering that sum would intr
 
 In Logisim, turn off automatic ticks and place probes at the PC output, instruction bus, both ALU inputs, ALU control, register write address and write data. Before the first edge, check that the bus feeding the register file already holds 5. After the edge, check the stored value in x1. Those are two different observations. A correct input does not prove that a register captured it.
 
-## Decode the failing word by hand
+## Read the whole circuit
 
-Use a splitter with a 32-bit input. Assign the following bit groups explicitly. The order of the visible branches on the canvas depends on the splitter orientation.
+<figure>
+  <a href="/blog/rv32i/assets/sc-main.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-main.webp"
+      alt="Single-cycle CPU with separate instruction and data memories"
+      width="13230"
+      height="5532"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Start at the PC. Follow one loop back to the PC input and another from the register file through
+    the ALU and back to the write port.
+  </figcaption>
+</figure>
+
+I build the two loops separately. The first answers “Which instruction runs next?” The second answers “What does this instruction change?” An ADDI needs both loops. A branch can change the PC without touching a general-purpose register. A store updates RAM while the PC advances normally.
+
+Use 32-bit buses for addresses, instructions and values. Keep the register numbers on five-bit wires. Put a name on each select line at both ends of the circuit. When two mux inputs carry plausible values, a probe on the select line often tells you more than another probe on the output.
+
+### Fetch a word and choose the next PC
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-pc_riscv.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-pc_riscv.webp"
+      alt="PC register with sequential adder, target selection and write enable"
+      width="5736"
+      height="1812"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Probe the current address on Q and the proposed next address on D before clocking the register.
+  </figcaption>
+</figure>
+
+Connect Q to a 32-bit adder with the second input fixed at four. Keep the sum available as `PCPlus4` even when a jump selects a different next address. A jump uses both values on the same edge. It needs the target for fetch and the sequential address for its return link.
+
+Connect input 0 of the next-PC mux to the sum and input 1 to `TargetPC`. Drive the select pin with `Redirect` and the register enable with `PCWrite`. Start with writes enabled and redirects low. With reset released, step twice and look for 0, 4, 8. Disable writes for one edge. Q should hold at 8 even though the adder shows 12. We’ll use that distinction to stall fetch in Part 4.
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-instruction_memory.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-instruction_memory.webp"
+      alt="Instruction ROM addressed through a splitter on the PC bus"
+      width="4038"
+      height="1389"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    The address probe at the ROM should count 0, 1, 2 while the PC counts 0, 4, 8.
+  </figcaption>
+</figure>
+
+Set the ROM data width to 32 and address width to 24. In the contents editor enter the three hex words above in consecutive rows starting at zero. Wire the low bit of the ROM address to PC bit 2. Leave the instruction output combinational. An extra output register here would deliver the previous instruction with the current PC. Fetch and data access have separate memories so a load can read its operand while the ROM is still supplying the instruction that controls it.
+
+### Split the instruction once
+
+Fan the ROM output out to the field splitter and the immediate generator in parallel. The splitter always exposes the same bits. Decode determines which outputs matter.
+
+| Bits          | Wire   | Destination                                                |
+| ------------- | ------ | ---------------------------------------------------------- |
+| 6 through 0   | opcode | Main control                                               |
+| 11 through 7  | rd     | Write address when a register result exists                |
+| 14 through 12 | funct3 | Arithmetic, memory width or branch condition               |
+| 19 through 15 | rs1    | First read address                                         |
+| 24 through 20 | rs2    | Second read address                                        |
+| 31 through 25 | upper7 | Function bits for register operations and immediate shifts |
 
 <figure>
   <a href="/blog/rv32i/assets/sc-instruction_decoder.png" data-image-viewer>
@@ -92,15 +160,103 @@ Use a splitter with a 32-bit input. Assign the following bit groups explicitly. 
   </figcaption>
 </figure>
 
-| Bits of 0x40008193 | Value | Meaning for this instruction  |
-| ------------------ | ----- | ----------------------------- |
-| 6:0                | 0x13  | OP-IMM                        |
-| 11:7               | 3     | Destination x3                |
-| 14:12              | 000   | ADDI                          |
-| 19:15              | 1     | Source x1                     |
-| 31:20              | 0x400 | Signed 12-bit operand, +1,024 |
+Try `00500093`. The second address reads as 5. That wire can select x5 even though ADDI has only one register source. The operand mux must discard that read value. Later, the hazard detector will have to ignore the address too.
 
-The source operand is 5. Bit 31 is zero, so the sign extender produces `0x00000400`. Select the register-file output on ALU A and the immediate on ALU B. The write-back MUX selects the ALU output and RegWrite is high. Both memory enables stay low.
+## Build the register file
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-register_file.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-register_file.webp"
+      alt="Register bank with one write decoder and two independent read multiplexers"
+      width="8421"
+      height="3684"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Trace a single register output to the same numbered input on both read muxes.
+  </figcaption>
+</figure>
+
+Use a constant zero for entry 0 and 31 writable 32-bit registers for entries 1 through 31. Share the write data bus and the rising-edge clock. Decode `rd` with a five-to-32 decoder. For register N, enable capture only when `RegWrite` is high and decoder output N is asserted. Leave output zero disconnected. Avoid gating the clock itself.
+
+Wire the two 32-input muxes in numerical order and select them independently with `rs1` and `rs2`. Changing either address should change its output without a clock tick. Try `addi x1, x1, 1` with x1 initially 5. Before the edge both the stored value and the first read port show 5. The write bus shows 6. Only after the edge does the stored value become 6.
+
+To isolate a wiring error, write the number N into each xN, then read N on one port and 31 − N on the other. Swap the addresses. If a physical register holds the right value and only one read port is wrong, check that mux input. If the stored value itself is wrong, probe the decoder output and enable at the edge. Keep this test for the x15 discrepancy in Part 4.
+
+## Turn instruction bits into an operand
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-ImmediateGenerator.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-ImmediateGenerator.webp"
+      alt="Five immediate formats assembled from instruction fields"
+      width="3780"
+      height="1968"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Follow bit 7 through both the S and B paths. It moves from the bottom of the store offset to bit
+    11 of the branch offset.
+  </figcaption>
+</figure>
+
+Build each format on a separate splitter path. In this table `i` is the instruction, brackets select bits and the groups run from most significant to least significant. Concatenate first, then sign-extend the complete field to 32 bits.
+
+| ImmSrc | Format | Groups in order                     | Width before extension |
+| ------ | ------ | ----------------------------------- | ---------------------- |
+| 000    | I      | `i[31:20]`                          | 12                     |
+| 001    | S      | `i[31:25] i[11:7]`                  | 12                     |
+| 010    | B      | `i[31] i[7] i[30:25] i[11:8] 0`     | 13                     |
+| 011    | U      | `i[31:12]` followed by twelve zeros | 32                     |
+| 100    | J      | `i[31] i[19:12] i[20] i[30:21] 0`   | 21                     |
+
+An I field of `FFF` means −1, so the output is `FFFFFFFF`. A B or J offset already includes a literal low zero. Shifting it again at the target adder doubles the displacement. The U path needs no extender. For `lui x4, 0x12345` the bus should already read `12345000`.
+
+## Wire the main control unit
+
+<figure>
+  <a href="/blog/rv32i/assets/sc-main_control_unit.png" data-image-viewer>
+    <img
+      src="/blog/rv32i/preview/sc-main_control_unit.webp"
+      alt="Opcode comparisons feeding operand selectors, memory enables and register controls"
+      width="5160"
+      height="3945"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    Follow the load and store opcode lines. Both need the address adder, but only the load enables
+    register writeback.
+  </figcaption>
+</figure>
+
+Start with every write disabled. Compare the seven-bit opcode with each constant below. OR together the matching families for each one-bit enable. For a multi-bit selector, work one output bit at a time. For example, the high bit of `ResultSrc` is set by either jump and the low bit by a load.
+
+| Family and hex opcode | ALU A  | ALU B  | Register result | Other action                       |
+| --------------------- | ------ | ------ | --------------- | ---------------------------------- |
+| OP `33`               | rs1    | rs2    | ALU             | Decode register function           |
+| OP-IMM `13`           | rs1    | I      | ALU             | Decode immediate function          |
+| LOAD `03`             | rs1    | I      | Extended load   | Read RAM                           |
+| STORE `23`            | rs1    | S      | None            | Write rs2 through store unit       |
+| BRANCH `63`           | rs1    | rs2    | None            | Compare and select PC + B if taken |
+| LUI `37`              | Zero   | U      | ALU             | Add to zero                        |
+| AUIPC `17`            | PC     | U      | ALU             | Add to current PC                  |
+| JAL `6F`              | Unused | Unused | PC + 4          | Redirect to PC + J                 |
+| JALR `67`             | rs1    | I      | PC + 4          | Redirect using the ALU sum         |
+
+Wire `ALUASrc` inputs 00, 01 and 10 to rs1, PC and zero. Use `ALUSrc` to choose between rs2 and the generated immediate. Keep a separate tap on rs2 before that mux for stores. At PC `0x40`, `auipc x4, 0x12345` should give `0x12345040`. Getting `0x12345044` means the PC input came from the sequential adder.
+
+Drive `RegWrite` for every row with a register result. Select ALU, formatted memory data or PC + 4 with `ResultSrc` values 00, 01 or 10 respectively. Connect the selected bus back to the register file. Check the enable even when the bus looks right. Stores and branches put offset bits on the rd wire, so an accidental write can corrupt an unrelated register.
+
+The original control drawing groups both arithmetic opcodes under ALUOp 10. Use the revised family split below when wiring the decoder. The table describes legal instructions within these families. Recognizing an opcode alone cannot validate every function encoding.
+
+## Check all ten ALU operations
 
 <figure>
   <a href="/blog/rv32i/assets/sc-ALU.png" data-image-viewer>
@@ -119,6 +275,43 @@ The source operand is 5. Bit 31 is zero, so the sign extender produces `0x000004
   </figcaption>
 </figure>
 
+Feed both operands to the arithmetic, logic, shift and comparison blocks in parallel. A four-bit result selector picks one 32-bit output. Derive `Zero` by comparing the selected result with zero. Keep the branch comparator independent so it can distinguish signed and unsigned ordering.
+
+| funct3 | Register operation | Immediate operation |
+| ------ | ------------------ | ------------------- |
+| 000    | ADD or SUB         | ADDI                |
+| 001    | SLL                | SLLI                |
+| 010    | SLT                | SLTI                |
+| 011    | SLTU               | SLTIU               |
+| 100    | XOR                | XORI                |
+| 101    | SRL or SRA         | SRLI or SRAI        |
+| 110    | OR                 | ORI                 |
+| 111    | AND                | ANDI                |
+
+Keep the low 32 bits of a sum or difference. Adding 1 to `FFFFFFFF` gives zero. Feed only the low five bits of the shift amount to each shifter. A register shift by 33 therefore acts like a shift by one. For SLTIU, sign-extend the immediate first and then compare the two 32-bit patterns as unsigned values.
+
+Try A = `FFFFFFFF` and B = `00000001`. Signed SLT should produce 1 and unsigned SLTU should produce 0. Inspect the extenders on the comparison outputs in the ALU drawing. The labels say “sign”. A one-bit true value sign-extended to 32 bits yields `FFFFFFFF`. Use zero extension here and probe the entire result, including its high bits.
+
+## Trace the first two writes
+
+After reset the first instruction selects x0 and 5, adds them and sends the result through input 00 of the writeback mux. At edge one, x1 captures 5 and the PC advances to 4. The ROM now presents `40008193`. Wait for the new read address and immediate to settle. You should see x1 on A, `00000400` on B and `00000405` at the write port for x3. At edge two, x3 captures that value and PC becomes 8. The final JAL keeps fetching itself and discards its link through x0.
+
+When I ran those three words on the pipelined CPU, five plus 1,024 gave me −1,019. I could reproduce it without a branch dependency, a data memory access or a complicated program. Even the sign of the error was useful. The result was exactly what I would expect from a working subtractor.
+
+## Decode the failing word by hand
+
+Return to the instruction splitter and set the input to `40008193`. The order of the visible branches on the canvas depends on the splitter orientation.
+
+| Bits of 0x40008193 | Value | Meaning for this instruction  |
+| ------------------ | ----- | ----------------------------- |
+| 6:0                | 0x13  | OP-IMM                        |
+| 11:7               | 3     | Destination x3                |
+| 14:12              | 000   | ADDI                          |
+| 19:15              | 1     | Source x1                     |
+| 31:20              | 0x400 | Signed 12-bit operand, +1,024 |
+
+The source operand is 5. Bit 31 is zero, so the sign extender produces `0x00000400`. Select the register-file output on ALU A and the immediate on ALU B. The write-back MUX selects the ALU output and RegWrite is high. Both memory enables stay low.
+
 The original decoder exposed a subtle ambiguity. On a register instruction, bits 31 through 25 can identify an operation. On this ADDI, those same seven bits are the high part of the number 1,024. They happen to equal `0100000`, the pattern used to distinguish SUB from ADD in the register instruction family.
 
 Both instruction families reached the old decoder with the same ALUOp. With funct3 equal to zero and those seven bits equal to 0x20, it selected SUB. At 32 bits the consequence was precise.
@@ -136,7 +329,7 @@ Testing only small positive constants had hidden the problem. For values from 0 
   <a href="/blog/rv32i/assets/sc-ALU_decoder_CPU.png" data-image-viewer>
     <img
       src="/blog/rv32i/preview/sc-ALU_decoder_CPU.webp"
-      alt="Single-cycle ALUDecoder.circ and its operation selector"
+      alt="Single-cycle ALU decoder and its operation selector"
       width="4482"
       height="3771"
       loading="lazy"
@@ -144,7 +337,7 @@ Testing only small positive constants had hidden the problem. For values from 0 
     />
   </a>
   <figcaption>
-    The single-cycle project loads ALUDecoder.circ. Compare its ADD and SUB paths with the pipeline
+    The original single-cycle decoder is shown here. Compare its ADD and SUB paths with the pipeline
     decoder below. When moving a decoder between projects, check how the main control unit encodes
     OP-IMM first.
   </figcaption>
@@ -162,8 +355,8 @@ Testing only small positive constants had hidden the problem. For values from 0 
     />
   </a>
   <figcaption>
-    The current pipeline decoder in RV32I_ALU_Decoder_Ready.circ. Trace ALUOp into the family
-    selection logic, then find the output selector. The lab below uses the archived test copy.
+    The current pipeline decoder. Trace ALUOp into the family selection logic, then find the output
+    selector.
   </figcaption>
 </figure>
 
@@ -191,7 +384,7 @@ Handle immediate shifts separately. SRLI and SRAI share funct3 and intentionally
 
 ## Reproduce the fix before adding more hardware
 
-Open the [standalone decoder library](/blog/rv32i/lab/decoder.circ) in Logisim Evolution. Select ALU_decoder_CPU and toggle the inputs below. Values in the last two columns are hexadecimal.
+In Logisim Evolution, connect two-bit ALUOp, three-bit funct3 and seven-bit upper inputs to your decoder. Attach a hexadecimal probe to its four-bit output and toggle the inputs below. Values in the last two columns are hexadecimal.
 
 | ALUOp | funct3 | Upper seven bits | ALU control |
 | ----- | ------ | ---------------- | ----------- |

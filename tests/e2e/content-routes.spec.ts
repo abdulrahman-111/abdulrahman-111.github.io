@@ -22,10 +22,10 @@ test('Medium imports show their original source and the blog lists seventeen pos
   await expect(articleHeadings).toHaveCount(17);
   const titles = await articleHeadings.allTextContents();
   expect(titles.slice(0, 4)).toEqual([
-    'Why my ADDI subtracted 1,024',
-    'Changing one byte without losing the other three',
-    'Five instructions in flight',
-    'The branch was taken. Where did it go?',
+    'Wiring the single-cycle datapath from fetch to writeback',
+    'Memory, branches and jumps',
+    'Building the five-stage pipeline',
+    'Forwarding, stalls and branch recovery',
   ]);
   expect(titles.slice(4, 7)).toEqual([
     'How the same 100 MiB transfer measured 829 Mbit/s and 21.74 Gbit/s',
