@@ -16,6 +16,7 @@ for (const theme of ['dark', 'light']) {
       '/playground/models/',
     ]) {
       await page.goto(route);
+      if (route === '/journey/') await page.waitForURL('**/about/#journey');
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBe(320);
       await expect(page.locator('main h1')).toHaveCount(1);

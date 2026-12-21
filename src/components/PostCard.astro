@@ -131,10 +131,10 @@ const published = post.data.published.toLocaleDateString('en-US', {
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .cover :global(svg) {
+    .cover :global(img) {
       transition: transform 0.25s ease;
     }
-    .post-card:is(:hover, :focus-within) .cover :global(svg) {
+    .post-card:is(:hover, :focus-within) .cover :global(img) {
       transform: scale(1.035);
     }
   }

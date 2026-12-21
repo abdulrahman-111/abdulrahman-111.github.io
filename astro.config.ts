@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: (url) => !url.endsWith('/journey/') })],
   markdown: {
     shikiConfig: {
       theme: 'github-dark',

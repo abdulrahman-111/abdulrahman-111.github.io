@@ -1,5 +1,4 @@
 ---
-import ExperienceTimeline from '../components/ExperienceTimeline.astro';
 import ContactCta from '../components/ContactCta.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import SocialLinks from '../components/SocialLinks.astro';
@@ -15,72 +14,123 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <SectionHeader
       eyebrow="Profile · Cairo"
       title="Abdelrahman Gomaa Hassaan"
-      description="Computer Engineering student at Egypt University of Informatics."
+      description="I grew up in a village in Assiut and earned a full scholarship to study computer engineering at Egypt University of Informatics. I teach programming, build Linux tools and work on deployment pipelines."
     />
 
     <nav class="section-nav" aria-label="About sections">
-      <a href="/journey/">Journey</a><a href="#experience">Experience</a><a href="#awards">Awards</a
-      ><a href="#education">Education</a><a href="#skills">Skills</a><a href="#leadership"
-        >Leadership</a
-      >
+      <a href="#journey">My journey</a><a href="#experience">Experience</a><a href="#skills"
+        >Skills</a
+      ><a href="#profiles">Contact</a>
     </nav>
-    <div class="about__intro panel" data-reveal>
-      <p>
-        I worked in DevOps at Azouz Tech Group and as a research assistant at Nile University. At
-        EUI, I’ve supported more than 200 students as a junior teaching assistant.
-      </p>
-    </div>
-
-    <section id="experience" aria-labelledby="experience-title" data-reveal>
-      <p class="eyebrow">Professional & research experience</p>
-      <h2 id="experience-title">Experience</h2>
-      <ExperienceTimeline compact />
-      <p><a href="/experience/">Explore the full experience timeline →</a></p>
-    </section>
-
-    <section id="awards" aria-labelledby="awards-title" data-reveal>
-      <p class="eyebrow">Recognition</p>
-      <h2 id="awards-title">Hackathon awards</h2>
-      <div class="record-grid">
+    <section id="journey" aria-labelledby="journey-title">
+      <h2 id="journey-title">My journey</h2>
+      <ol>
+        <li id="education">
+          <span>2023</span>
+          <div>
+            <h3>Computer engineering at EUI</h3>
+            <p>{siteConfig.education[0]!.detail}. I expect to graduate in 2028.</p>
+            <a href="/certifications/#honors">Academic honors →</a>
+          </div>
+        </li>
+        <li id="teaching">
+          <span>2024–present</span>
+          <div>
+            <h3>From student to teaching assistant</h3>
+            <p>
+              In CSE 021, I helped students trace programs line by line. In CSE 123 and CSE 221, we
+              compared data structures and worked through the time and space costs of different
+              solutions. I’ve supported more than 200 students in labs and office hours.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span>2025</span><div>
+            <h3>Signals and systems at Purdue University</h3>
+            <p>{siteConfig.education[1]!.period} · {siteConfig.education[1]!.detail}</p>
+          </div>
+        </li>
+        <li id="leadership">
+          <span>2025–present</span><div>
+            <h3>IEEE Computer Society at EUI</h3>
+            <p>
+              As secretary from October 2025 to September 2026, I kept meeting records, coordinated
+              with faculty and organized workshops and hackathons for more than 100 students. As
+              Vice Head since October 2026, I’ve taught Docker and GitHub Actions and helped
+              organize A3det Shai for more than 500 attendees.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span>2025–2026</span><div>
+            <h3>Building Warsha Hub</h3>
+            <p>
+              I designed the database, implemented username search with a trie and worked on
+              nearest-neighbor recommendations.
+            </p>
+            <a href="/blog/warsha-search-and-recommendations/"
+              >How Warsha Hub ranks recommendations →</a
+            >
+          </div>
+        </li>
+        <li>
+          <span>May 2026</span><div>
+            <h3>AWS Certified Cloud Practitioner</h3>
+            <p>
+              After working with EC2, IAM and VPC in the NTI cloud program, I passed the CLF-C02
+              exam on 25 May.
+            </p>
+            <a href="/certifications/#aws-certified-cloud-practitioner">View certificate →</a>
+          </div>
+        </li>
         {
           siteConfig.awards.map((award) => (
-            <article class="panel">
-              <p class="status-label">
-                {award.title} · {award.year}
-              </p>
-              <h3>
-                <a href={award.href}>{award.event}</a>
-              </h3>
-              <p>{award.detail}</p>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <section id="education" aria-labelledby="education-title" data-reveal>
-      <p class="eyebrow">Foundation</p>
-      <h2 id="education-title">Education</h2>
-      <p>
-        I grew up in a village in Assiut and moved away from home to study at EUI on a full
-        scholarship.
-      </p>
-      <p><a href="/certifications/#honors">Academic honors →</a></p>
-      <div class="record-grid">
-        {
-          siteConfig.education.map((item) => (
-            <article class="panel">
+            <li id="awards">
               <>
-                <p class="status-label">{item.period}</p>
-                <h3>{item.institution}</h3>
-                <p>{item.detail}</p>
+                <span>{award.year}</span>
+                <div>
+                  <>
+                    <h3>
+                      {award.title} · {award.event}
+                    </h3>
+                    <p>{award.detail}</p>
+                  </>
+                  <a href={award.href}>Explore CityFix →</a>
+                </div>
               </>
-            </article>
+            </li>
           ))
         }
-      </div>
+        <li>
+          <span>Now</span><div>
+            <h3>From CPU to miniOS</h3>
+            <p>
+              I built RV32I processors in Logisim and Verilog. I’m now studying how a scheduler
+              chooses the next process for miniOS.
+            </p>
+            <a href="/blog/rv32i/">Take the CPU course →</a>
+            <a href="/blog/scheduling-toward-a-minios/">Read the miniOS journal →</a>
+          </div>
+        </li>
+      </ol>
     </section>
-
+    <section id="experience" aria-labelledby="experience-title">
+      <h2 id="experience-title">Experience</h2>
+      {
+        siteConfig.experience.map((role, index) => (
+          <details>
+            <summary>
+              <strong>{role.role}</strong> · {role.organization}
+            </summary>
+            <>
+              <p>{role.period}</p>
+              <p>{role.summary}</p>
+              <a href={'/experience/#role-' + (index + 1)}>View appointment →</a>
+            </>
+          </details>
+        ))
+      }
+    </section>
     <section id="skills" aria-labelledby="skills-title" data-reveal>
       <p class="eyebrow">Technical skills</p>
       <h2 id="skills-title">Skills</h2>
@@ -98,31 +148,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
     </section>
 
-    <section
-      id="leadership"
-      class="leadership panel"
-      aria-labelledby="leadership-title"
-      data-reveal
-    >
-      <p class="eyebrow">Leadership & service</p>
-      <h2 id="leadership-title">IEEE leadership</h2>
-      <p>
-        As Vice Head of the IEEE Computer Society at the EUI Student Branch (October 2026–present),
-        I have delivered technical sessions on Docker and GitHub Actions and contributed to
-        organizing A3det Shai, an event with an audience of more than 500.
-      </p>
-      <p>
-        Previously, as Secretary (October 2025–September 2026), I coordinated technical events,
-        workshops, and hackathons reaching more than 100 students, and maintained meeting records,
-        reports, and communication with members and faculty advisors.
-      </p>
-      <p>
-        Outside project delivery, I’m interested in systems programming, applied machine learning,
-        cloud platforms, technical communities, and the design decisions that make complex systems
-        easier to operate.
-      </p>
-    </section>
-
     <section class="panel" aria-labelledby="languages-title" data-reveal>
       <p class="eyebrow">Languages</p>
       <h2 id="languages-title">English proficiency</h2>
@@ -130,7 +155,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <a href="/certifications/#language">View English test credential</a>
     </section>
 
-    <section class="about__profiles panel" aria-labelledby="profiles-title" data-reveal>
+    <section
+      id="profiles"
+      class="about__profiles panel"
+      aria-labelledby="profiles-title"
+      data-reveal
+    >
       <p class="eyebrow">Public channels</p>
       <h2 id="profiles-title">Profiles and contact</h2>
       <p>Explore my public work and writing, or contact me directly by email.</p>
@@ -144,84 +174,116 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <style>
   .about {
-    display: grid;
-    gap: var(--space-6);
+    max-width: 58rem;
     padding-block: var(--space-6);
   }
-  .about section > h2,
-  .leadership h2 {
-    margin: var(--space-1) 0 var(--space-4);
-    font-size: clamp(1.8rem, 4vw, 2.7rem);
+  .section-nav {
+    margin-top: 1.2rem;
+  }
+  .about section {
+    margin-top: 3rem;
+  }
+  .about [id] {
+    scroll-margin-top: 6rem;
+  }
+  h2 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    letter-spacing: -0.04em;
+    margin: 0 0 1rem;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: 1.2rem;
+  }
+  li span {
+    font: 600 0.92rem var(--font-mono);
+    color: var(--color-accent);
+    padding-top: 0.2rem;
+  }
+  li div {
+    position: relative;
+    border-left: 1px solid var(--color-border-strong);
+    padding: 0 0 1.8rem 1.8rem;
+  }
+  li div:before {
+    content: '';
+    position: absolute;
+    left: -0.36rem;
+    top: 0.4rem;
+    width: 0.65rem;
+    height: 0.65rem;
+    background: var(--color-accent);
+    border-radius: 50%;
+  }
+  li:last-child div {
+    border-color: transparent;
+    padding-bottom: 0;
+  }
+  li p,
+  details p,
+  .panel p {
+    color: var(--color-text-muted);
+    margin: 0.45rem 0;
+  }
+  li a,
+  details a {
+    display: inline-block;
+    margin: 0.4rem 1rem 0 0;
+  }
+  details {
+    padding: 1rem 0;
+    border-top: 1px solid var(--color-border);
+  }
+  summary {
+    cursor: pointer;
+  }
+  summary:hover {
+    color: var(--color-accent);
+  }
+  .skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 0.8rem;
   }
   .panel {
-    padding: var(--space-4);
-    border: 1px solid transparent;
-    border-radius: var(--radius);
     background: var(--color-surface);
-    box-shadow: 0 0.625rem 1.875rem rgb(2 12 27 / 35%);
-  }
-  .about__intro {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: var(--space-4);
-    font-size: 1.08rem;
-  }
-  .panel > :first-child {
-    margin-top: 0;
-  }
-  .panel > :last-child {
-    margin-bottom: 0;
-  }
-  .panel p,
-  .timeline__item > p:last-child {
-    color: var(--color-text-muted);
+    border-radius: 1rem;
+    padding: 1.3rem;
   }
   .about__profiles {
     display: grid;
-    gap: var(--space-2);
+    gap: 0.6rem;
   }
-  .about__profiles h2,
-  .about__profiles p {
-    margin: 0;
-  }
-  .timeline {
-    display: grid;
-    border-top: 1px solid var(--color-border);
-  }
-  .timeline__item {
-    display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    gap: 0.25rem var(--space-4);
-    padding: var(--space-4) 0;
-    border-bottom: 1px solid var(--color-border);
-  }
-  .timeline__item > p:first-child {
-    grid-row: span 3;
-    margin: 0;
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-  }
-  .timeline__item h3,
-  .timeline__item strong,
-  .timeline__item > p:last-child {
-    margin: 0;
-  }
-  .record-grid,
-  .skill-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-    gap: var(--space-3);
-  }
-  .panel h3 {
-    margin: var(--space-1) 0;
-  }
-  @media (max-width: 40rem) {
-    .timeline__item {
-      grid-template-columns: 1fr;
+  @media (max-width: 42rem) {
+    .section-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
     }
-    .timeline__item > p:first-child {
-      grid-row: auto;
+    .section-nav a {
+      justify-content: center;
+    }
+    li {
+      display: block;
+      position: relative;
+      padding-left: 1rem;
+      border-left: 1px solid var(--color-border);
+    }
+    li div {
+      border: 0;
+      padding: 0 0 1.6rem;
+      position: static;
+    }
+    li div:before {
+      top: 0.6rem;
     }
   }
 </style>

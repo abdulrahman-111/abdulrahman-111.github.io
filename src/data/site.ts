@@ -44,8 +44,7 @@ export const siteConfig: SiteConfig = {
     medium: 'https://medium.com/@agofficial',
   },
   navigation: [
-    { label: 'About', href: '/about/', detail: 'Background, education and skills' },
-    { label: 'Journey', href: '/journey/', detail: 'Teaching, leadership and milestones' },
+    { label: 'About', href: '/about/', detail: 'My journey, education, leadership and skills' },
     { label: 'Projects', href: '/projects/' },
     { label: 'Writing', href: '/blog/' },
     { label: 'Experience', href: '/experience/' },

@@ -1,6 +1,8 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
+import ArticleCover from '../components/ArticleCover.astro';
+import { articleCover } from '../lib/article-cover';
 import AuthorCard from '../components/AuthorCard.astro';
 import ContactCta from '../components/ContactCta.astro';
 import CopyLinkButton from '../components/CopyLinkButton.astro';
@@ -57,9 +59,11 @@ const updated = post.data.updated?.toLocaleDateString('en-US', {
   timeZone: 'UTC',
 });
 const articleUrl = `${siteConfig.url}/blog/${post.id}/`;
+const image = post.data.image ?? articleCover(post.id).image;
 const articleData = {
   '@context': 'https://schema.org',
   '@type': 'Article',
+  image: new URL(image, siteConfig.url).href,
   headline: post.data.title,
   description: post.data.description,
   datePublished: post.data.published.toISOString(),
@@ -72,7 +76,7 @@ const articleData = {
 <BaseLayout
   title={`${post.data.title} | Abdelrahman Gomaa Hassaan`}
   description={post.data.description}
-  {...post.data.image ? { image: post.data.image } : {}}
+  image={image}
   type="article"
   structuredData={articleData}
 >
@@ -81,6 +85,7 @@ const articleData = {
       <a class="article-back" href={isCpu ? '/blog/rv32i/' : '/blog/'}
         >{isCpu ? '← Build your own RISC-V CPU · Course overview' : '← Back to all articles'}</a
       >
+      <div class="article-cover"><ArticleCover id={post.id} placement="article" /></div>
       <div class="article-hero__meta">
         <a href={`/blog/category/${slugify(post.data.category)}/`}>{categoryLabel}</a>
         <time datetime={post.data.published.toISOString()}>{published}</time>
@@ -285,6 +290,10 @@ const articleData = {
     max-width: 62rem;
   }
 
+  .article-cover {
+    border-radius: 1rem;
+    margin-bottom: clamp(1.2rem, 3vw, 2rem);
+  }
   .article-hero__meta {
     display: flex;
     flex-wrap: wrap;

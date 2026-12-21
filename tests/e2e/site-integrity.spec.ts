@@ -189,9 +189,32 @@ test('Writing shows a course, four recommended reads and illustrated articles', 
   page,
 }) => {
   await page.goto('/blog/');
-  await expect(page.locator('.features aside .thumb svg')).toHaveCount(4);
-  await expect(page.locator('.blog__grid .cover svg')).toHaveCount(17);
+  await expect(page.locator('.features aside .thumb img')).toHaveCount(4);
+  await expect(page.locator('.blog__grid .cover img')).toHaveCount(17);
   await expect(page.locator('.features .course')).toHaveAttribute('href', '/blog/rv32i/');
   await page.locator('.features aside a').first().click();
   await expect(page).toHaveURL(/tcp-field-notes-01/);
+});
+
+test('each post has its own cover, thumbnails and social preview', async ({ page, request }) => {
+  await page.goto('/blog/');
+  const covers = await page.locator('.blog__grid .cover').evaluateAll((links) =>
+    links.map((link) => ({
+      url: link.getAttribute('href')!,
+      src: link.querySelector('img')!.getAttribute('src')!,
+    })),
+  );
+  expect(new Set(covers.map((item) => item.src)).size).toBe(17);
+  for (const { url, src } of covers) {
+    const absolute = new URL(src, 'https://abdulrahman-111.github.io').href;
+    const html = await (await request.get(url)).text();
+    expect(html).toContain('property="og:image" content="' + absolute + '"');
+    expect(html).toContain('name="twitter:image" content="' + absolute + '"');
+    expect(html).toContain('src="' + src + '"');
+    for (const suffix of ['.jpg', '-320.webp', '-640.webp']) {
+      const response = await request.get(src.replace('.jpg', suffix));
+      expect(response.ok(), src).toBe(true);
+      expect(response.headers()['content-type']).toMatch(/^image\//);
+    }
+  }
 });

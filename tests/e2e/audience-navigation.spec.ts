@@ -96,24 +96,30 @@ test('mobile navigation closes on outside interaction and focus leaving the menu
 });
 
 for (const width of [320, 1024, 1220, 1440]) {
-  test('About and Journey are direct primary destinations at ' + width, async ({ page }) => {
+  test('About includes the journey in one primary destination at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 568 });
     const nav = page.locator('#primary-navigation');
-    for (const label of ['About', 'Journey']) {
-      await page.goto('/');
-      await page.evaluate(() => document.fonts.ready);
-      if (width < 1024) await page.getByRole('button', { name: 'Menu' }).click();
-      const link = nav.getByRole('link', { name: label, exact: true });
-      await expect(link).toBeInViewport({ ratio: 1 });
-      await expect(nav.locator('a').last()).toBeInViewport({ ratio: 1 });
-      if (width >= 1024)
-        expect(
-          await page.locator('header.site-header').evaluate((el) => el.clientHeight),
-        ).toBeLessThan(90);
-      await link.click();
-      await expect(page).toHaveURL('/' + label.toLowerCase() + '/');
-      if (width < 1024) await page.getByRole('button', { name: 'Menu' }).click();
-      await expect(link).toHaveAttribute('aria-current', 'page');
-    }
+    const label = 'About';
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    if (width < 1024) await page.getByRole('button', { name: 'Menu' }).click();
+    const link = nav.getByRole('link', { name: label, exact: true });
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await expect(nav.locator('a').last()).toBeInViewport({ ratio: 1 });
+    if (width >= 1024)
+      expect(
+        await page.locator('header.site-header').evaluate((el) => el.clientHeight),
+      ).toBeLessThan(90);
+    await link.click();
+    await expect(page).toHaveURL('/' + label.toLowerCase() + '/');
+    if (width < 1024) await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect(nav.locator('a[href="/journey/"]')).toHaveCount(0);
+    await expect(page.locator('#journey')).toContainText('From CPU to miniOS');
   });
 }
+test('old journey links lead to the timeline on About', async ({ page }) => {
+  await page.goto('/journey/');
+  await expect(page).toHaveURL(/about\/#journey$/);
+  await expect(page.locator('#journey-title')).toBeInViewport();
+});
