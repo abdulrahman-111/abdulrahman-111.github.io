@@ -23,7 +23,6 @@ const viewports = [
 test('cards use raised navy surfaces and restrained interaction distance', async ({ page }) => {
   for (const [route, selector] of [
     ['/projects/', '.project-card'],
-    ['/blog/', '.post-card'],
     ['/certifications/', '.credential-card:has(a)'],
   ] as const) {
     await page.goto(route);
@@ -184,4 +183,15 @@ test('all internal links found on the primary route families resolve', async ({
     const response = await request.get(href);
     expect(response.status(), `${href} should resolve`).toBeLessThan(400);
   }
+});
+
+test('Writing shows a course, four recommended reads and illustrated articles', async ({
+  page,
+}) => {
+  await page.goto('/blog/');
+  await expect(page.locator('.features aside .thumb svg')).toHaveCount(4);
+  await expect(page.locator('.blog__grid .cover svg')).toHaveCount(17);
+  await expect(page.locator('.features .course')).toHaveAttribute('href', '/blog/rv32i/');
+  await page.locator('.features aside a').first().click();
+  await expect(page).toHaveURL(/tcp-field-notes-01/);
 });

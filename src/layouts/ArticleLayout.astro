@@ -78,7 +78,9 @@ const articleData = {
 >
   <article class="article-shell">
     <header class="article-hero page-shell">
-      <a class="article-back" href="/blog/">← Back to all articles</a>
+      <a class="article-back" href={isCpu ? '/blog/rv32i/' : '/blog/'}
+        >{isCpu ? '← Build your own RISC-V CPU · Course overview' : '← Back to all articles'}</a
+      >
       <div class="article-hero__meta">
         <a href={`/blog/category/${slugify(post.data.category)}/`}>{categoryLabel}</a>
         <time datetime={post.data.published.toISOString()}>{published}</time>
@@ -93,7 +95,7 @@ const articleData = {
         }
         <CopyLinkButton value={articleUrl} label="Copy article link" />
       </div>
-      <h1>{post.data.title}</h1>
+      <h1>{isCpu ? post.data.title.split(' — ').at(-1) : post.data.title}</h1>
       <p>{post.data.description}</p>
       <TagList tags={post.data.tags} linked />
     </header>
@@ -133,6 +135,13 @@ const articleData = {
           )
         }
         <slot />
+        {
+          isCpu && (
+            <a class="button-link button-link--primary" href={'/blog/rv32i/#lesson-' + (part + 1)}>
+              Open lab {part + 1} and check your circuit →
+            </a>
+          )
+        }
         <AuthorCard />
         <a
           class="article-edit"
@@ -147,29 +156,57 @@ const articleData = {
 
     <nav class="article-neighbors page-shell" aria-label="Article pagination">
       {
-        neighbors.previous ? (
-          <a rel="prev" href={`/blog/${neighbors.previous.id}/`}>
-            <span>Previous article</span>
-            <strong>{neighbors.previous.data.title}</strong>
-          </a>
+        isCpu ? (
+          <>
+            <a
+              rel="prev"
+              href={part === 0 ? '/blog/rv32i/' : '/blog/' + cpuParts[part - 1]!.slug + '/'}
+            >
+              <span>{part === 0 ? 'Course overview' : 'Previous lesson'}</span>
+              <strong>
+                {part === 0 ? 'Build your own RISC-V CPU' : cpuParts[part - 1]!.label}
+              </strong>
+            </a>
+            <a
+              rel="next"
+              href={
+                part === cpuParts.length - 1
+                  ? '/blog/rv32i/#final'
+                  : '/blog/' + cpuParts[part + 1]!.slug + '/'
+              }
+            >
+              <span>{part === cpuParts.length - 1 ? 'Final project' : 'Next lesson'}</span>
+              <strong>
+                {part === cpuParts.length - 1 ? 'Prove both CPUs agree' : cpuParts[part + 1]!.label}
+              </strong>
+            </a>
+          </>
         ) : (
-          <span class="article-neighbors__empty">
-            <span>Previous article</span>
-            <strong>Start of publication order</strong>
-          </span>
-        )
-      }
-      {
-        neighbors.next ? (
-          <a rel="next" href={`/blog/${neighbors.next.id}/`}>
-            <span>Next article</span>
-            <strong>{neighbors.next.data.title}</strong>
-          </a>
-        ) : (
-          <span class="article-neighbors__empty">
-            <span>Next article</span>
-            <strong>End of publication order</strong>
-          </span>
+          <>
+            {' '}
+            {neighbors.previous ? (
+              <a rel="prev" href={`/blog/${neighbors.previous.id}/`}>
+                <span>Previous article</span>
+                <strong>{neighbors.previous.data.title}</strong>
+              </a>
+            ) : (
+              <span class="article-neighbors__empty">
+                <span>Previous article</span>
+                <strong>Start of publication order</strong>
+              </span>
+            )}
+            {neighbors.next ? (
+              <a rel="next" href={`/blog/${neighbors.next.id}/`}>
+                <span>Next article</span>
+                <strong>{neighbors.next.data.title}</strong>
+              </a>
+            ) : (
+              <span class="article-neighbors__empty">
+                <span>Next article</span>
+                <strong>End of publication order</strong>
+              </span>
+            )}
+          </>
         )
       }
     </nav>

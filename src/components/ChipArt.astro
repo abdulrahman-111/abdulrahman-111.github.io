@@ -1,0 +1,66 @@
+<svg viewBox="0 0 340 240" aria-hidden="true" fill="none" stroke-linejoin="round">
+  <g transform="translate(170 126) scale(1 .56) rotate(45)" stroke="currentColor">
+    {
+      Array.from({ length: 4 }, (_, side) => (
+        <g transform={`rotate(${side * 90})`}>
+          {Array.from({ length: 9 }, (_, i) => {
+            const x = (i - 4) * 16,
+              d = 105 + 8 * (i % 3),
+              end = x + (i - 4) * 10;
+            return (
+              <g>
+                <path
+                  opacity=".55"
+                  d={`M${x} 78 V${d} L${end} ${d + Math.abs(end - x)} V${177 + (i % 2) * 19}`}
+                />
+                <circle cx={end} cy={177 + (i % 2) * 19} r="3" fill="currentColor" />
+                <path stroke-width="5" d={`M${x} 78v16`} />
+              </g>
+            );
+          })}
+        </g>
+      ))
+    }
+    {
+      Array.from({ length: 5 }, (_, i) => (
+        <rect
+          x={-80 - i * 5}
+          y={-80 - i * 5}
+          width="160"
+          height="160"
+          rx="10"
+          fill={i === 4 ? '#12364a' : '#081529'}
+          stroke-width="2"
+        />
+      ))
+    }
+    <g transform="translate(-20 -20)" fill="#0b2138">
+      <rect x="-66" y="-66" width="132" height="132" rx="6"></rect>
+      {
+        [-54, 30].map((y) =>
+          [-54, -26, 2, 30].map((x) => (
+            <rect x={x} y={y} width="23" height="23" rx="2" fill="#20526a" />
+          )),
+        )
+      }
+      <rect x="-54" y="-24" width="107" height="48" rx="3" fill="#123e50"></rect>
+      <text
+        x="0"
+        y="9"
+        font-size="28"
+        text-anchor="middle"
+        font-family="monospace"
+        font-weight="bold"
+        fill="currentColor"
+        stroke="none">RV32I</text
+      >
+    </g>
+  </g>
+</svg>
+<style>
+  svg {
+    width: 100%;
+    display: block;
+    color: #52f5d3;
+  }
+</style>

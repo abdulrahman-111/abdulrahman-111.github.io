@@ -1,5 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
+import ChipArt from '../../components/ChipArt.astro';
+import PipelineTrace from '../../components/PipelineTrace.astro';
+import { lessons } from '../../data/cpu-course';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import circuits from '../../data/logisim.json';
 import { getPublishedEntries } from '../../lib/content';
@@ -19,47 +22,115 @@ const lab = [
 ---
 
 <BaseLayout
-  title="Building a RISC-V CPU in Logisim | Abdelrahman Gomaa Hassaan"
-  description="Four articles, 33 Logisim circuits and a pipeline trace. Follow an instruction through the CPU before moving to Verilog and miniOS."
+  title="Build your own RISC-V CPU in Logisim · Course | Abdelrahman Gomaa Hassaan"
+  description="Build a working subset of RV32I in four guided Logisim labs. Explore 33 circuit diagrams and replay a real five-stage pipeline trace."
 >
   <article class="cpu page-shell">
     <header>
       <a href="/blog/">← Engineering notes</a>
-      <p class="eyebrow">Computer architecture · Egypt University of Informatics</p>
-      <h1>Building a <span>RISC-V CPU</span> in Logisim</h1>
-      <p>
-        What makes a processor subtract when it should add? I started with a failing instruction and
-        traced the wires in Logisim. These four articles show how I worked out what the CPU must do
-        before describing the hardware in Verilog and preparing for miniOS.
-      </p>
-      <nav aria-label="Series resources">
-        <a href="#parts">Read the series</a><a href="#lab">Lab files</a><a href="#sc"
-          >Single-cycle circuits</a
+      <div class="intro">
+        <div>
+          <p class="eyebrow">Computer architecture · 4 labs</p>
+          <h1>Build your own <span>RISC-V CPU</span></h1>
+          <p>
+            Start with a clock and an empty circuit in Logisim. Finish with a five-stage CPU that
+            runs a ten-word program, forwards register values and recovers from a taken branch.
+          </p>
+          <a class="button-link button-link--primary" href="#start">Start building →</a>
+          <a class="jump" href="#trace">Try the pipeline lab ↓</a>
+        </div>
+        <div class="chip"><ChipArt /></div>
+      </div>
+      <nav aria-label="Course resources">
+        <a href="#parts">Lessons</a><a href="#final">Final project</a><a href="#lab">Lab files</a><a
+          href="#sc">Single-cycle circuits</a
         ><a href="#pipe">Pipeline circuits</a>
       </nav>
     </header>
+    <section id="start">
+      <p class="eyebrow">Setup</p>
+      <h2>Before the first clock edge</h2>
+      <p>
+        You’ll need basic binary arithmetic and familiarity with logic gates. Install <a
+          href="https://github.com/logisim-evolution/logisim-evolution/releases"
+          >Logisim Evolution</a
+        > (the diagrams use 5.0.0). Create a blank project, turn off automatic ticks and use one shared
+        clock. Reset all registers to zero. Use a full clock cycle to advance from one rising edge to
+        the next.
+      </p>
+      <p>
+        The core build implements ADDI, ADD, LW, SW, BEQ and JAL from RV32I. The readings show how
+        the larger design handles more instructions. You’ll wire the CPU yourself using the diagrams
+        below. The downloadable circuit is a decoder only.
+      </p>
+    </section>
     <section id="parts">
-      <h2>From one instruction to five stages</h2>
-      <ol>
+      <div class="progress"><h2>Build sequence</h2><span data-count hidden></span></div>
+      <ol class="lessons">
         {
-          parts.map((post, i) => (
-            <li>
-              <a class="chapter" href={'/blog/' + post.id + '/'}>
-                <span class="eyebrow">Part 0{i + 1}</span>
-                <div>
-                  <h3>{post.data.title.split(' — ').at(-1)} →</h3>
-                  <p>{post.data.description}</p>
-                </div>
-              </a>
-            </li>
-          ))
+          parts.map((post, i) => {
+            const lesson = lessons[i]!;
+            return (
+              <li id={'lesson-' + (i + 1)}>
+                <span class="eyebrow">Lab 0{i + 1}</span>
+                <h3>{lesson.title}</h3>
+                <p>{lesson.goal}</p>
+                <a class="chapter" href={'/blog/' + post.id + '/'}>
+                  Read the walkthrough · {post.data.title.split(' — ').at(-1)} →
+                </a>
+                <details open={i === 0}>
+                  <summary>Wiring steps and checkpoint</summary>
+                  <ol>
+                    {lesson.steps.map((step) => (
+                      <li>{step}</li>
+                    ))}
+                  </ol>
+                  <strong>{lesson.question}</strong>
+                  <details>
+                    <>
+                      <summary>Check your reasoning</summary>
+                      <p>{lesson.answer}</p>
+                    </>
+                  </details>
+                </details>
+                <label hidden>
+                  <input type="checkbox" value={post.id} /> I verified this circuit
+                </label>
+              </li>
+            );
+          })
         }
       </ol>
+    </section>
+    <PipelineTrace />
+    <section id="final">
+      <p class="eyebrow">Final project</p>
+      <h2>Prove both CPUs agree</h2>
       <p>
-        Continue with the <a href="/projects/rv32i-minios/">RV32I project</a> and the <a
+        Load <a href="/blog/rv32i/lab/integration.hex" download>integration.hex</a> into each instruction
+        ROM. Reset both machines. Run each until the instruction at 0x20 writes back. Compare registers
+        and memory at that point, even though the cycle counts differ.
+      </p>
+      <p>
+        <strong>Expected state</strong> · x1 = 5, x2 = 10, x3 = 15, x4 = 15, x5 = 30, x6 = 0, x7 = 31
+        and RAM[0] = 15. The JAL at 0x24 loops forever. Check that x0 stays zero.
+      </p>
+      <p>
+        Now replace ROM row 6 with <code>00328463</code> (BEQ x5, x3, +8). Predict which register changes,
+        then rerun both machines.
+      </p>
+      <details>
+        <summary>Check the modified program</summary><p>
+          30 and 15 differ. The branch falls through, so x6 becomes 99. If it remains zero, probe
+          the branch comparison and the flush inputs on both pipeline registers.
+        </p>
+      </details>
+      <p>
+        For the Verilog version, turn these two programs into regression tests. Compare each
+        committed write with your single-cycle reference before checking cycle timing. Continue with
+        the <a href="/projects/rv32i-minios/">RV32I project</a> or the <a
           href="/blog/scheduling-toward-a-minios/">miniOS scheduling journal</a
-        >. The scheduling exercise runs in the browser. The operating system is still in
-        development.
+        >. The operating system is still in development.
       </p>
     </section>
     <section id="lab">
@@ -115,6 +186,46 @@ const lab = [
     }
   </article>
 </BaseLayout>
+<script>
+  const boxes = Array.from(document.querySelectorAll<HTMLInputElement>('.lessons input'));
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  let persistent = true;
+  function refresh() {
+    const done = boxes.filter((b) => b.checked).length;
+    count.textContent =
+      done +
+      ' of ' +
+      boxes.length +
+      ' verified · ' +
+      (persistent ? 'Saved on this device' : 'This visit only');
+    count.hidden = false;
+  }
+  boxes.forEach((box) => {
+    const key = 'cpu-course:' + box.value;
+    try {
+      box.checked = localStorage.getItem(key) === 'done';
+    } catch {
+      persistent = false;
+    }
+    box.parentElement!.hidden = false;
+    box.onchange = () => {
+      try {
+        if (box.checked) localStorage.setItem(key, 'done');
+        else localStorage.removeItem(key);
+      } catch {
+        persistent = false;
+      }
+      refresh();
+    };
+  });
+  refresh();
+  const revealLab = () => {
+    const lab = document.getElementById(location.hash.slice(1));
+    if (lab?.matches('.lessons > li')) lab.querySelector('details')!.open = true;
+  };
+  revealLab();
+  window.addEventListener('hashchange', revealLab);
+</script>
 <style>
   .cpu {
     padding-block: clamp(2rem, 5vw, 5rem);
@@ -154,30 +265,126 @@ const lab = [
     gap: 0.75rem 1.4rem;
     flex-wrap: wrap;
   }
-  ol {
-    list-style: none;
-    padding: 0;
-  }
-  .chapter {
+
+  .intro {
     display: grid;
-    grid-template-columns: 6rem 1fr;
-    gap: 0.6rem;
-    border-top: 1px solid var(--color-border);
-    padding: 1.2rem 0;
-    text-decoration: none;
-    color: var(--color-text);
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+    gap: 2rem;
+    margin: 1rem 0 2rem;
   }
-  .chapter h3 {
+  .chip {
+    border-radius: 1.25rem;
+    background: radial-gradient(ellipse, #185069, #0c1d31 75%);
+    overflow: hidden;
+  }
+  header .eyebrow {
     margin-top: 0;
-    font-size: 1.3rem;
   }
-  .chapter p {
-    margin: 0;
-    max-width: 68ch;
+  .jump {
+    display: inline-block;
+    margin: 0.8rem;
+  }
+  nav {
+    border-block: 1px solid var(--color-border);
+    padding: 1rem 0;
+  }
+  nav a,
+  .chapter {
+    font-weight: 600;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+  nav a:hover,
+  .chapter:hover {
+    text-decoration: underline;
+  }
+  #start,
+  #parts,
+  #final {
+    max-width: 54rem;
+    margin-inline: auto;
+  }
+  .progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .progress span {
+    font-size: 0.9rem;
     color: var(--color-text-muted);
   }
-  .chapter:hover h3 {
+  .lessons {
+    padding: 0;
+    list-style: none;
+  }
+  .lessons > li {
+    scroll-margin-top: 6rem;
+    border-top: 1px solid var(--color-border);
+    padding: 1.6rem 0;
+  }
+  .lessons h3 {
+    font-size: clamp(1.45rem, 3vw, 1.85rem);
+  }
+  .lessons p {
+    margin: 0.5rem 0;
+  }
+  details {
+    margin: 1rem 0;
+    background: var(--color-surface);
+    border-radius: 0.85rem;
+    padding: 1rem 1.25rem;
+  }
+  details details {
+    padding: 0;
+  }
+  summary,
+  label {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  summary {
     color: var(--color-accent);
+  }
+  label {
+    font-size: 0.94rem;
+  }
+  input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--color-accent);
+    vertical-align: middle;
+  }
+  details ol {
+    padding-left: 1.4rem;
+  }
+  details li {
+    margin: 0.85rem 0;
+    padding-left: 0.25rem;
+  }
+  details li::marker {
+    color: var(--color-accent);
+    font-weight: bold;
+  }
+  @media (max-width: 48rem) {
+    .intro {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .chip {
+      display: none;
+    }
+    header .eyebrow {
+      margin-top: 0.75rem;
+    }
+    .jump {
+      margin-inline: 0.45rem;
+    }
+    nav {
+      font-size: 0.92rem;
+    }
   }
   .files,
   .gallery {
@@ -216,10 +423,5 @@ const lab = [
     object-fit: contain;
     display: block;
     background: #fff;
-  }
-  @media (max-width: 36rem) {
-    .chapter {
-      grid-template-columns: 1fr;
-    }
   }
 </style>

@@ -1,0 +1,155 @@
+---
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const covers: Record<string, [string, string, string, string]> = {
+  'rv32i-01': ['Datapath', '#102a40', '#75f8cb', 'alu'],
+  'rv32i-02': ['Memory', '#261e49', '#c5a8ff', 'memory'],
+  'rv32i-03': ['Pipeline', '#0d3644', '#6edaef', 'pipeline'],
+  'rv32i-04': ['Hazards', '#421e33', '#ffa594', 'branch'],
+  'tcp-field-notes-01': ['TCP', '#0a2650', '#61c6ff', 'tcp'],
+  'tcp-field-notes-02': ['ACKs', '#312151', '#c1a6ff', 'tcp'],
+  'tcp-field-notes-03': ['Packets', '#083633', '#56f7bc', 'tcp'],
+  'from-terraform-to-gitops': ['GitOps', '#261548', '#b99bff', 'branch'],
+  'building-a-unix-shell-in-stages': ['Unix shell', '#10392e', '#94f5bc', 'terminal'],
+  'from-mycat-to-my-own-shell': ['mycat', '#193247', '#83ccff', 'terminal'],
+  'my-first-linux-utility': ['Linux', '#372812', '#ffd277', 'terminal'],
+  'my-journey-learning-bash-scripting': ['Bash', '#0d2126', '#90e3ce', 'terminal'],
+  'my-simple-guide-to-git-and-github': ['Git', '#42211d', '#ff8e6c', 'branch'],
+  'scheduling-toward-a-minios': ['miniOS', '#362354', '#cbabff', 'pipeline'],
+  'warsha-search-and-recommendations': ['Warsha', '#18274c', '#99bfff', 'search'],
+  'cityfix-solvethe17-hackathon-journey': ['CityFix', '#482610', '#ffb968', 'city'],
+  'designing-a-real-time-multi-model-smart-attendance-pipeline': [
+    'Vision',
+    '#1e2140',
+    '#a6baff',
+    'vision',
+  ],
+};
+const key = id.match(/^(rv32i|tcp-field-notes)-\d+/)?.[0] ?? id;
+const [label, bg, ink, kind] = covers[key] ?? ['Notes', '#20273a', '#9ab7fc', 'terminal'];
+---
+
+<svg
+  viewBox="0 0 480 252"
+  aria-hidden="true"
+  style={`background:${bg};color:${ink}`}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="7"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {
+    Array.from({ length: 6 }, (_, i) => (
+      <circle cx="147" cy="126" r={100 + i * 24} opacity=".1" stroke-width="1" />
+    ))
+  }
+  {kind === 'alu' && <path d="M79 45h48l22 32 22-32h48l-26 155h-90Z M130 137h38m-19-19v38" />}
+  {
+    kind === 'memory' &&
+      Array.from({ length: 3 }, (_, i) => (
+        <g transform={`translate(78 ${54 + i * 55})`}>
+          <>
+            <rect width="140" height="37" rx="6" />
+            <path d="M18 19h8m20 0h8m20 0h8" />
+          </>
+        </g>
+      ))
+  }
+  {
+    kind === 'pipeline' &&
+      Array.from({ length: 5 }, (_, i) => (
+        <g transform={`translate(${64 + i * 35} 53)`}>
+          <>
+            <rect width="24" height="142" rx="6" stroke-width="3" />
+            <rect y={i * 28} width="24" height="28" rx="4" fill="currentColor" />
+          </>
+        </g>
+      ))
+  }
+  {
+    kind === 'branch' && (
+      <g>
+        <path d="M106 57v140M106 92c0 48 92 15 92 65v40" />
+        {[
+          [106, 57],
+          [106, 110],
+          [106, 197],
+          [198, 197],
+        ].map(([x, y]) => (
+          <circle cx={x} cy={y} r="14" fill={bg} />
+        ))}
+      </g>
+    )
+  }
+  {
+    kind === 'terminal' && (
+      <g>
+        <>
+          <rect x="52" y="59" width="185" height="134" rx="14" />
+          <path d="M53 90h183M74 75h1m16 0h1m16 0h1m-18 39 25 25-25 25m46 0h42" />
+        </>
+      </g>
+    )
+  }
+  {
+    kind === 'tcp' && (
+      <g>
+        <path d="M78 45v162m143-162v162" stroke-width="4" />
+        {[0, 1, 2, 3].map((i) => (
+          <path
+            transform={`translate(${i % 2 ? 299 : 0} ${60 + i * 36}) scale(${i % 2 ? -1 : 1} 1)`}
+            d="M85 0l128 22-22-17m22 17-27 7"
+          />
+        ))}
+      </g>
+    )
+  }
+  {
+    kind === 'city' && (
+      <g>
+        <path d="M52 196h182M69 196V92h48v104m0-124V49h53v147m0-81h48v81M86 115v47m54-93v44m50 22v30" />
+      </g>
+    )
+  }
+  {
+    kind === 'search' && (
+      <g>
+        <>
+          <circle cx="126" cy="104" r="59" />
+          <path d="m169 147 54 54M99 97h55m-55 18h35" />
+        </>
+      </g>
+    )
+  }
+  {
+    kind === 'vision' && (
+      <g>
+        <>
+          <path d="M56 126q89-134 178 0-89 134-178 0Z" />
+          <circle cx="145" cy="126" r="30" />
+        </>
+      </g>
+    )
+  }
+  <text
+    x="345"
+    y="142"
+    text-anchor="middle"
+    font-family="sans-serif"
+    font-weight="700"
+    font-size={label.length > 6 ? 36 : 46}
+    letter-spacing="-1.5"
+    stroke="none"
+    fill="#fff">{label}</text
+  >
+</svg>
+<style>
+  svg {
+    width: 100%;
+    display: block;
+    border-radius: inherit;
+  }
+</style>

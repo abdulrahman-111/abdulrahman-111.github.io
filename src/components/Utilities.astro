@@ -8,10 +8,10 @@ import { siteConfig } from '../data/site';
 const [projects, posts] = await Promise.all([getCollection('projects'), getCollection('blog')]);
 const entries = [
   {
-    title: 'RV32I in Logisim',
-    detail: 'Series · CPU circuits and lab files',
+    title: 'Build your own RISC-V CPU',
+    detail: 'Course · RV32I in Logisim',
     href: '/blog/rv32i/',
-    keywords: 'RISC-V Verilog miniOS processor pipeline',
+    keywords: 'RISC-V Verilog miniOS processor pipeline circuits lab files computer architecture',
   },
   ...earlierProjects.map((item) => ({
     title: item.name,

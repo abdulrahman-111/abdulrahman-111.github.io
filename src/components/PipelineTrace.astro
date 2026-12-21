@@ -1,0 +1,224 @@
+---
+import { readFileSync } from 'node:fs';
+const rows = readFileSync('public/blog/rv32i/lab/trace.csv', 'utf8')
+  .trim()
+  .split(/\r?\n/)
+  .slice(1)
+  .map((row) => row.split(','));
+const stages = ['Fetch', 'Decode', 'Execute', 'Memory', 'Writeback'];
+---
+
+<section id="trace">
+  <span class="eyebrow">Interactive lab · Recorded signals</span>
+  <h2>Step through the pipeline</h2>
+  <p>
+    Each stage shows an instruction and its program counter (PC) just after a rising edge. A dash
+    marks an invalid slot. Watch what happens to the load at edge 6 and the branch at edge 9.
+  </p>
+  <div class="viewer" data-trace={JSON.stringify(rows)} hidden>
+    <div class="toolbar">
+      <button type="button" data-move="-1">← Back</button><output for="edge"></output><button
+        type="button"
+        data-move="1">Next →</button
+      >
+    </div>
+    <input id="edge" type="range" min="1" max={rows.length} value="4" aria-label="Rising edge" />
+    <div class="stages">
+      {
+        stages.map((stage) => (
+          <div>
+            <>
+              <span>{stage}</span>
+              <>
+                <b />
+                <small />
+              </>
+            </>
+          </div>
+        ))
+      }
+    </div>
+    <p aria-live="polite" data-event></p>
+    <div class="targets">
+      {
+        ['Forwarding', 'Load stall', 'Redirect'].map((label, i) => (
+          <button type="button" data-jump={[4, 6, 9][i]}>
+            {label}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <a href="/blog/rv32i/lab/trace.csv" download>Download all 30 edges (CSV) ↓</a>
+</section>
+<script>
+  const viewer = document.querySelector<HTMLElement>('[data-trace]')!;
+  const rows: string[][] = JSON.parse(viewer.dataset.trace!);
+  const edge = viewer.querySelector('input')!;
+  const buttons = viewer.querySelectorAll('button');
+  const program = [
+    'ADDI x1',
+    'ADDI x2',
+    'ADD x3',
+    'SW x3',
+    'LW x4',
+    'ADD x5',
+    'BEQ',
+    'ADDI x6',
+    'ADDI x7',
+    'JAL',
+  ];
+  const explain: Record<number, string> = {
+    4: 'ADD gets 5 from writeback and 10 from memory. Neither operand has to wait for the register file.',
+    5: 'SW needs the result of ADD before x3 has been written. Forward 15 to the store data input.',
+    6: 'LW is in execute. The ADD in decode needs its result. PC and decode will hold for one edge.',
+    7: 'The load moved to memory. Execute is empty, while fetch and decode stayed in place.',
+    8: 'The consumer now receives 15 from writeback. Adding 15 + 15 produces 30.',
+    9: 'Both comparator inputs are 30. The branch redirects to 0x20, which fetch already shows.',
+    14: 'ADDI at 0x20 has reached writeback with 31 for x7. The final JAL has redirected fetch to 0x24.',
+    10: 'Fetch still shows 0x20. The two younger slots are invalid, so the skipped instruction cannot write x6.',
+  };
+  function render() {
+    const n = Number(edge.value);
+    const row = rows[n - 1]!;
+    viewer.querySelector('output')!.textContent = 'Edge ' + n + ' / ' + rows.length;
+    viewer.querySelectorAll('b').forEach((cell, i) => {
+      const pc = row[1 + i * 2]!;
+      const valid = i === 0 || row[2 + i * 2] === '1';
+      cell.textContent = valid ? '0x' + pc.slice(-2) : '—';
+      cell.nextElementSibling!.textContent = valid
+        ? (program[parseInt(pc, 16) / 4] ?? 'Past ROM')
+        : 'Bubble';
+    });
+    viewer.querySelector('[data-event]')!.textContent =
+      explain[n] ??
+      (row[16] === '1'
+        ? 'JAL redirects to 0x24. The program ends in a self-loop.'
+        : n < 4
+          ? 'The pipeline is filling. Follow PC 0x00 as it advances one stage per edge.'
+          : n < 13
+            ? 'The instruction at 0x20 computes x5 + 1. Watch it move towards writeback.'
+            : 'The final JAL loops at 0x24. Fetches past the program are flushed on each redirect.');
+    buttons.forEach(
+      (b) =>
+        (b.disabled =
+          b.dataset.move === '-1' ? n === 1 : b.dataset.move === '1' && n === rows.length),
+    );
+  }
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        edge.value = b.dataset.jump ?? String(Number(edge.value) + Number(b.dataset.move));
+        render();
+      }),
+  );
+  edge.oninput = render;
+  render();
+  viewer.hidden = false;
+</script>
+<style>
+  section {
+    scroll-margin-top: 6rem;
+    margin: 3rem auto;
+  }
+  h2 {
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    margin: 0.5rem 0;
+  }
+  p {
+    max-width: 70ch;
+  }
+  .viewer {
+    background: var(--color-surface);
+    padding: clamp(0.75rem, 3vw, 2rem);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    margin-bottom: 1rem;
+  }
+  .toolbar,
+  .targets {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .targets {
+    justify-content: start;
+  }
+  button,
+  output {
+    font: 600 0.88rem var(--font-sans);
+  }
+  button {
+    min-height: 44px;
+    padding: 0.5rem 0.8rem;
+    background: var(--color-canvas);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0.6rem;
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--color-accent);
+    border-color: currentColor;
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  input {
+    display: block;
+    width: 100%;
+    accent-color: var(--color-accent);
+    height: 44px;
+    margin: 0.5rem 0;
+  }
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.6rem;
+  }
+  .stages small {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+  }
+  .stages div {
+    text-align: center;
+    background: var(--color-accent-soft);
+    padding: 0.8rem 0;
+    border-radius: 0.55rem;
+  }
+  b {
+    display: block;
+    color: var(--color-accent);
+    font: 600 1.4rem var(--font-mono);
+  }
+  @media (max-width: 40rem) {
+    .stages {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+    .stages div {
+      display: grid;
+      grid-template-columns: 1fr 3.3rem 5.4rem;
+      text-align: left;
+      align-items: center;
+      padding: 0.35rem 0.6rem;
+    }
+    b {
+      font-size: 1rem;
+    }
+    button,
+    output {
+      font-size: 0.8rem;
+    }
+    button {
+      padding: 0.4rem;
+    }
+  }
+</style>

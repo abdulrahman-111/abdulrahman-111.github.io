@@ -54,3 +54,35 @@ test('readers can open the series without visiting a chapter', async ({ page }) 
     await expect(page.locator('.chapter')).toHaveCount(4);
   }
 });
+
+test('course replays the trace, saves completed labs and links readings back to wiring steps', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/blog/');
+  await page.locator('.course').click();
+  const trace = page.locator('[data-trace]');
+  await expect(trace.locator('.stages b')).toHaveText(['0x10', '0x0c', '0x08', '0x04', '0x00']);
+  await expect(trace.locator('.stages small')).toHaveText([
+    'LW x4',
+    'SW x3',
+    'ADD x3',
+    'ADDI x2',
+    'ADDI x1',
+  ]);
+  await trace.getByText('Load stall', { exact: true }).click();
+  await expect(trace.locator('output')).toHaveText('Edge 6 / 30');
+  await trace.getByRole('button', { name: /Next/ }).click();
+  await expect(trace.locator('.stages b')).toHaveText(['0x18', '0x14', '—', '0x10', '0x0c']);
+  await trace.getByText('Redirect', { exact: true }).click();
+  await trace.locator('input').press('ArrowRight');
+  await expect(trace.locator('.stages b')).toHaveText(['0x20', '—', '—', '0x18', '0x14']);
+  await trace.locator('input').press('End');
+  await expect(trace.getByRole('button', { name: /Next/ })).toBeDisabled();
+  await page.locator('.lessons input').first().check();
+  await page.reload();
+  await expect(page.locator('[data-count]')).toContainText('1 of 4');
+  await page.locator('.chapter').nth(1).click();
+  await page.getByRole('link', { name: /Open lab 2/ }).click();
+  await expect(page.locator('#lesson-2 > details')).toHaveAttribute('open', '');
+});
