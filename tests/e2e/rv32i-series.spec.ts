@@ -10,7 +10,7 @@ test('RV32I series links every lab, full-size circuit and chapter in reading ord
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   const downloads = await page
-    .locator('.files a[download]')
+    .locator('#lab .files a[download]')
     .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')?.split('/').pop()));
   expect(downloads.sort()).toEqual(['integration.hex', 'registers.json', 'trace.csv']);
   await expect(page.locator('.gallery a[data-image-viewer]')).toHaveCount(33);
@@ -24,11 +24,11 @@ test('RV32I series links every lab, full-size circuit and chapter in reading ord
   expect(chapters).toHaveLength(10);
   expect(
     await page
-      .locator('.outline a')
+      .locator('#map a[data-lesson]')
       .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
   ).toEqual(chapters);
   await expect(page.locator('#resources a[href^="/projects/"]')).toHaveCount(2);
-  await expect(page.locator('#resources a[href^="/course/"][href$=".pdf"]')).toHaveCount(3);
+  await expect(page.locator('#resources a[href^="/course/"][href$=".pdf"]')).toHaveCount(4);
   const feed = await (await request.get('/rss.xml')).text();
   for (const [i, href] of chapters.entries()) {
     expect(href).toBe(
@@ -161,5 +161,109 @@ test('the teaching tool previews each lesson screen and opens its full image', a
       'src',
       '/course/' + name + '.webp',
     );
+  }
+});
+
+test('course has a single section navigation', async ({ page }) => {
+  await page.goto('/blog/rv32i/');
+  const localNav = page.locator('nav.local-nav');
+  await expect(localNav).toHaveCount(1);
+  const labels = await localNav.locator('a').allTextContents();
+  expect(labels.map((s) => s.trim())).toEqual([
+    'Start',
+    'Course map',
+    'Labs',
+    'Checkpoints',
+    'Resources',
+  ]);
+  await expect(page.locator('nav[aria-label="Course resources"]')).toHaveCount(0);
+  await expect(page.locator('nav[aria-label="Jump to an article"]')).toHaveCount(0);
+});
+
+test('labs are grouped by phase with checkpoints in place', async ({ page }) => {
+  await page.goto('/blog/rv32i/');
+  const order = await page.evaluate(() => {
+    const ids = [
+      'phase-cpu',
+      'lesson-1',
+      'lesson-5',
+      'comparison',
+      'trace',
+      'phase-soc',
+      'lesson-6',
+      'lesson-7',
+      'phase-minios',
+      'lesson-8',
+      'lesson-10',
+      'final',
+      'evidence',
+    ];
+    return ids.map((id) => {
+      const el = document.getElementById(id);
+      return { id, exists: Boolean(el), el };
+    });
+  });
+  for (const item of order) expect(item.exists, `missing #${item.id}`).toBe(true);
+  const inOrder = await page.evaluate(() => {
+    const ids = [
+      'phase-cpu',
+      'lesson-1',
+      'lesson-5',
+      'comparison',
+      'trace',
+      'phase-soc',
+      'lesson-6',
+      'lesson-7',
+      'phase-minios',
+      'lesson-8',
+      'lesson-10',
+      'final',
+      'evidence',
+    ];
+    const els = ids.map((id) => document.getElementById(id)!);
+    return els.every(
+      (el, i) =>
+        i === 0 ||
+        Boolean(els[i - 1]!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING),
+    );
+  });
+  expect(inOrder).toBe(true);
+});
+
+test('fresh visitor sees start state', async ({ page }) => {
+  await page.goto('/blog/rv32i/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.locator('[data-resume]')).toContainText('Start · 01 Datapath →');
+  await expect(page.locator('#map a.verified')).toHaveCount(0);
+});
+
+test('verifying a lab updates hero progress and course map', async ({ page }) => {
+  await page.goto('/blog/rv32i/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.locator('#lesson-1 input').check();
+  await expect(page.locator('[data-count]')).toContainText('1 of 10');
+  await expect(page.locator('#map a[data-lesson]').first()).toHaveClass(/verified/);
+});
+
+test('every legacy course anchor still resolves', async ({ page }) => {
+  await page.goto('/blog/rv32i/');
+  const anchors = [
+    'map',
+    'start',
+    'parts',
+    'comparison',
+    'trace',
+    'final',
+    'evidence',
+    'resources',
+    'lab',
+    'sc',
+    'pipe',
+    ...Array.from({ length: 10 }, (_, i) => `lesson-${i + 1}`),
+  ];
+  for (const id of anchors) {
+    await expect(page.locator(`#${id}`), `missing #${id}`).toHaveCount(1);
   }
 });

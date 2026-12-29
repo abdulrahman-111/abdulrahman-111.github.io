@@ -1,6 +1,39 @@
-export const lessons = [
+export type CoursePhase = 'cpu' | 'soc' | 'minios';
+
+export const phases: { id: CoursePhase; label: string; title: string; summary: string }[] = [
+  {
+    id: 'cpu',
+    label: 'CPU',
+    title: 'Build the CPU',
+    summary: 'Labs 1–5 · Follow one instruction, then check hazards and RTL timing.',
+  },
+  {
+    id: 'soc',
+    label: 'SoC',
+    title: 'Connect the board',
+    summary: 'Labs 6–7 · Trace a device write and boot the kernel.',
+  },
+  {
+    id: 'minios',
+    label: 'MiniOS',
+    title: 'Study MiniOS',
+    summary: 'Labs 8–10 · Trace a trap, pick a task and test the queue.',
+  },
+];
+
+export const lessons: {
+  slug: string;
+  phase: CoursePhase;
+  label: string;
+  title: string;
+  goal: string;
+  steps: string[];
+  question: string;
+  answer: string;
+}[] = [
   {
     slug: 'rv32i-01-single-cycle-datapath',
+    phase: 'cpu',
     label: 'Datapath',
     title: 'Build a single-cycle datapath',
     goal: 'Turn a 32-bit instruction into a register write.',
@@ -16,6 +49,7 @@ export const lessons = [
   },
   {
     slug: 'rv32i-02-single-cycle-memory',
+    phase: 'cpu',
     label: 'Memory',
     title: 'Connect memory and control flow',
     goal: 'Give loads, stores and branches different paths through the same hardware.',
@@ -30,6 +64,7 @@ export const lessons = [
   },
   {
     slug: 'rv32i-03-pipeline-registers',
+    phase: 'cpu',
     label: 'Pipeline',
     title: 'Split execution into five stages',
     goal: 'Keep each instruction’s data and control bits together across clock edges.',
@@ -44,6 +79,7 @@ export const lessons = [
   },
   {
     slug: 'rv32i-04-hazards-and-debugging',
+    phase: 'cpu',
     label: 'Hazards',
     title: 'Resolve dependencies and redirects',
     goal: 'Make the pipeline produce the same architectural results as the single-cycle CPU.',
@@ -58,6 +94,7 @@ export const lessons = [
   },
   {
     slug: 'rv32i-05-verilog',
+    phase: 'cpu',
     label: 'Verilog',
     title: 'Verify the Verilog pipeline',
     goal: 'Match the Logisim controls to Verilog signals, then remove 256 stalls from a loop without changing its answer.',
@@ -72,6 +109,7 @@ export const lessons = [
   },
   {
     slug: 'rv32i-06-soc',
+    phase: 'soc',
     label: 'SoC',
     title: 'Wire RAM, GPIO and UART into a SoC',
     goal: 'Trace a store from the CPU to an LED and a byte from the simulated serial port to the shell.',
@@ -86,6 +124,7 @@ export const lessons = [
   },
   {
     slug: 'rv32i-07-boot',
+    phase: 'soc',
     label: 'Boot',
     title: 'Boot MiniOS from the reset vector',
     goal: 'Follow the linker script, RAM image and startup assembly until the first task prints to the console.',
@@ -100,6 +139,7 @@ export const lessons = [
   },
   {
     slug: 'rv32i-08-traps',
+    phase: 'minios',
     label: 'Traps',
     title: 'Take a timer interrupt and restore a task',
     goal: 'Follow a timer request into a 144-byte context frame and compare its return address with an ECALL.',
@@ -114,6 +154,7 @@ export const lessons = [
   },
   {
     slug: 'scheduling-toward-a-minios',
+    phase: 'minios',
     label: 'Scheduling',
     title: 'Schedule tasks and put the shell to sleep',
     goal: 'Follow round-robin selection, system calls and wakeups, then use task counters to distinguish preemption from voluntary yields.',
@@ -128,6 +169,7 @@ export const lessons = [
   },
   {
     slug: 'rv32i-10-system-tests',
+    phase: 'minios',
     label: 'System tests',
     title: 'Test the whole computer under load',
     goal: 'Check a bounded queue, measure preemption and compare one MiniOS workload on the Verilator board and QEMU.',
