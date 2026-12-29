@@ -72,3 +72,26 @@ test('opening sequence plays once per session', async ({ page }) => {
   await expect(seq).toHaveAttribute('data-skipped', 'true');
   await expect(seq).toBeHidden();
 });
+
+test('3D icons render across core pages and respect reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const route of [
+    '/',
+    '/about/',
+    '/projects/',
+    '/blog/',
+    '/blog/rv32i/',
+    '/certifications/',
+    '/resume/',
+  ]) {
+    await page.goto(route);
+    const icons = page.locator('.icon-3d svg');
+    expect(await icons.count(), route).toBeGreaterThan(0);
+    const stillAnimating = await page
+      .locator('.icon-3d .icon-3d__core')
+      .evaluateAll(
+        (els) => els.filter((el) => getComputedStyle(el).animationName !== 'none').length,
+      );
+    expect(stillAnimating, route).toBe(0);
+  }
+});

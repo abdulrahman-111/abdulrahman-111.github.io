@@ -2,8 +2,16 @@
 import { slugify } from '../lib/content';
 import ContactCta from '../components/ContactCta.astro';
 import SectionHeader from '../components/SectionHeader.astro';
+import Icon3D from '../components/Icon3D.astro';
+import type { Icon3DName } from '../lib/icon-3d';
 import { siteConfig } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const resumeIcons: { name: Icon3DName; tone: 'accent' | 'blue' | 'violet' }[] = [
+  { name: 'document', tone: 'accent' },
+  { name: 'brain', tone: 'violet' },
+  { name: 'cluster', tone: 'blue' },
+];
 
 // Page counts and sizes correspond to the PDFs in public/resume.
 const documentDetails = [
@@ -27,7 +35,14 @@ const documentDetails = [
       {
         siteConfig.resumes.map((resume, index) => (
           <article class="card card--interactive" id={slugify(resume.label)} tabindex="-1">
-            <p class="eyebrow">{index === 0 ? 'Full background' : 'Role focus'}</p>
+            <div class="resume-card__head">
+              <Icon3D
+                name={resumeIcons[index]?.name ?? 'document'}
+                size="lg"
+                tone={resumeIcons[index]?.tone ?? 'accent'}
+              />
+              <p class="eyebrow">{index === 0 ? 'Full background' : 'Role focus'}</p>
+            </div>
             <h2>{resume.label}</h2>
             <p>{resume.focus}</p>
             <p class="resume__details">
@@ -88,6 +103,11 @@ const documentDetails = [
     gap: var(--space-3);
     min-height: 20rem;
     padding: var(--space-5);
+  }
+  .resume-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
   }
   .resume__grid h2,
   .resume__grid p {

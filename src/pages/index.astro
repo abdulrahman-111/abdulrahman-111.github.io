@@ -8,6 +8,7 @@ import SystemsStatus from '../components/SystemsStatus.astro';
 import OpeningSequence from '../components/OpeningSequence.astro';
 import ContactCta from '../components/ContactCta.astro';
 import SectionHeader from '../components/SectionHeader.astro';
+import Icon3D from '../components/Icon3D.astro';
 import credentials from '../data/certifications.json';
 import media from '../data/project-media.json';
 import { siteConfig as site } from '../data/site';
@@ -82,12 +83,22 @@ const labs = [
 
   <div class="home page-shell">
     <nav class="audience-paths" aria-label="Explore by interest">
-      <a href="/projects/"><b>{projects.length}</b> Projects</a>
-      <a href="/blog/"><b>{allPosts.length}</b> Articles</a>
+      <a href="/projects/">
+        <Icon3D name="layers" size="sm" tone="blue" />
+        <b>{projects.length}</b> Projects
+      </a>
+      <a href="/blog/">
+        <Icon3D name="book" size="sm" tone="violet" />
+        <b>{allPosts.length}</b> Articles
+      </a>
       <a href="/projects/cityfix/" class="award" aria-label="1st Place SolveThe17 2.0">
+        <Icon3D name="trophy" size="sm" tone="award" />
         <b>1st</b> SolveThe17 2.0
       </a>
-      <a href="/certifications/"><b>{credentials.length}</b> Credentials</a>
+      <a href="/certifications/">
+        <Icon3D name="shield" size="sm" tone="accent" />
+        <b>{credentials.length}</b> Credentials
+      </a>
     </nav>
 
     <section class="home-section" aria-labelledby="work">
@@ -154,6 +165,7 @@ const labs = [
         </a>
         <div class="distinctions">
           <a href="/certifications/#honors">
+            <Icon3D name="medal" size="md" tone="accent" />
             <b>2nd</b>
             <div>
               <h3>Computer Engineering at EUI</h3>
@@ -161,6 +173,7 @@ const labs = [
             </div>
           </a>
           <a href="/blog/cityfix-solvethe17-hackathon-journey/">
+            <Icon3D name="trophy" size="md" tone="award" />
             <b class="is-award">1st</b>
             <div>
               <h3>SolveThe17 2.0</h3>
@@ -202,17 +215,26 @@ const labs = [
       <div class="systems-band__list">
         <p class="eyebrow">Systems programming</p>
         <h2 id="systems-title">From shell to CPU</h2>
-        <div class="item">
-          <a href="/projects/road-to-my-own-shell/">Unix shell in C →</a>
-          <p>How a shell starts a process and redirects its output.</p>
+        <div class="item item--icon">
+          <Icon3D name="terminal" size="sm" tone="accent" />
+          <div>
+            <a href="/projects/road-to-my-own-shell/">Unix shell in C →</a>
+            <p>How a shell starts a process and redirects its output.</p>
+          </div>
         </div>
-        <div class="item">
-          <a href="/projects/rv32i-cpu/">RV32I CPU →</a>
-          <p>Compare the single-cycle and pipelined designs.</p>
+        <div class="item item--icon">
+          <Icon3D name="chip" size="sm" tone="blue" />
+          <div>
+            <a href="/projects/rv32i-cpu/">RV32I CPU →</a>
+            <p>Compare the single-cycle and pipelined designs.</p>
+          </div>
         </div>
-        <div class="item">
-          <a href="/projects/rv32i-minios/">C7 computer and MiniOS →</a>
-          <p>Boot a preemptive kernel on our simulated RISC-V board.</p>
+        <div class="item item--icon">
+          <Icon3D name="layers" size="sm" tone="violet" />
+          <div>
+            <a href="/projects/rv32i-minios/">C7 computer and MiniOS →</a>
+            <p>Boot a preemptive kernel on our simulated RISC-V board.</p>
+          </div>
         </div>
       </div>
 
@@ -558,6 +580,11 @@ const labs = [
     padding: 0.85rem 0;
     border-bottom: 1px solid var(--color-border);
   }
+  .item--icon {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
   .item a {
     font-weight: 600;
     text-decoration: none;
@@ -698,6 +725,9 @@ const labs = [
       font-size: var(--text-xs);
       gap: 0.5rem;
       justify-content: start;
+    }
+    .audience-paths :global(.icon-3d) {
+      display: none;
     }
     .audience-paths b {
       font-size: 1.35rem;

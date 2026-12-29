@@ -1,0 +1,15 @@
+export type Icon3DName =
+  | 'chip'
+  | 'cluster'
+  | 'brain'
+  | 'terminal'
+  | 'trophy'
+  | 'medal'
+  | 'layers'
+  | 'book'
+  | 'shield'
+  | 'document'
+  | 'pipeline'
+  | 'network'
+  | 'rocket'
+  | 'download';

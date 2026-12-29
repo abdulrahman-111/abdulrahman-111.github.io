@@ -2,6 +2,7 @@
 import CertificationCard from '../components/CertificationCard.astro';
 import ContactCta from '../components/ContactCta.astro';
 import SectionHeader from '../components/SectionHeader.astro';
+import Icon3D from '../components/Icon3D.astro';
 import certificationsData from '../data/certifications.json';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { certificationSchema } from '../lib/content-schemas';
@@ -33,7 +34,10 @@ const groups = [
     </nav>
     <section id="honors" class="honors" aria-labelledby="honors-title">
       <div>
-        <p class="eyebrow">Egypt University of Informatics</p>
+        <div class="honors-head">
+          <Icon3D name="medal" size="md" tone="accent" />
+          <p class="eyebrow">Egypt University of Informatics</p>
+        </div>
         <h2 id="honors-title">Academic honors</h2>
         <p>
           I earned a full scholarship to study Computer Engineering. I rank second in my program
@@ -50,7 +54,10 @@ const groups = [
         </p>
       </div>
       <div>
-        <p class="eyebrow">Team and individual results</p>
+        <div class="honors-head">
+          <Icon3D name="trophy" size="md" tone="award" />
+          <p class="eyebrow">Team and individual results</p>
+        </div>
         <h2>Competitions</h2>
         <ul>
           <li>
@@ -186,6 +193,12 @@ const groups = [
   #records {
     scroll-margin-top: 6rem;
   }
+  .honors-head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.35rem;
+  }
   .honors {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -249,6 +262,12 @@ const groups = [
     margin-bottom: -1.2rem;
   }
   @media (max-width: 780px) {
+    .honors-head {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.35rem;
+    }
     .honors {
       grid-template-columns: 1fr;
     }

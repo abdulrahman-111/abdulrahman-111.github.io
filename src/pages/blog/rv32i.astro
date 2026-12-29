@@ -5,7 +5,15 @@ import { getReadingTime } from '../../lib/reading-time';
 import SystemWalk from '../../components/SystemWalk.astro';
 import PipelineTrace from '../../components/PipelineTrace.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
+import Icon3D from '../../components/Icon3D.astro';
+import type { Icon3DName } from '../../lib/icon-3d';
 import { lessons, phases } from '../../data/cpu-course';
+
+const phaseIcons: Record<string, { name: Icon3DName; tone: 'accent' | 'blue' | 'violet' }> = {
+  cpu: { name: 'chip', tone: 'accent' },
+  soc: { name: 'layers', tone: 'blue' },
+  minios: { name: 'terminal', tone: 'violet' },
+};
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import circuits from '../../data/logisim.json';
 import { getPublishedEntries } from '../../lib/content';
@@ -90,7 +98,14 @@ const lab = [
             const phaseItems = items.filter((item) => item.lesson.phase === phase.id);
             return (
               <article class="card phase-card">
-                <p class="eyebrow">{phase.label}</p>
+                <div class="phase-card__head">
+                  <Icon3D
+                    name={phaseIcons[phase.id]?.name ?? 'chip'}
+                    size="md"
+                    tone={phaseIcons[phase.id]?.tone ?? 'accent'}
+                  />
+                  <p class="eyebrow">{phase.label}</p>
+                </div>
                 <h3>{phase.title}</h3>
                 <p class="phase-card__summary">{phase.summary}</p>
                 <ol class="phase-card__list">
@@ -361,17 +376,21 @@ const lab = [
       </p>
 
       <div class="files">
-        <a class="card card--interactive" href="/course/C7-study-workbook.pdf" download>
-          Study workbook ↓<small>Exercises and answers · PDF</small>
+        <a class="card card--interactive file-card" href="/course/C7-study-workbook.pdf" download>
+          <Icon3D name="download" size="sm" tone="accent" />
+          <div>Study workbook ↓<small>Exercises and answers · PDF</small></div>
         </a>
-        <a class="card card--interactive" href="/course/C7-Logisim-Pipeline.pdf">
-          Pipeline atlas ↓<small>Logisim circuits · PDF</small>
+        <a class="card card--interactive file-card" href="/course/C7-Logisim-Pipeline.pdf">
+          <Icon3D name="book" size="sm" tone="blue" />
+          <div>Pipeline atlas ↓<small>Logisim circuits · PDF</small></div>
         </a>
-        <a class="card card--interactive" href="/course/C7-Architecture.pdf">
-          C7 architecture ↓<small>Board diagrams · PDF</small>
+        <a class="card card--interactive file-card" href="/course/C7-Architecture.pdf">
+          <Icon3D name="layers" size="sm" tone="violet" />
+          <div>C7 architecture ↓<small>Board diagrams · PDF</small></div>
         </a>
-        <a class="card card--interactive" href="/course/C7.pdf">
-          Full C7 manual ↓<small>Hardware and MiniOS · PDF</small>
+        <a class="card card--interactive file-card" href="/course/C7.pdf">
+          <Icon3D name="document" size="sm" tone="accent" />
+          <div>Full C7 manual ↓<small>Hardware and MiniOS · PDF</small></div>
         </a>
       </div>
 
@@ -618,6 +637,18 @@ const lab = [
     display: grid;
     align-content: start;
     gap: var(--space-2);
+  }
+
+  .phase-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .file-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
 
   .phase-card h3 {

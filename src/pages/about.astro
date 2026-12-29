@@ -2,9 +2,22 @@
 import ContactCta from '../components/ContactCta.astro';
 import ExperienceTimeline from '../components/ExperienceTimeline.astro';
 import SectionHeader from '../components/SectionHeader.astro';
+import Icon3D from '../components/Icon3D.astro';
+import type { Icon3DName } from '../lib/icon-3d';
 import SocialLinks from '../components/SocialLinks.astro';
 import { siteConfig } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const skillIcons: { name: Icon3DName; tone: 'accent' | 'blue' | 'violet' | 'award' }[] = [
+  { name: 'terminal', tone: 'accent' },
+  { name: 'brain', tone: 'violet' },
+  { name: 'cluster', tone: 'blue' },
+  { name: 'pipeline', tone: 'accent' },
+  { name: 'shield', tone: 'blue' },
+  { name: 'layers', tone: 'accent' },
+  { name: 'rocket', tone: 'violet' },
+  { name: 'chip', tone: 'accent' },
+];
 
 const vcard = `BEGIN:VCARD\r\nVERSION:3.0\r\nN:Hassaan;Abdelrahman;Gomaa;;\r\nFN:${siteConfig.name}\r\nEMAIL:${siteConfig.email}\r\nURL:${siteConfig.url}\r\nADR:;;;Cairo;;;Egypt\r\nEND:VCARD\r\n`;
 const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
@@ -77,7 +90,10 @@ const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
     <section id="focus" class="focus-section" aria-label="Specializations">
       <div class="focus-grid">
         <article id="devops" class="focus-card card">
-          <p class="card-number">01 / PLATFORM</p>
+          <div class="focus-card__head">
+            <Icon3D name="cluster" size="lg" tone="blue" />
+            <p class="card-number">01 / PLATFORM</p>
+          </div>
           <h2>DevOps &amp; Cloud</h2>
           <p>
             Infrastructure, containerization, CI/CD and GitOps, from work at Azouz Tech Group to
@@ -95,7 +111,10 @@ const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
         </article>
 
         <article id="ai" class="focus-card card">
-          <p class="card-number">02 / INTELLIGENCE</p>
+          <div class="focus-card__head">
+            <Icon3D name="brain" size="lg" tone="violet" />
+            <p class="card-number">02 / INTELLIGENCE</p>
+          </div>
           <h2>ML &amp; AI</h2>
           <p>
             Research and applied machine learning across NLP and computer vision, including an NTI
@@ -113,7 +132,10 @@ const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
         </article>
 
         <article id="systems" class="focus-card card">
-          <p class="card-number">03 / FOUNDATIONS</p>
+          <div class="focus-card__head">
+            <Icon3D name="chip" size="lg" tone="accent" />
+            <p class="card-number">03 / FOUNDATIONS</p>
+          </div>
           <h2>Systems</h2>
           <p>
             Low-level programming and computer architecture, from Linux utilities to CPU
@@ -254,12 +276,18 @@ const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
       <SectionHeader level="h2" id="skills-title" eyebrow="Technical skills" title="Skills" />
       <div class="skill-grid">
         {
-          siteConfig.skillGroups.map((group) => (
-            <article class="card">
-              <h3>{group.label}</h3>
-              <p>{group.skills.join(' · ')}</p>
-            </article>
-          ))
+          siteConfig.skillGroups.map((group, i) => {
+            const icon = skillIcons[i] ?? { name: 'chip' as Icon3DName, tone: 'accent' as const };
+            return (
+              <article class="card skill-card">
+                <div class="skill-card__head">
+                  <Icon3D name={icon.name} size="sm" tone={icon.tone} />
+                  <h3>{group.label}</h3>
+                </div>
+                <p>{group.skills.join(' · ')}</p>
+              </article>
+            );
+          })
         }
       </div>
 
@@ -424,6 +452,21 @@ const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+  }
+
+  .focus-card__head,
+  .skill-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .skill-card__head {
+    margin-bottom: 0.45rem;
+  }
+
+  .skill-card__head h3 {
+    margin: 0;
   }
 
   .focus-card:target {

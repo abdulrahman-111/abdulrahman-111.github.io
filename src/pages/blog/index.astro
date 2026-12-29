@@ -8,6 +8,7 @@ import BlogControls from '../../components/BlogControls.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import PostCard from '../../components/PostCard.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
+import Icon3D from '../../components/Icon3D.astro';
 import TagList from '../../components/TagList.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedEntries, slugify } from '../../lib/content';
@@ -81,9 +82,12 @@ const categoryLabels: Record<string, string> = {
           <span class="badge badge--accent entry-badge">Course · {course.length} labs</span>
         </div>
         <div class="entry-card__body">
-          <span class="entry-card__meta">
-            Computer Architecture &amp; OS · {courseMinutes} min total
-          </span>
+          <div class="entry-card__head">
+            <Icon3D name="chip" size="md" tone="accent" />
+            <span class="entry-card__meta">
+              Computer Architecture &amp; OS · {courseMinutes} min total
+            </span>
+          </div>
           <h2>From RISC‑V to MiniOS</h2>
           <p>
             Build a processor in Logisim and Verilog. Connect the SoC, boot MiniOS and test
@@ -102,9 +106,12 @@ const categoryLabels: Record<string, string> = {
           <span class="badge badge--accent entry-badge">Series · {tcpSeries.length} parts</span>
         </div>
         <div class="entry-card__body">
-          <span class="entry-card__meta">
-            Networking field notes · {tcpMinutes} min total
-          </span>
+          <div class="entry-card__head">
+            <Icon3D name="network" size="md" tone="blue" />
+            <span class="entry-card__meta">
+              Networking field notes · {tcpMinutes} min total
+            </span>
+          </div>
           <h2>TCP Field Notes</h2>
           <p>
             Trace real packet captures to separate clocks, backpressure, loss and address rewriting.
@@ -325,6 +332,12 @@ const categoryLabels: Record<string, string> = {
     flex: 1;
     gap: 0.55rem;
     padding: var(--space-4);
+  }
+
+  .entry-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
 
   .entry-card__meta {

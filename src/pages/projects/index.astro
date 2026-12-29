@@ -5,9 +5,18 @@ import ProjectDiscovery from '../../components/ProjectDiscovery.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
+import Icon3D from '../../components/Icon3D.astro';
+import type { Icon3DName } from '../../lib/icon-3d';
 import { projectDomains } from '../../lib/content-schemas';
 import { slugify } from '../../lib/content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const domainIcons: Record<string, { name: Icon3DName; tone: 'accent' | 'blue' | 'violet' }> = {
+  'Cloud and DevOps': { name: 'cluster', tone: 'blue' },
+  'Web applications': { name: 'layers', tone: 'accent' },
+  'Machine learning': { name: 'brain', tone: 'violet' },
+  'Systems programming': { name: 'chip', tone: 'accent' },
+};
 
 const projects = (await getCollection('projects')).sort(
   (first, second) => first.data.rank - second.data.rank,
@@ -44,7 +53,10 @@ const featuredProjects = projects.filter((project) => project.data.featured).sli
       {
         featuredProjects.length > 0 && (
           <section class="featured-row" data-featured-row aria-labelledby="featured-title">
-            <SectionHeader level="h2" id="featured-title" eyebrow="Highlights" title="Featured" />
+            <div class="group-heading">
+              <Icon3D name="rocket" size="md" tone="accent" />
+              <SectionHeader level="h2" id="featured-title" eyebrow="Highlights" title="Featured" />
+            </div>
             <div class="projects__featured-grid">
               {featuredProjects.map((project) => (
                 <ProjectCard project={project} headingLevel="h3" variant="featured" />
@@ -63,7 +75,14 @@ const featuredProjects = projects.filter((project) => project.data.featured).sli
               id={slugify(domain)}
               aria-labelledby={`${slugify(domain)}-title`}
             >
-              <SectionHeader level="h2" id={`${slugify(domain)}-title`} title={domain} />
+              <div class="group-heading">
+                <Icon3D
+                  name={domainIcons[domain]?.name ?? 'layers'}
+                  size="md"
+                  tone={domainIcons[domain]?.tone ?? 'accent'}
+                />
+                <SectionHeader level="h2" id={`${slugify(domain)}-title`} title={domain} />
+              </div>
               <div class="projects__grid">
                 {projects
                   .filter((project) => project.data.domain === domain)
@@ -165,6 +184,12 @@ const featuredProjects = projects.filter((project) => project.data.featured).sli
   .featured-row {
     display: grid;
     gap: var(--space-3);
+  }
+
+  .group-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
 
   .projects__featured-grid {
