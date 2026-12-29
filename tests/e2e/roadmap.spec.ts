@@ -73,7 +73,7 @@ test('all project diagrams expose a note for every step without scripts', async 
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4321/projects/');
   const urls = await page
-    .locator('.project-card h3 a')
+    .locator('#project-results .project-card h3 a')
     .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
   expect(urls).toHaveLength(12);
   for (const url of urls) {

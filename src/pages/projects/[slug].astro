@@ -8,6 +8,7 @@ import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import ContactCta from '../../components/ContactCta.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
 import TagList from '../../components/TagList.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
@@ -39,6 +40,7 @@ const demo =
           text: 'Replay of a local micro_shell.c session. The pwd command prints /tmp/shell-session. Running echo hello > note.txt returns straight to the prompt. The next command, cat note.txt, prints hello. The shell prints Good Bye on exit.',
         }
       : null;
+const hasWalkthrough = ['rv32i-cpu', 'rv32i-minios'].includes(project.id);
 const media = mediaData[project.id as keyof typeof mediaData];
 const review = reviews[project.id]!;
 const checkUrl = review.path.startsWith('blob/')
@@ -49,6 +51,14 @@ const related = (await getCollection('projects'))
   .filter((item) => item.id !== project.id && item.data.domain === project.data.domain)
   .sort((a, b) => a.data.rank - b.data.rank)
   .slice(0, 2);
+const navItems = [
+  { href: '#overview', label: 'Overview' },
+  { href: '#architecture', label: 'Architecture' },
+  ...(demo ? [{ href: '#demo', label: 'Demo' }] : []),
+  ...(hasWalkthrough ? [{ href: '#walkthrough', label: 'Walkthrough' }] : []),
+  { href: '#check', label: 'Engineering check' },
+  ...(related.length > 0 ? [{ href: '#related', label: 'Related' }] : []),
+];
 ---
 
 <BaseLayout
@@ -64,6 +74,7 @@ const related = (await getCollection('projects'))
         >{project.data.domain}</a
       ><span aria-hidden="true">/</span><span aria-current="page">{project.data.title}</span>
     </nav>
+
     <header class="project-hero page-shell" data-reveal>
       <div class="project-hero__meta">
         <span>{project.data.domain}</span>
@@ -78,16 +89,61 @@ const related = (await getCollection('projects'))
           </a>
         )
       }
-      <p>{project.data.summary}</p>
-      {
-        project.data.collaborative && (
-          <p class="owner">
-            <strong>My role</strong> · {project.data.contribution[0]}
-          </p>
-        )
-      }
-      <TagList tags={project.data.tags} />
+      <p class="project-hero__summary">{project.data.summary}</p>
+
+      <div class="facts card" data-project-facts>
+        <dl class="facts__grid">
+          <div>
+            <dt>Role</dt>
+            <dd>
+              {
+                project.data.collaborative
+                  ? (project.data.contribution[0] ?? 'Contributor')
+                  : 'Sole author'
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Period</dt>
+            <dd>{project.data.period}</dd>
+          </div>
+          <div>
+            <dt>Format</dt>
+            <dd>{project.data.collaborative ? 'Collaborative team' : 'Solo project'}</dd>
+          </div>
+          {
+            project.data.status && (
+              <div>
+                <dt>Status</dt>
+                <dd>{project.data.status}</dd>
+              </div>
+            )
+          }
+        </dl>
+        <TagList tags={project.data.tags} />
+      </div>
+
       <div class="project-hero__actions">
+        {
+          project.data.demoUrl && (
+            <a class="button-link button-link--primary" href={project.data.demoUrl}>
+              View demo
+            </a>
+          )
+        }
+        {
+          project.data.repoUrl && (
+            <a
+              class:list={[
+                'button-link',
+                { 'button-link--secondary': Boolean(project.data.demoUrl) },
+              ]}
+              href={project.data.repoUrl}
+            >
+              {project.id === 'taxiflow' ? 'Repository placeholder' : 'View repository'}
+            </a>
+          )
+        }
         <a href="#architecture" class="button-link button-link--secondary">View architecture ↓</a>
         {
           ['end-to-end-devops-pipeline', 'warsha-hub', 'rv32i-minios'].includes(project.id) && (
@@ -96,20 +152,6 @@ const related = (await getCollection('projects'))
               href={`/playground/?lab=${project.id === 'warsha-hub' ? 'peers' : project.id === 'rv32i-minios' ? 'scheduler' : 'pipeline'}#sandbox`}
             >
               Try the interactive lab
-            </a>
-          )
-        }
-        {
-          project.data.repoUrl && (
-            <a class="button-link" href={project.data.repoUrl}>
-              {project.id === 'taxiflow' ? 'Repository placeholder' : 'View repository'}
-            </a>
-          )
-        }
-        {
-          project.data.demoUrl && (
-            <a class="button-link button-link--secondary" href={project.data.demoUrl}>
-              View demo
             </a>
           )
         }
@@ -138,77 +180,121 @@ const related = (await getCollection('projects'))
         </section>
       )
     }
-    {
-      demo && (
-        <section class="demo page-shell" aria-labelledby="demo-heading">
-          <div>
-            <>
-              <p class="eyebrow">Silent walkthrough</p>
-              <h2 id="demo-heading">{demo.title}</h2>
-              <p id="demo-text">{demo.text}</p>
-            </>
-          </div>
-          <video
-            controls
-            playsinline
-            preload="none"
-            width="1280"
-            height="800"
-            aria-labelledby="demo-heading"
-            aria-describedby="demo-text"
-            poster={'/demos/' + demo.file + '.webp'}
-            src={'/demos/' + demo.file + '.mp4'}
-          />
-        </section>
-      )
-    }
-    <section class="review page-shell" aria-labelledby="review-title">
-      <div>
-        <p class="eyebrow">Engineering check</p><h2 id="review-title">{review.question}</h2>
-      </div>
-      <div><p>{review.check}</p><a href={checkUrl}>{review.label} →</a></div>
-    </section>
-    {
-      ['rv32i-cpu', 'rv32i-minios'].includes(project.id) && (
-        <section class="walk page-shell" aria-label="Animated walkthrough">
-          <div>
-            <p class="eyebrow">
-              {project.id === 'rv32i-cpu'
-                ? 'Computer Architecture'
-                : 'Computer Architecture & Operating Systems'}
-            </p>
-            <h2>
-              {project.id === 'rv32i-cpu'
-                ? 'Follow one ADD instruction'
-                : 'From an instruction to a task switch'}
-            </h2>
-            <p>
-              {project.id === 'rv32i-cpu'
-                ? 'Step through five pipeline stages. Predict when x3 changes as the processor adds 12 and 7.'
-                : 'Follow task A through writeback. A later timer interrupt gives MiniOS a chance to select task B. Each step shows one event, which may take several clocks.'}
-            </p>
-            <a href="/blog/rv32i/">Explore the ten labs →</a>
-          </div>
-          <SystemWalk cpuOnly={project.id === 'rv32i-cpu'} />
-        </section>
-      )
-    }
-    <ArchitectureMap slug={project.id} />
-    <section class="project-visual page-shell" aria-label="System overview">
-      <ArchitectureDiagram projectId={project.id} />
-    </section>
-    <div class="project-reading page-shell">
+
+    <nav class="local-nav page-shell" aria-label="Case study sections">
+      {navItems.map((item) => <a href={item.href}>{item.label}</a>)}
+    </nav>
+
+    <section id="overview" class="project-reading page-shell" aria-label="Project overview">
       <aside class="project-reading__nav"><TableOfContents headings={headings} /></aside>
       <div class="project-prose" data-reveal><Content /></div>
+    </section>
+
+    <div class="page-shell section-band">
+      <div class="card--band architecture-band">
+        <ArchitectureMap slug={project.id} />
+        <div class="architecture-band__diagram" aria-label="System overview">
+          <ArchitectureDiagram projectId={project.id} />
+        </div>
+      </div>
     </div>
+
+    {
+      demo && (
+        <section id="demo" class="page-shell section-band" aria-labelledby="demo-heading">
+          <div class="demo card--band">
+            <div>
+              <SectionHeader
+                level="h2"
+                id="demo-heading"
+                eyebrow="Silent walkthrough"
+                title={demo.title}
+                description={demo.text}
+              />
+              <p id="demo-text" class="sr-only">
+                {demo.text}
+              </p>
+            </div>
+            <video
+              controls
+              playsinline
+              preload="none"
+              width="1280"
+              height="800"
+              aria-labelledby="demo-heading"
+              aria-describedby="demo-text"
+              poster={'/demos/' + demo.file + '.webp'}
+              src={'/demos/' + demo.file + '.mp4'}
+            />
+          </div>
+        </section>
+      )
+    }
+
+    {
+      hasWalkthrough && (
+        <section id="walkthrough" class="page-shell section-band" aria-label="Animated walkthrough">
+          <div class="walk card--band">
+            <div>
+              <SectionHeader
+                level="h2"
+                eyebrow={
+                  project.id === 'rv32i-cpu'
+                    ? 'Computer Architecture'
+                    : 'Computer Architecture & Operating Systems'
+                }
+                title={
+                  project.id === 'rv32i-cpu'
+                    ? 'Follow one ADD instruction'
+                    : 'From an instruction to a task switch'
+                }
+                description={
+                  project.id === 'rv32i-cpu'
+                    ? 'Step through five pipeline stages. Predict when x3 changes as the processor adds 12 and 7.'
+                    : 'Follow task A through writeback. A later timer interrupt gives MiniOS a chance to select task B. Each step shows one event, which may take several clocks.'
+                }
+              />
+              <a class="walk__link" href="/blog/rv32i/">
+                Explore the ten labs →
+              </a>
+            </div>
+            <SystemWalk cpuOnly={project.id === 'rv32i-cpu'} />
+          </div>
+        </section>
+      )
+    }
+
+    <section id="check" class="page-shell section-band" aria-labelledby="review-title">
+      <div class="review card--band">
+        <SectionHeader
+          level="h2"
+          id="review-title"
+          eyebrow="Engineering check"
+          title={review.question}
+        />
+        <div class="review__body">
+          <p>{review.check}</p>
+          <a href={checkUrl}>{review.label} →</a>
+        </div>
+      </div>
+    </section>
+
     {
       related.length > 0 && (
-        <section class="related-work page-shell" aria-labelledby="related-projects-title">
-          <p class="eyebrow">Keep exploring</p>
-          <h2 id="related-projects-title">More in {project.data.domain.toLowerCase()}</h2>
-          <div>
+        <section
+          id="related"
+          class="related-work page-shell"
+          aria-labelledby="related-projects-title"
+        >
+          <SectionHeader
+            level="h2"
+            id="related-projects-title"
+            eyebrow="Keep exploring"
+            title={`More in ${project.data.domain.toLowerCase()}`}
+          />
+          <div class="related-work__grid">
             {related.map((item) => (
-              <ProjectCard project={item} headingLevel="h3" />
+              <ProjectCard project={item} headingLevel="h3" variant="compact" />
             ))}
           </div>
         </section>
@@ -222,75 +308,31 @@ const related = (await getCollection('projects'))
 </BaseLayout>
 
 <style>
-  .walk {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: clamp(1rem, 4vw, 4rem);
-    margin-block: 3rem;
-  }
-  .walk h2 {
-    font-size: clamp(1.7rem, 3vw, 2.4rem);
-    line-height: 1.12;
-    letter-spacing: -0.04em;
-  }
-  .walk p {
-    margin-block: 1rem;
-  }
-  @media (max-width: 48rem) {
-    .walk {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .review {
-    margin-block: 2rem;
-    display: grid;
-    grid-template-columns: 1fr 1.2fr;
-    gap: 2rem;
-    padding-block: 2rem;
-    border-block: 1px solid var(--color-border);
-  }
-  .review h2 {
-    font-size: clamp(1.4rem, 2.5vw, 2rem);
-    margin: 0.5rem 0;
-    line-height: 1.18;
-    letter-spacing: -0.035em;
-  }
-  .review p {
-    line-height: 1.65;
-    margin: 0 0 0.7rem;
-  }
-  @media (max-width: 720px) {
-    .review {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
-    }
-  }
-
-  .project-capture {
-    margin: 0;
-  }
-  .project-capture img {
-    display: block;
-    width: 100%;
-    max-height: 42rem;
-    object-fit: contain;
-    border: 1px solid var(--color-border);
-    border-radius: 1rem;
-    background: var(--color-surface);
-  }
-  .project-capture figcaption {
-    margin-top: 0.75rem;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-  }
   .project-detail {
-    padding-block: var(--space-6);
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-4) var(--space-6);
+  }
+
+  .project-detail [id] {
+    scroll-margin-top: calc(var(--site-header-height) + 4rem);
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .breadcrumbs a {
+    color: var(--color-accent);
   }
 
   .project-hero {
-    max-width: 64rem;
+    display: grid;
+    gap: var(--space-3);
   }
 
   .project-hero__meta {
@@ -299,7 +341,7 @@ const related = (await getCollection('projects'))
     gap: var(--space-2);
     color: var(--color-accent);
     font-family: var(--font-mono);
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     text-transform: uppercase;
   }
 
@@ -310,93 +352,108 @@ const related = (await getCollection('projects'))
   }
 
   .project-hero h1 {
-    max-width: 18ch;
-    margin: var(--space-3) 0;
-    font-size: clamp(2rem, 5vw, 3.8rem);
+    max-width: 20ch;
+    margin: 0;
+    font-size: var(--text-4xl);
     letter-spacing: -0.05em;
-    line-height: 1.15;
+    line-height: 1.05;
   }
 
-  .project-hero > p {
-    max-width: 50rem;
-    margin: 0 0 var(--space-4);
+  .project-hero__summary {
+    max-width: 54rem;
+    margin: 0;
     color: var(--color-text-muted);
-    font-size: 1.08rem;
+    font-size: var(--text-lg);
+  }
+
+  .win {
+    display: inline-block;
+    width: fit-content;
+    color: var(--color-award);
+    font-weight: 600;
+    font-size: var(--text-sm);
+  }
+
+  .facts {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .facts__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .facts__grid dt {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.25rem;
+  }
+
+  .facts__grid dd {
+    margin: 0;
+    color: var(--color-text-strong);
+    font-size: var(--text-sm);
+    line-height: 1.45;
   }
 
   .project-hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-    margin-top: var(--space-4);
   }
 
-  .project-visual {
-    margin-top: var(--space-6);
+  .project-capture {
+    margin: 0;
   }
 
-  .project-visual img {
+  .project-capture img {
     display: block;
     width: 100%;
-    height: auto;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    box-shadow: 0 0.625rem 1.875rem rgb(2 12 27 / 35%);
+    max-height: 40rem;
+    object-fit: contain;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-media-bg);
   }
 
-  .breadcrumbs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: var(--space-5);
-    font-size: 0.875rem;
+  .project-capture figcaption {
+    margin-top: var(--space-1);
     color: var(--color-text-muted);
+    font-size: var(--text-sm);
   }
-  .breadcrumbs a {
-    color: var(--color-accent);
-  }
+
   .project-reading {
     display: grid;
     grid-template-columns: minmax(12rem, 0.7fr) minmax(0, 2fr);
     gap: var(--space-5);
-    margin-top: var(--space-6);
   }
+
   .project-reading__nav {
     align-self: start;
     position: sticky;
-    top: calc(var(--site-header-height) + var(--space-4));
-    max-height: calc(100dvh - 8rem);
+    top: calc(var(--site-header-height) + 4rem);
+    max-height: calc(100dvh - 10rem);
     overflow-y: auto;
   }
+
   .project-prose {
     min-width: 0;
   }
+
   .project-prose :global(h2:first-child) {
     margin-top: 0;
   }
-  .related-work {
-    margin-top: var(--space-6);
-  }
-  .related-work > div {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-  }
-  @media (max-width: 48rem) {
-    .project-reading,
-    .related-work > div {
-      grid-template-columns: 1fr;
-    }
-    .project-reading__nav {
-      position: static;
-      max-height: none;
-    }
-  }
 
   .project-prose :global(h2) {
-    margin: var(--space-6) 0 var(--space-3);
-    scroll-margin-top: var(--space-4);
-    font-size: clamp(1.65rem, 4vw, 2.25rem);
+    margin: var(--space-5) 0 var(--space-2);
+    scroll-margin-top: calc(var(--site-header-height) + 4rem);
+    font-size: var(--text-2xl);
     line-height: 1.2;
   }
 
@@ -412,8 +469,9 @@ const related = (await getCollection('projects'))
     overflow-x: auto;
     border-collapse: collapse;
     margin-block: var(--space-4);
-    font-size: 0.95rem;
+    font-size: var(--text-sm);
   }
+
   .project-prose :global(th),
   .project-prose :global(td) {
     padding: 0.75rem;
@@ -421,51 +479,114 @@ const related = (await getCollection('projects'))
     text-align: left;
     vertical-align: top;
   }
+
   .project-prose :global(th) {
     background: var(--color-surface);
   }
+
   .project-prose :global(a) {
     color: var(--color-accent);
   }
-  .project-prose :global(strong) {
-    color: var(--color-text);
+
+  .architecture-band {
+    display: grid;
+    gap: var(--space-4);
   }
 
-  .project-contact {
-    margin-top: var(--space-6);
+  .architecture-band :global(.map) {
+    margin: 0;
+    padding: 0;
+    width: 100%;
   }
-  .win {
-    display: inline-block;
-    color: var(--gold);
-    font-weight: 600;
-    margin-bottom: 1rem;
+
+  .architecture-band__diagram :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
   }
-  .project-hero .owner {
-    font-size: 1rem;
-    line-height: 1.6;
-    border-left: 2px solid var(--color-accent);
-    padding-left: 1rem;
-  }
+
   .demo {
     display: grid;
-    grid-template-columns: 2fr 3fr;
-    gap: 2rem;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-4);
     align-items: center;
-    padding-block: 2rem;
   }
+
   .demo video {
     width: 100%;
     height: auto;
-    border-radius: 0.75rem;
-    background: #091425;
+    border-radius: var(--radius-md);
+    background: var(--color-console-bg-deep);
   }
-  .demo h2 {
-    margin-block: 0.6rem;
+
+  .walk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: var(--space-4);
   }
-  @media (max-width: 48rem) {
-    .demo {
+
+  .walk__link {
+    display: inline-block;
+    margin-top: var(--space-3);
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  .review {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .review__body p {
+    margin: 0 0 var(--space-2);
+    line-height: 1.65;
+    color: var(--color-text-muted);
+  }
+
+  .review__body a {
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  .related-work {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .related-work__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 52rem) {
+    .project-reading,
+    .demo,
+    .walk,
+    .review,
+    .related-work__grid {
       grid-template-columns: 1fr;
-      gap: 1rem;
+    }
+
+    .project-reading__nav {
+      position: static;
+      max-height: none;
     }
   }
 </style>

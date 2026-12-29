@@ -112,28 +112,28 @@ const events = [
 </script>
 <style>
   system-walk {
-    --signal: #62f5d7;
+    --signal: var(--color-console-accent);
     display: block;
     min-width: 0;
-    border-radius: 1.1rem;
+    border-radius: var(--radius-lg);
     overflow: hidden;
-    background: #0a192f;
-    border: 1px solid #30536a;
-    color: #f3fbff;
-    box-shadow: 0 14px 40px #06193317;
+    background: var(--color-console-bg-deep);
+    border: 1px solid var(--color-console-border);
+    color: var(--color-console-text);
+    box-shadow: var(--shadow-1);
   }
   system-walk:is([data-frame='5'], [data-frame='6']) {
-    --signal: #ffcc87;
+    --signal: var(--color-console-gold);
   }
   system-walk[data-frame='7'] {
-    --signal: #bfafff;
+    --signal: var(--color-console-violet);
   }
   .scene {
     position: relative;
     isolation: isolate;
     background:
-      radial-gradient(ellipse, #12465a, transparent 74%),
-      radial-gradient(#264358 0.8px, transparent 0.9px) 0 0/16px 16px;
+      radial-gradient(ellipse, var(--color-console-glow), transparent 74%),
+      radial-gradient(var(--color-console-border) 0.8px, transparent 0.9px) 0 0/16px 16px;
   }
   .heading,
   .states,
@@ -146,7 +146,7 @@ const events = [
   .heading,
   .states {
     font: 600 0.74rem var(--font-mono);
-    color: #bcdbeb;
+    color: var(--color-console-muted);
     padding: 0.9rem 1rem;
   }
   .heading b {
@@ -180,22 +180,25 @@ const events = [
   .states span {
     flex: 1;
     text-align: center;
-    border-top: 3px solid #31546a;
+    border-top: 3px solid var(--color-console-border);
     padding-top: 0.4rem;
     font-size: clamp(0.61rem, 1vw, 0.76rem);
   }
   .states .os {
-    border-color: #6a5b57;
+    border-color: color-mix(in srgb, var(--color-console-gold) 45%, var(--color-console-bg));
   }
   .states .active {
     border-color: var(--signal);
     color: var(--signal);
-    background: linear-gradient(#9efbea1a, transparent);
+    background: linear-gradient(
+      color-mix(in srgb, var(--color-console-accent) 12%, transparent),
+      transparent
+    );
   }
   .caption {
     padding: 1rem;
     min-height: 8rem;
-    border-top: 1px solid #28445a;
+    border-top: 1px solid var(--color-console-border);
     align-items: flex-start;
   }
   .caption strong {
@@ -207,7 +210,7 @@ const events = [
     margin: 0.35rem 0 0;
     font-size: 0.9rem;
     line-height: 1.45;
-    color: #dfecfa;
+    color: var(--color-console-text);
   }
   .controls:not([hidden]) {
     display: flex;
@@ -215,9 +218,9 @@ const events = [
     flex-shrink: 0;
   }
   button {
-    background: #17344c;
-    color: #eafaff;
-    border: 1px solid #45677c;
+    background: var(--color-console-panel);
+    color: var(--color-console-text);
+    border: 1px solid var(--color-console-border);
     border-radius: 0.55rem;
     font-size: 0.82rem;
     min-height: 2.5rem;
@@ -226,7 +229,7 @@ const events = [
   }
   button:hover,
   button:focus-visible {
-    color: #081529;
+    color: var(--color-console-bg-deep);
     background: var(--signal);
   }
   @media (max-width: 62rem) {

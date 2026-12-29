@@ -37,7 +37,12 @@ const hexCheckFiles = [
   'src/pages/index.astro',
   'src/components/ProjectCard.astro',
   'src/components/ProjectDiscovery.astro',
+  'src/components/ArchitectureMap.astro',
+  'src/components/ArchitectureDiagram.astro',
+  'src/components/SystemWalk.astro',
+  'src/components/TagList.astro',
   'src/pages/projects/index.astro',
+  'src/pages/projects/[slug].astro',
   'src/styles/components.css',
 ];
 

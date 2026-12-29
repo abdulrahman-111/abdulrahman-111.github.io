@@ -20,10 +20,17 @@
   --color-diagram-bg: #ffffff;
   --color-console-bg: #0d2138;
   --color-console-bg-deep: #091426;
+  --color-console-panel: #11263f;
   --color-console-border: #273d58;
+  --color-console-line: #91accd;
   --color-console-text: #dbefff;
   --color-console-muted: #bdd0ec;
   --color-console-accent: #42f5c8;
+  --color-console-blue: #79d2ff;
+  --color-console-violet: #baadff;
+  --color-console-gold: #ffcc87;
+  --color-console-glow: #12465a;
+  --color-console-backdrop: rgb(3 11 22 / 85%);
   --color-warning: #ffce73;
   --color-warning-soft: rgb(255 206 115 / 12%);
   --color-note: #84caff;

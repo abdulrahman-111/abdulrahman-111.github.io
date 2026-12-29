@@ -89,3 +89,48 @@ test('sequence architecture aligns with its vertical and horizontal connectors',
     if (index > 0) expect(box.x).toBeGreaterThan(wideBoxes[index - 1]!.right);
   }
 });
+
+test('every project page uses the case-study skeleton', async ({ page }) => {
+  const slugs = [
+    'cityfix',
+    'customer-complaint-analyzer',
+    'darsak',
+    'end-to-end-devops-pipeline',
+    'fifa-career-mode-ai-assistant',
+    'road-to-my-own-shell',
+    'rv32i-cpu',
+    'rv32i-minios',
+    'smart-attendance-system',
+    'taxiflow',
+    'virtual-meetings-system',
+    'warsha-hub',
+  ];
+  const expectedOrder = ['overview', 'architecture', 'demo', 'walkthrough', 'check', 'related'];
+  for (const slug of slugs) {
+    await page.goto(`/projects/${slug}/`);
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' }), slug).toBeVisible();
+    await expect(page.locator('main h1'), slug).toHaveCount(1);
+    await expect(page.locator('[data-project-facts]'), slug).toBeVisible();
+    const localNav = page.locator('nav.local-nav');
+    await expect(localNav, slug).toBeVisible();
+    const hrefs = await localNav
+      .locator('a')
+      .evaluateAll((els) => els.map((a) => a.getAttribute('href') ?? ''));
+    expect(hrefs.length, slug).toBeGreaterThan(0);
+    for (const href of hrefs) {
+      expect(href, slug).toMatch(/^#/);
+      await expect(page.locator(href), `${slug} ${href}`).toHaveCount(1);
+    }
+    const presentIds = await page.evaluate((ids) => {
+      const nodes = ids
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => Boolean(el));
+      return nodes.map((el) => el.id);
+    }, expectedOrder);
+    const actualDomOrder = await page.evaluate((ids) => {
+      const all = Array.from(document.querySelectorAll('main [id]')).map((el) => el.id);
+      return all.filter((id) => ids.includes(id));
+    }, expectedOrder);
+    expect(actualDomOrder, slug).toEqual(presentIds);
+  }
+});
