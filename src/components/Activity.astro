@@ -229,11 +229,21 @@ const days = end
     margin: var(--space-4) 0 0;
   }
   @media (max-width: 40rem) {
+    .activity__chart,
+    .activity__grid {
+      margin-top: 1rem;
+    }
+    .activity__stat {
+      gap: 0.15rem;
+      padding-top: 0.5rem;
+    }
     .activity {
       padding: var(--space-4);
     }
     .activity__grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      overflow-wrap: anywhere;
+      font-size: 0.88rem;
       gap: var(--space-3);
     }
   }

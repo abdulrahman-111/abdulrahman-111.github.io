@@ -10,7 +10,16 @@
             return (
               <g>
                 <path
-                  opacity=".55"
+                  class="trace"
+                  opacity=".52"
+                  d={`M${x} 78 V${d} L${end} ${d + Math.abs(end - x)} V${177 + (i % 2) * 19}`}
+                />
+                <path
+                  class="packet"
+                  style={'--delay:' + -0.16 * (i + side * 2) + 's'}
+                  pathLength="100"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
                   d={`M${x} 78 V${d} L${end} ${d + Math.abs(end - x)} V${177 + (i % 2) * 19}`}
                 />
                 <circle cx={end} cy={177 + (i % 2) * 19} r="3" fill="currentColor" />
@@ -39,7 +48,16 @@
       {
         [-54, 30].map((y) =>
           [-54, -26, 2, 30].map((x) => (
-            <rect x={x} y={y} width="23" height="23" rx="2" fill="#20526a" />
+            <rect
+              class="tile"
+              style={'--delay:' + -0.01 * (x + y + 110) + 's'}
+              x={x}
+              y={y}
+              width="23"
+              height="23"
+              rx="2"
+              fill="#20526a"
+            />
           )),
         )
       }
@@ -62,5 +80,50 @@
     width: 100%;
     display: block;
     color: #52f5d3;
+  }
+  .packet {
+    opacity: 0;
+    stroke-dasharray: 9 106;
+    stroke-dashoffset: 10;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .packet {
+      animation: travel 1.5s linear var(--delay) 3;
+    }
+    .tile {
+      animation: glow 1.5s ease-in-out var(--delay) 3;
+    }
+    :global(system-walk) .packet,
+    :global(system-walk) .tile {
+      animation-iteration-count: infinite;
+      animation-play-state: paused;
+    }
+    :global(system-walk.playing) .packet,
+    :global(system-walk.playing) .tile {
+      animation-play-state: running;
+    }
+    @keyframes travel {
+      0% {
+        opacity: 0;
+        stroke-dashoffset: 10;
+      }
+      20%,
+      75% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        stroke-dashoffset: -100;
+      }
+    }
+    @keyframes glow {
+      0%,
+      100% {
+        fill: #20526a;
+      }
+      48% {
+        fill: currentColor;
+      }
+    }
   }
 </style>

@@ -1,7 +1,8 @@
 ---
-title: 'Building a RISC-V CPU in Logisim, Part 2 — Memory, branches and jumps'
+title: 'From RISC-V to MiniOS, Part 2 — Memory, branches and jumps'
 description: 'Follow a byte store through the RAM feedback path, then trace signed loads, branches and jumps.'
 published: 2026-12-20
+updated: 2026-12-28
 category: systems-programming
 tags: [RV32I in Logisim, RISC-V, Logisim, Computer architecture, Memory]
 draft: false
@@ -182,7 +183,7 @@ Read the modified word and shift it logically right by eight. The low byte is no
 
 Configure two 8-to-32 extenders and two 16-to-32 extenders. For each pair, use sign extension on one and zero extension on the other. Route the full word to LW. Use funct3 values 000, 001, 010, 100 and 101 for LB, LH, LW, LBU and LHU respectively.
 
-For this design I restrict halfwords to even addresses and words to addresses divisible by four. A single shift cannot retrieve the next word when an access crosses the boundary. The planned exception path will reject unsupported accesses. The table above exercises aligned cases only.
+For this design I restrict halfwords to even addresses and words to addresses divisible by four. A single shift cannot retrieve the next word when an access crosses the boundary. The [C7 SoC](/blog/rv32i-06-soc/) checks alignment before a transfer can commit. The table above exercises aligned cases only.
 
 ## Close the single-cycle loop
 
@@ -293,5 +294,22 @@ The longest path I now have to consider for LW goes from the PC through ROM, dec
 In [Part 3](/blog/rv32i-03-pipeline-registers/), I cut the datapath at four boundaries. The first question is what must travel across each one so the store still has the right address, data and write enable.
 
 _Reference · [RV32I loads, stores and control transfers](https://docs.riscv.org/reference/isa/unpriv/rv32.html)_
+
+## Check the byte lanes in a second implementation
+
+Open **Memory operations** in [riscVisualizer](https://abdulrahman-111.github.io/riscVisualizer/). Record the four bytes at `0x80000104` before and after each partial store. At the end you should read FE, 00, FE, 80 in ascending address order. Reassemble the bytes into `0x80FE00FE`. This board maps its RAM at a different base from the Logisim circuit. Compare the lane selection relative to each word.
+
+<figure>
+  <a href="/course/memory.webp" data-image-viewer>
+    <img
+      src="/course/memory.webp"
+      alt="Memory lesson showing the byte grid beside the instruction timeline"
+      width="1440"
+      height="930"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>Pause after each store and highlight the lanes that kept their old value.</figcaption>
+</figure>
 
 [Explore all 33 Logisim circuits and the lab files](/blog/rv32i/)

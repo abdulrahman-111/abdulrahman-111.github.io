@@ -83,7 +83,9 @@ test('study consent, export and deletion', async ({ page }) => {
 test('all built pages resolve internal links and stay under 50 KB of compressed scripts', async ({
   page,
 }) => {
-  const paths = readdirSync('dist', { recursive: true, encoding: 'utf8' });
+  const paths = readdirSync('dist', { recursive: true, encoding: 'utf8' }).map((path) =>
+    path.replaceAll('\\', '/'),
+  );
   const html = Object.fromEntries(
     paths
       .filter((f) => f.endsWith('.html'))
@@ -103,7 +105,8 @@ test('all built pages resolve internal links and stay under 50 KB of compressed 
       for (const [path, doc] of docs) {
         for (const el of doc.querySelectorAll('a[href],img[src],script[src]')) {
           const url = new URL(el.getAttribute('href') ?? el.getAttribute('src')!, base + path);
-          if (url.origin !== base) continue;
+          // The companion GitHub Pages deployment has its own build.
+          if (url.origin !== base || url.pathname.startsWith('/riscVisualizer/')) continue;
           const target = decodeURIComponent(url.pathname);
           const dest = docs.get(target);
           if (

@@ -75,7 +75,7 @@ test('all project diagrams expose a note for every step without scripts', async 
   const urls = await page
     .locator('.project-card h3 a')
     .evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
-  expect(urls).toHaveLength(11);
+  expect(urls).toHaveLength(12);
   for (const url of urls) {
     await page.goto(url);
     const steps = page.locator('.architecture details');

@@ -190,9 +190,70 @@ const pages = [
         .join(''),
   ],
   [
+    'rv32i-05',
+    'RV32I   /   05',
+    'Verilog',
+    '#102946',
+    '#77e1fa',
+    each(4, (i) =>
+      wire(
+        'M30 ' + (100 + i * 95) + 'h70v-52h78v52h78v-52h78v52h120',
+        6,
+        i === 2 ? '#fff' : 'currentColor',
+      ),
+    ) + box(238, 20, 114, 405, 12, '#76f5e422'),
+  ],
+  [
+    'rv32i-06',
+    'C7 SOC   /   06',
+    'Memory|& devices',
+    '#192846',
+    '#6effb9',
+    box(135, 129, 230, 210, 22) +
+      text(250, 254, 'SoC', 68) +
+      each(
+        4,
+        (i) =>
+          wire('M' + (175 + i * 50) + ' 129V60M' + (175 + i * 50) + ' 339V410') +
+          dot(175 + i * 50, 54) +
+          dot(175 + i * 50, 421),
+      ) +
+      wire('M48 234H135M365 234H452'),
+  ],
+  [
+    'rv32i-07',
+    'C7 SOC   /   07',
+    'Kernel|boot',
+    '#102d38',
+    '#a6f781',
+    terminal('C7> boot', 'PASS'),
+  ],
+  [
+    'rv32i-08',
+    'MINIOS   /   08',
+    'Timer|interrupts',
+    '#351e42',
+    '#ffb491',
+    clock(237, 226, 114) + wire('M66 422H174L204 347L255 469L284 422H442'),
+  ],
+  [
+    'rv32i-10',
+    'MINIOS   /   10',
+    'System|tests',
+    '#172e47',
+    '#79e7ff',
+    each(
+      3,
+      (i) =>
+        box(50, 46 + i * 142, 400, 112, 18) +
+        wire('M83 ' + (102 + 142 * i) + 'l20 20 38-43', 10, '#64ffda') +
+        text(295, 117 + 142 * i, ['IRQ', 'FIFO', 'UART'][i], 50),
+    ),
+  ],
+  [
     'scheduling',
-    'OPERATING SYSTEMS',
-    'miniOS',
+    'MINIOS   /   09',
+    'Scheduling',
     '#361e4f',
     '#dea6ff',
     clock(245, 179, 256) +
@@ -266,6 +327,8 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (const [prefix, category, title, bg, color, art] of pages) {
+    if (process.argv.includes('--course') && !/^rv32i-(0[5-8]|10)|^scheduling/.test(prefix))
+      continue;
     const matches = posts.filter((name) => name.startsWith(prefix));
     if (matches.length !== 1) throw new Error(prefix);
     const id = matches[0].split('.')[0];

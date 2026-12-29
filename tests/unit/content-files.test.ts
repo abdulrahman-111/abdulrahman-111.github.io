@@ -24,33 +24,34 @@ const approvedProjects = [
   { id: 'cityfix', title: 'CityFix / CityCycle', rank: 7 },
   { id: 'customer-complaint-analyzer', title: 'AI-Powered Customer Complaint Analyzer', rank: 8 },
   { id: 'taxiflow', title: 'TaxiFlow', rank: 9 },
-  { id: 'rv32i-minios', title: 'RV32I CPU and miniOS', rank: 10 },
-  { id: 'virtual-meetings-system', title: 'Virtual Meetings System', rank: 11 },
+  { id: 'rv32i-cpu', title: 'RV32I CPU in Logisim and Verilog', rank: 10 },
+  { id: 'rv32i-minios', title: 'C7 computer and MiniOS', rank: 11 },
+  { id: 'virtual-meetings-system', title: 'Virtual Meetings System', rank: 12 },
 ] as const;
 
 const approvedArticles = [
   {
     id: 'rv32i-01-single-cycle-datapath',
     title:
-      'Building a RISC-V CPU in Logisim, Part 1 — Wiring the single-cycle datapath from fetch to writeback',
+      'From RISC-V to MiniOS, Part 1 — Wiring the single-cycle datapath from fetch to writeback',
     published: '2026-12-20',
     sourceUrl: undefined,
   },
   {
     id: 'rv32i-02-single-cycle-memory',
-    title: 'Building a RISC-V CPU in Logisim, Part 2 — Memory, branches and jumps',
+    title: 'From RISC-V to MiniOS, Part 2 — Memory, branches and jumps',
     published: '2026-12-20',
     sourceUrl: undefined,
   },
   {
     id: 'rv32i-03-pipeline-registers',
-    title: 'Building a RISC-V CPU in Logisim, Part 3 — Building the five-stage pipeline',
+    title: 'From RISC-V to MiniOS, Part 3 — Building the five-stage pipeline',
     published: '2026-12-20',
     sourceUrl: undefined,
   },
   {
     id: 'rv32i-04-hazards-and-debugging',
-    title: 'Building a RISC-V CPU in Logisim, Part 4 — Forwarding, stalls and branch recovery',
+    title: 'From RISC-V to MiniOS, Part 4 — Forwarding, stalls and branch recovery',
     published: '2026-12-20',
     sourceUrl: undefined,
   },
@@ -73,9 +74,39 @@ const approvedArticles = [
     sourceUrl: undefined,
   },
   {
+    id: 'rv32i-05-verilog',
+    title: 'From RISC-V to MiniOS, Part 5 — Verify the Verilog pipeline',
+    published: '2026-12-28',
+    sourceUrl: undefined,
+  },
+  {
+    id: 'rv32i-06-soc',
+    title: 'From RISC-V to MiniOS, Part 6 — Wire RAM, GPIO and UART into a SoC',
+    published: '2026-12-28',
+    sourceUrl: undefined,
+  },
+  {
+    id: 'rv32i-07-boot',
+    title: 'From RISC-V to MiniOS, Part 7 — Boot MiniOS from the reset vector',
+    published: '2026-12-28',
+    sourceUrl: undefined,
+  },
+  {
+    id: 'rv32i-08-traps',
+    title: 'From RISC-V to MiniOS, Part 8 — Take a timer interrupt and restore a task',
+    published: '2026-12-28',
+    sourceUrl: undefined,
+  },
+  {
     id: 'scheduling-toward-a-minios',
-    title: 'Scheduling toward a miniOS: a development journal',
-    published: '2026-12-13',
+    title: 'From RISC-V to MiniOS, Part 9 — Schedule tasks and put the shell to sleep',
+    published: '2026-12-28',
+    sourceUrl: undefined,
+  },
+  {
+    id: 'rv32i-10-system-tests',
+    title: 'From RISC-V to MiniOS, Part 10 — Test the whole computer under load',
+    published: '2026-12-28',
     sourceUrl: undefined,
   },
   {

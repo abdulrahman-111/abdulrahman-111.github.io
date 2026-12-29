@@ -1,0 +1,251 @@
+---
+import ChipArt from './ChipArt.astro';
+const { cpuOnly = false } = Astro.props;
+const events = [
+  ['IF', 'Fetch', 'Task A fetches ADD x3, x1, x2.'],
+  ['ID', 'Decode', 'Read x1 = 12 and x2 = 7.'],
+  ['EX', 'Execute', 'The ALU adds 12 and 7.'],
+  ['MEM', 'Memory', 'ADD passes through without a RAM access.'],
+  ['WB', 'Writeback', 'Write 19 to x3.'],
+  ['IRQ', 'Timer interrupt', 'A later instruction stops at EX. Save its PC.'],
+  ['OS', 'Schedule', 'Save A’s frame and select ready task B.'],
+  ['RET', 'Resume', 'Restore B’s registers. MRET resumes task B.'],
+].slice(0, cpuOnly ? 5 : 8);
+---
+
+<system-walk aria-label="Illustrated execution sequence" role="group" data-frame="0">
+  <div class="scene">
+    <div class="heading"><span>RV32I {cpuOnly ? '· Pipeline' : '· C7 SoC'}</span><b>Task A</b></div>
+    <div class="core"><ChipArt /></div>
+    <div class="states" aria-hidden="true">
+      {events.map(([code], i) => <span class:list={{ active: i === 0, os: i >= 5 }}>{code}</span>)}
+    </div>
+  </div>
+  <div class="caption">
+    {
+      events.map(([, label, description], i) => (
+        <div hidden={i !== 0} class="frame">
+          <>
+            <strong>{label}</strong>
+            <p>{description}</p>
+          </>
+        </div>
+      ))
+    }
+    <div class="controls" hidden>
+      <button type="button" data-play>Play</button><button type="button" data-next>Step →</button>
+    </div>
+  </div>
+</system-walk>
+<script>
+  class SystemWalk extends HTMLElement {
+    connectedCallback() {
+      const frames = [...this.querySelectorAll<HTMLElement>('.frame')];
+      const phases = [...this.querySelectorAll<HTMLElement>('.states span')];
+      const play = this.querySelector<HTMLButtonElement>('[data-play]')!;
+      const next = this.querySelector<HTMLButtonElement>('[data-next]')!;
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      let running = !motion.matches,
+        visible = false,
+        step = 0,
+        timer: number | undefined;
+      const show = (index: number) => {
+        step = index;
+        this.dataset.frame = String(index);
+        frames.forEach((f, i) => {
+          f.hidden = i !== index;
+          phases[i]!.classList.toggle('active', i === index);
+        });
+        this.querySelector('b')!.textContent =
+          index === 7 ? 'Task B' : index >= 5 ? 'Kernel' : 'Task A';
+      };
+      const sync = () => {
+        window.clearTimeout(timer);
+        play.textContent = running ? 'Pause' : step === frames.length - 1 ? 'Replay' : 'Play';
+        this.classList.toggle('playing', running && visible);
+        if (running && visible)
+          timer = window.setTimeout(() => {
+            if (step === frames.length - 1) running = false;
+            else show(step + 1);
+            sync();
+          }, 1900);
+      };
+      play.onclick = () => {
+        if (!running && step === frames.length - 1) show(0);
+        running = !running;
+        sync();
+      };
+      next.onclick = () => {
+        running = false;
+        show((step + 1) % frames.length);
+        sync();
+      };
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          visible = !!entry?.isIntersecting;
+          sync();
+        },
+        { threshold: 0.25 },
+      );
+      observer.observe(this);
+      this.querySelector<HTMLElement>('.controls')!.hidden = false;
+      sync();
+      const reduce = () => {
+        if (motion.matches) {
+          running = false;
+          sync();
+        }
+      };
+      motion.addEventListener('change', reduce);
+      this.stop = () => {
+        observer.disconnect();
+        window.clearTimeout(timer);
+        motion.removeEventListener('change', reduce);
+      };
+    }
+    stop = () => {};
+    disconnectedCallback() {
+      this.stop();
+    }
+  }
+  customElements.define('system-walk', SystemWalk);
+</script>
+<style>
+  system-walk {
+    --signal: #62f5d7;
+    display: block;
+    min-width: 0;
+    border-radius: 1.1rem;
+    overflow: hidden;
+    background: #0a192f;
+    border: 1px solid #30536a;
+    color: #f3fbff;
+    box-shadow: 0 14px 40px #06193317;
+  }
+  system-walk:is([data-frame='5'], [data-frame='6']) {
+    --signal: #ffcc87;
+  }
+  system-walk[data-frame='7'] {
+    --signal: #bfafff;
+  }
+  .scene {
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(ellipse, #12465a, transparent 74%),
+      radial-gradient(#264358 0.8px, transparent 0.9px) 0 0/16px 16px;
+  }
+  .heading,
+  .states,
+  .caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .heading,
+  .states {
+    font: 600 0.74rem var(--font-mono);
+    color: #bcdbeb;
+    padding: 0.9rem 1rem;
+  }
+  .heading b {
+    color: var(--signal);
+  }
+  .heading b:before {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: currentColor;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+    box-shadow: 0 0 0.65rem currentColor;
+  }
+  .core {
+    overflow: hidden;
+    display: grid;
+    place-content: center;
+    height: clamp(9rem, 16vw, 14rem);
+  }
+  .core :global(svg) {
+    width: clamp(16rem, 30vw, 28rem);
+    color: var(--signal);
+    transition: color 0.35s;
+  }
+  .states {
+    gap: 0.28rem;
+    padding: 0.7rem 0.8rem 1rem;
+  }
+  .states span {
+    flex: 1;
+    text-align: center;
+    border-top: 3px solid #31546a;
+    padding-top: 0.4rem;
+    font-size: clamp(0.61rem, 1vw, 0.76rem);
+  }
+  .states .os {
+    border-color: #6a5b57;
+  }
+  .states .active {
+    border-color: var(--signal);
+    color: var(--signal);
+    background: linear-gradient(#9efbea1a, transparent);
+  }
+  .caption {
+    padding: 1rem;
+    min-height: 8rem;
+    border-top: 1px solid #28445a;
+    align-items: flex-start;
+  }
+  .caption strong {
+    color: var(--signal);
+    font-size: 1.06rem;
+    line-height: 1.3;
+  }
+  .caption p {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #dfecfa;
+  }
+  .controls:not([hidden]) {
+    display: flex;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+  button {
+    background: #17344c;
+    color: #eafaff;
+    border: 1px solid #45677c;
+    border-radius: 0.55rem;
+    font-size: 0.82rem;
+    min-height: 2.5rem;
+    width: 4.25rem;
+    cursor: pointer;
+  }
+  button:hover,
+  button:focus-visible {
+    color: #081529;
+    background: var(--signal);
+  }
+  @media (max-width: 62rem) {
+    .caption {
+      flex-direction: column;
+    }
+    .frame {
+      min-height: 5rem;
+    }
+    .controls:not([hidden]) {
+      width: 100%;
+    }
+    button {
+      flex: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .core :global(svg) {
+      transition: none;
+    }
+  }
+</style>

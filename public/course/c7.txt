@@ -1,0 +1,83 @@
+C7 MiniOS boot
+PASS preemption, yield, sleep, semaphore, mutex
+PASS register snapshot | shared=42
+C7 five-stage RTL | 128 KiB RAM
+Start with demo for a guided tour. Type help for all commands.
+C7 MiniOS | UART console 2.0
+Type help for commands. Tab completes. Ctrl+C cancels.
+C7> demo
+1 / Clock and live tasks
+Ticks=11 | 0 s + 110 ms | 100 Hz
+ID  TASK       STATE     RUNS / IRQ / YIELD / PEAK-SP (bytes)
+0   probe-a    done      6 / 3 / 1 / 576
+1   probe-b    done      5 / 2 / 0 / 208
+2   shell      running   6 / 0 / 0 / 448
+3   producer   ready     4 / 0 / 0 / 224
+4   consumer   blocked   4 / 0 / 0 / 224
+5   worker-a   ready     3 / 0 / 0 / 192
+6   worker-b   ready     3 / 0 / 0 / 192
+-   idle       ready     6 / 6 / 0 / 144
+2 / FIFO before and after a 12-tick sleep
+Produced=3 consumed=3 queued=0/4 errors=0
+Workers A=3 B=3 load=off | sleeping=0
+Produced=9 consumed=9 queued=0/4 errors=0
+Workers A=7 B=7 load=off | sleeping=0
+3 / Try load on, then cpu and ps. Finish with load off.
+C7> load on
+Load on. Both workers spin until preempted.
+C7> sync
+Produced=15 consumed=15 queued=0/4 errors=0
+Workers A=16071 B=16537 load=on | sleeping=0
+C7> ps
+ID  TASK       STATE     RUNS / IRQ / YIELD / PEAK-SP (bytes)
+0   probe-a    done      6 / 3 / 1 / 576
+1   probe-b    done      5 / 2 / 0 / 208
+2   shell      running   20 / 0 / 0 / 448
+3   producer   ready     17 / 0 / 0 / 224
+4   consumer   blocked   17 / 0 / 0 / 224
+5   worker-a   ready     14 / 4 / 0 / 192
+6   worker-b   ready     14 / 4 / 0 / 192
+-   idle       ready     27 / 27 / 0 / 144
+C7> bench
+4096 xorshift steps | result=9d2ab30a | elapsed=40962 mtime units
+Includes interrupts. Only C7 maps one unit to one clock.
+C7> cpu
+Context changes=153 | shares since boot (rounded down)
+probe-a    5%
+probe-b    3%
+shell      6%
+producer   0%
+consumer   0%
+worker-a   19%
+worker-b   22%
+idle       42%
+C7> mem
+RAM 131072 B | image + BSS 98384 | boot stack 4096 | gap 28592
+Reserved task stacks 17 x 4096 B (included in BSS)
+C7> led on
+GPIO LEDs = 0xff | switches = 0x55
+C7> led off
+GPIO LEDs = 0x0 | switches = 0x55
+C7> soak
+Sleeping for 1000 ticks. Counting worker preemptions...
+SOAK A=501 B=500
+C7> sync
+Produced=372 consumed=372 queued=0/4 errors=0
+Workers A=4377073 B=4391642 load=on | sleeping=0
+C7> ps
+ID  TASK       STATE     RUNS / IRQ / YIELD / PEAK-SP (bytes)
+0   probe-a    done      6 / 3 / 1 / 576
+1   probe-b    done      5 / 2 / 0 / 208
+2   shell      running   56 / 0 / 0 / 448
+3   producer   ready     374 / 0 / 0 / 224
+4   consumer   blocked   374 / 0 / 0 / 224
+5   worker-a   ready     550 / 540 / 0 / 192
+6   worker-b   ready     549 / 539 / 0 / 192
+-   idle       ready     27 / 27 / 0 / 144
+C7> load off
+Load off. Workers sleep between jobs.
+C7> uptime
+Ticks=1133 | 11 s + 330 ms | 100 Hz
+C7> echo live
+live
+C7>

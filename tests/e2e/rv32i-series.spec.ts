@@ -21,10 +21,30 @@ test('RV32I series links every lab, full-size circuit and chapter in reading ord
   const chapters = await page
     .locator('.chapter')
     .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')!));
-  expect(chapters).toHaveLength(4);
+  expect(chapters).toHaveLength(10);
+  expect(
+    await page
+      .locator('.outline a')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+  ).toEqual(chapters);
+  await expect(page.locator('#resources a[href^="/projects/"]')).toHaveCount(2);
+  await expect(page.locator('#resources a[href^="/course/"][href$=".pdf"]')).toHaveCount(3);
   const feed = await (await request.get('/rss.xml')).text();
   for (const [i, href] of chapters.entries()) {
-    expect(href).toContain('/blog/rv32i-0' + (i + 1));
+    expect(href).toBe(
+      [
+        '/blog/rv32i-01-single-cycle-datapath/',
+        '/blog/rv32i-02-single-cycle-memory/',
+        '/blog/rv32i-03-pipeline-registers/',
+        '/blog/rv32i-04-hazards-and-debugging/',
+        '/blog/rv32i-05-verilog/',
+        '/blog/rv32i-06-soc/',
+        '/blog/rv32i-07-boot/',
+        '/blog/rv32i-08-traps/',
+        '/blog/scheduling-toward-a-minios/',
+        '/blog/rv32i-10-system-tests/',
+      ][i],
+    );
     expect(feed).toContain(href);
     await page.goto(href);
     await page.evaluate(() => document.fonts.ready);
@@ -33,9 +53,11 @@ test('RV32I series links every lab, full-size circuit and chapter in reading ord
     const links = await page
       .locator('.article-prose figure a[data-image-viewer]')
       .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')!));
-    for (const link of links) diagrams.add(link);
-    await expect(page.locator('video[controls][poster]')).toHaveAttribute('preload', 'none');
-    await expect(page.locator('.article-prose a[href$=".md"]')).toHaveCount(0);
+    for (const link of links) if (link.startsWith('/blog/rv32i/assets/')) diagrams.add(link);
+    expect(links.length).toBeGreaterThan(0);
+    if (i < 4)
+      await expect(page.locator('video[controls][poster]')).toHaveAttribute('preload', 'none');
+    if (i < 4) await expect(page.locator('.article-prose a[href$=".md"]')).toHaveCount(0);
   }
   expect([...diagrams].sort()).toEqual(gallery.sort());
 });
@@ -62,7 +84,7 @@ test('readers can open the series without visiting a chapter', async ({ page }) 
     await page.goto(route);
     await page.locator('main a[href="/blog/rv32i/"]').first().click({ timeout: 5000 });
     await expect(page).toHaveURL('/blog/rv32i/');
-    await expect(page.locator('.chapter')).toHaveCount(4);
+    await expect(page.locator('.chapter')).toHaveCount(10);
   }
 });
 
@@ -92,8 +114,52 @@ test('course replays the trace, saves completed labs and links readings back to 
   await expect(trace.getByRole('button', { name: /Next/ })).toBeDisabled();
   await page.locator('.lessons input').first().check();
   await page.reload();
-  await expect(page.locator('[data-count]')).toContainText('1 of 4');
+  await expect(page.locator('[data-count]')).toContainText('1 of 10');
   await page.locator('.chapter').nth(1).click();
   await page.getByRole('link', { name: /Open lab 2/ }).click();
   await expect(page.locator('#lesson-2 > details')).toHaveAttribute('open', '');
+});
+
+test('architecture animation can be stepped, replayed and paused with reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/blog/rv32i/');
+  const walk = page.locator('system-walk');
+  const play = walk.locator('[data-play]');
+  await expect(play).toHaveText('Play');
+  for (const name of [
+    'Decode',
+    'Execute',
+    'Memory',
+    'Writeback',
+    'Timer interrupt',
+    'Schedule',
+    'Resume',
+  ]) {
+    await walk.locator('[data-next]').click();
+    await expect(walk.locator('.frame:visible strong')).toHaveText(name);
+  }
+  await expect(walk.locator('b')).toHaveText('Task B');
+  await play.click();
+  await expect(walk.locator('b')).toHaveText('Task A');
+  await expect(walk).toHaveAttribute('data-frame', '1');
+  await play.click();
+  await expect(play).toHaveText('Play');
+  await page.goto('/projects/rv32i-cpu/');
+  await expect(walk.locator('.states span')).toHaveCount(5);
+  await page.goto('/projects/rv32i-minios/');
+  await expect(walk.locator('.states span')).toHaveCount(8);
+});
+test('the teaching tool previews each lesson screen and opens its full image', async ({ page }) => {
+  await page.goto('/');
+  const tool = page.locator('#riscvisualizer');
+  for (const name of ['gpio', 'tasks', 'pipeline']) {
+    await tool.locator('[data-shot="' + name + '"]').click();
+    await expect(tool.locator('.tool-demo a')).toHaveAttribute('href', '/course/' + name + '.webp');
+    await expect(tool.locator('.tool-demo img')).toHaveAttribute(
+      'src',
+      '/course/' + name + '.webp',
+    );
+  }
 });

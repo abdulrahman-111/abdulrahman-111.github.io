@@ -1,0 +1,103 @@
+---
+title: 'From RISC-V to MiniOS, Part 6 — Wire RAM, GPIO and UART into a SoC'
+description: 'Trace a store from the CPU to an LED and a byte from the simulated serial port to the shell.'
+published: 2026-12-28
+category: systems-programming
+tags: [RISC-V, Computer architecture, SoC, GPIO, UART, riscVisualizer]
+draft: false
+---
+
+Change a switch while the processor is paused. The input bits change immediately. The LEDs keep their old pattern. That gap is enough to see the difference between a wire, a register and a program.
+
+## Give each device an address
+
+A system on chip (SoC) connects a processor to memory and devices. On the C7 virtual board, the CPU uses ordinary load and store instructions for all three. The address decoder decides which component responds. Open the [board sources](https://github.com/abdulrahman-111/riscVisualizer/tree/main/Hardware/SoC) and the [architecture sheets](/course/C7-Architecture.pdf).
+
+<figure>
+  <a href="/course/soc.webp" data-image-viewer>
+    <img
+      src="/course/soc.webp"
+      alt="C7 processor, address decode, shared RAM, UART, GPIO and machine timer"
+      width="1431"
+      height="1267"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Follow the data path down from the core. The timer also has a return path for an interrupt
+    request.
+  </figcaption>
+</figure>
+
+| Byte address            | Access    | Effect                                 |
+| ----------------------- | --------- | -------------------------------------- |
+| `0x80000000–0x8001FFFF` | RAM       | 128 KiB shared by code and data        |
+| `0x10010000`            | Word      | Read or replace the LED latch          |
+| `0x10010004`            | Word      | Read switches                          |
+| `0x10000000`            | Byte      | Consume an RX byte or submit a TX byte |
+| `0x10000005`            | Byte      | Read UART status                       |
+| `0x02004000 / 04`       | Two words | Low and high timer comparator          |
+| `0x0200BFF8 / FC`       | Two words | Low and high counter                   |
+
+For RAM, subtract the base and shift right by two. Address `0x80000104` selects word 65. The bottom two bits select byte lanes. Check the range **before** discarding high bits. Otherwise an address outside RAM could alias a valid word. Test with **Memory operations** in riscVisualizer.
+
+<figure>
+  <a href="/course/memory.webp" data-image-viewer>
+    <img
+      src="/course/memory.webp"
+      alt="Memory operations lesson with the data memory window and instruction timeline"
+      width="1440"
+      height="930"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Locate 0x80000104. At the end, read 0x80FE00FE as bytes FE, 00, FE, 80 in ascending address
+    order.
+  </figcaption>
+</figure>
+
+## Follow a store through the board
+
+In [riscVisualizer](https://abdulrahman-111.github.io/riscVisualizer/), select **GPIO board**. Pause at the switches and set A5, which raises bits 7, 5, 2 and 0. Here is a minimal equivalent operation to trace on paper.
+
+```asm
+lui t0, 0x10010
+lw  t1, 4(t0)
+sw  t1, 0(t0)
+```
+
+LUI constructs the base address. The load reads switches at offset four. The store needs the new t1 as data, so look for the dependency from the previous lesson. In EX check the effective address. In MEM check the device select, access width and valid write. Only the last step changes the latch. A flushed store must leave the LEDs alone.
+
+<figure>
+  <a href="/course/gpio.webp" data-image-viewer>
+    <img
+      src="/course/gpio.webp"
+      alt="GPIO lesson with switches set to A5 and the previous LED value still visible"
+      width="1440"
+      height="930"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Pause here and predict the next LED pattern. Step through the output write, then confirm A5.
+  </figcaption>
+</figure>
+
+Follow [the recorded LED test](/course/c7.txt) with switches at 0x55. If you have the C7 development checkout, reproduce it with `python Software/minios.py c7 --switches 0x55`. At the prompt issue `led on` and `led off`. Expect output 0xff then 0x0 with the input still 0x55. The shell writes constants in this test. The earlier lesson copies the input. These programs exercise the same two registers in different ways.
+
+## Make a serial byte visible
+
+Open **UART discussion**. The letter C is `0x43`, or `01000011`. Before transmitting it, poll bit 5 of the byte at offset five. When set, the holding register can accept the next byte. Bit 6 indicates idle. For receive, poll bit 0 and then read offset zero once.
+
+```c
+volatile unsigned char *uart = (volatile unsigned char *)0x10000000u;
+while ((uart[5] & 0x20u) == 0) { }
+uart[0] = 0x43;
+```
+
+This minimal polling example assumes a responsive device. See the [UART chapter](/course/C7.pdf) for the target driver and its error counters. A status read leaves input pending. A data read consumes it, so a debugging print that reads the register twice can lose a character. Using a word pointer would also scale offset five to twenty bytes and request the wrong width.
+
+## Diagnose a silent board
+
+Check the reset PC first, then the store address, byte enable and UART status. Keep the standalone test UART separate from the byte-wide SoC driver. QEMU virt also has a different device set. Use C7 for GPIO. In the next lesson we will use the first serial output to check how far startup got.

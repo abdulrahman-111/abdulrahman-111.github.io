@@ -1,0 +1,98 @@
+---
+title: 'From RISC-V to MiniOS, Part 8 — Take a timer interrupt and restore a task'
+description: 'Follow a timer request into a 144-byte context frame and compare its return address with an ECALL.'
+published: 2026-12-28
+category: systems-programming
+tags: [RISC-V, Computer architecture, MiniOS, Interrupts, Assembly]
+draft: false
+---
+
+Suppose a store is about to light an LED when a timer interrupt arrives. If the handler returns one instruction too far ahead, the LED never changes. If an already completed operation runs again, a device can receive the same byte twice. We need a precise place to stop.
+
+## Make the timer request visible
+
+Select **Timer interrupt** in [riscVisualizer](https://abdulrahman-111.github.io/riscVisualizer/). Step to the comparator event and record the current instruction, saved PC and cause. Continue past the handler and check that x8 eventually reaches 8.
+
+<figure>
+  <a href="/course/timer.webp" data-image-viewer>
+    <img
+      src="/course/timer.webp"
+      alt="Machine timer lesson showing the counter, comparator and pipeline history"
+      width="1440"
+      height="930"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Inspect the comparator before and after the handler. A deadline in the past keeps the request
+    asserted.
+  </figcaption>
+</figure>
+
+The counter `mtime` and comparator `mtimecmp` are 64 bits wide on a 32-bit machine. A low word may roll from all ones to zero between reads. Read high, low, high again. Retry if the two high halves differ. To set a new deadline, use this order for the memory-mapped halves.
+
+```c
+CMP_LO = UINT32_MAX;
+CMP_HI = (uint32_t)(deadline >> 32);
+CMP_LO = (uint32_t)deadline;
+```
+
+The temporary low value prevents a small new low half from combining with an old high half to create an early deadline. At the modeled 10 MHz and 100 ticks per second, a tick spans 100,000 counter increments. The driver advances from the previous deadline. At time 350,000 with the first deadline at 100,000, account for three ticks and arm 400,000. Starting again from the current time would drift by 50,000.
+
+## Locate the pipeline boundary
+
+A pending timer sets MTIP. Delivery requires MTIE in `mie` and MIE in `mstatus`. An older timer write might remove the request, so C7 waits for it. At an eligible EX instruction the core prevents that instruction from advancing into MEM. Older work completes and younger instructions are flushed. Check the [machine-mode guide](/course/C7.pdf) against the SoC sources.
+
+The core puts the interrupted EX address in `mepc`, writes `0x80000007` to `mcause`, copies MIE to MPIE and clears MIE. Execution redirects to `mtvec`. The high cause bit distinguishes this interrupt from a synchronous exception. General registers still contain the task’s working values.
+
+## Reconstruct the frame by hand
+
+Open the context.S listing in the [manual](/course/C7.pdf). Start with a hypothetical stack pointer of `0x80012000`. Reserving 144 bytes moves it to `0x80011F70`. Both addresses are multiples of 16. Use the new pointer for every offset below.
+
+| Offset in bytes | Contents                                          |
+| --------------: | ------------------------------------------------- |
+|               0 | Spare x0 slot                                     |
+|               4 | x1, the return address                            |
+|               8 | Original x2, reconstructed as frame base plus 144 |
+|  12 through 124 | x3 through x31 at four times the register index   |
+|             128 | mepc                                              |
+|             132 | mstatus                                           |
+|     136 and 140 | Alignment padding                                 |
+
+Where is a0? It is x10, so look at offset 40, address `0x80011F98`. This is where a system-call result can wait even if another task runs first.
+
+<figure>
+  <a href="/course/context-switch.webp" data-image-viewer>
+    <img
+      src="/course/context-switch.webp"
+      alt="Sequence diagram from a timer event through trap entry, C dispatch and context restore"
+      width="1330"
+      height="1206"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Track the frame pointer passed into C and the pointer returned to assembly. They may refer to
+    different stacks.
+  </figcaption>
+</figure>
+
+```asm
+mv a0, sp
+csrr a1, mcause
+call trap_dispatch
+context_enter:
+    mv sp, a0
+    lw t0, 128(sp)
+    csrw mepc, t0
+    lw t0, 132(sp)
+    csrw mstatus, t0
+```
+
+The dispatcher returns the chosen frame in a0. Once sp changes, all subsequent loads address that frame. Restore the integer registers, leaving the saved sp until last so the remaining loads retain their base. MRET transfers control to the selected PC and restores interrupt enable from MPIE.
+
+## Try two returns at the same address
+
+For a timer interruption at `0x80001000` the suppressed instruction must run when that task resumes. Leave its saved PC alone. Now place a machine-mode ECALL at the same address. Cause 11 takes the service path. The kernel advances the saved PC by four and writes the result into saved x10. Returning to the original address would immediately call the service again.
+
+If a task loops inside the handler, inspect the new comparator and interrupt enables. If a task resumes with another task’s data, compare frame pointers before inspecting the arithmetic instructions. The next lesson follows the code that chooses between those pointers.

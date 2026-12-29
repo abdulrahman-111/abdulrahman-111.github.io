@@ -1,4 +1,5 @@
 ---
+import { isCoursePost } from '../data/cpu-course';
 import type { CollectionEntry } from 'astro:content';
 import { siteConfig } from '../data/site';
 import { getReadingTime } from '../lib/reading-time';
@@ -13,7 +14,7 @@ interface Props {
 }
 
 const { post, headingLevel = 'h2', featured = false, showCopy = false } = Astro.props;
-const cpu = post.id.startsWith('rv32i-');
+const cpu = isCoursePost(post.id);
 const Heading = headingLevel;
 const readingTime = getReadingTime(post.body ?? '');
 const articleUrl = new URL(`/blog/${post.id}/`, siteConfig.url).toString();

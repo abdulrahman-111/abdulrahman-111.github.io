@@ -1,0 +1,143 @@
+---
+title: 'From RISC-V to MiniOS, Part 5 — Verify the Verilog pipeline'
+description: 'Match the Logisim controls to Verilog signals, then remove 256 stalls from a loop without changing its answer.'
+published: 2026-12-28
+category: systems-programming
+tags: [RISC-V, Computer architecture, Verilog, RV32I, riscVisualizer]
+draft: false
+---
+
+A loop adds 256 numbers. I can remove 256 clocks from the run by moving a single line. Before changing anything, we need two ways to catch a mistake. A small example will tell us **why** an instruction waited. A testbench will tell us whether the new program still computes the same result.
+
+## Start with the smallest failing pair
+
+Open the [riscVisualizer guide](https://abdulrahman-111.github.io/riscVisualizer/) or the [Windows release](https://github.com/abdulrahman-111/riscVisualizer/releases/latest). Choose **Load-use stall**, select **Guided**, then **Next checkpoint**. The load reads 42 into x3. The next instruction adds x3 to itself. Write down your prediction for x4 before advancing.
+
+<figure>
+  <a href="/course/pipeline.webp" data-image-viewer>
+    <img
+      src="/course/pipeline.webp"
+      alt="The load in EX and dependent addition in ID at cycle five in riscVisualizer"
+      width="1440"
+      height="930"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Read the stage labels first. At cycle 5 the adder has calculated the load address. The 42 still
+    has to come back from memory.
+  </figcaption>
+</figure>
+
+Move to cycle 6. Fetch and decode retain their instructions, the load advances and Execute receives an empty slot. At cycle 7 the add can use the forwarded value. Run to completion and check **x4 = 84** and **one stall**. Two source matches cost one cycle because both operands become available together.
+
+## Translate the circuit into signal names
+
+Download the [source archive](https://github.com/abdulrahman-111/riscVisualizer/archive/refs/heads/main.zip) and open `Hardware/PipeLined_RTL`. Keep the [pipeline schematic](/course/C7-Logisim-Pipeline.pdf) beside [the hazard detector](https://github.com/abdulrahman-111/riscVisualizer/blob/main/Hardware/PipeLined_RTL/hazard_detection_unit.v). Suffix D identifies Decode and E identifies Execute. Trace this expression from left to right.
+
+```verilog
+wire loadUse = validE && memReadE && rdE != 0 && validD &&
+               ((usesA && rs1D == rdE) || (usesBoth && rs2D == rdE));
+```
+
+First make sure both instructions exist. Next establish that the producer really is a load to a writable register. Finally compare only the operands consumed by the younger instruction. For `addi x4,x1,3` the low immediate bits resemble x3. A preceding load into x3 should let this ADDI pass if x1 is independent. For `sw x3,0(x1)`, x3 really supplies the store data. The same comparison must now hold Decode.
+
+<figure>
+  <a href="/course/hazard_detection_unit.webp" data-image-viewer>
+    <img
+      src="/course/hazard_detection_unit.webp"
+      alt="Verilog source showing usesBoth, usesA, loadUse and the four pipeline controls"
+      width="1114"
+      height="770"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Follow loadUse into pcWrite and flushE. Holding the PC alone would send the same decoded
+    instruction into Execute twice.
+  </figcaption>
+</figure>
+
+Make a truth table. With neither hazard nor redirect, both write enables are high and both flushes low. On load-use alone the enables fall and `flushE` rises. On a redirect the enables rise and both younger stages flush. A wrong-path dependency cannot freeze the redirect target.
+
+<figure>
+  <a href="/course/forwarding_unit.webp" data-image-viewer>
+    <img
+      src="/course/forwarding_unit.webp"
+      alt="Verilog forwarding selections for both source operands"
+      width="1056"
+      height="525"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Inspect the newest matching writer first. A newer load still waiting for memory prevents an
+    older value in WB from winning.
+  </figcaption>
+</figure>
+
+For a second check, use **Load HEX** with the following four lines in a plain text file. This board starts at `0x80000000`. Leave out the Logisim header.
+
+```text
+00c00093
+00700113
+002081b3
+0000006f
+```
+
+These instructions put 12 in x1, put 7 in x2, add them into x3 and loop. Pause when x3 becomes 19. If only one operand arrives, compare the two selectors separately. The producers are one clock apart.
+
+## Check throughput with an independent stream
+
+Select **Pipeline fundamentals**. Follow the accumulation of 32 squares and wait for x2 to reach 11,440. You can check that number independently with the sum of squares formula, 32 × 33 × 65 / 6. Mark the clock when the first instruction reaches WB. With no lost slots the remaining 63 instructions need 63 more clocks, for a total of 68.
+
+<figure>
+  <a href="/course/rate.webp" data-image-viewer>
+    <img
+      src="/course/rate.webp"
+      alt="Pipeline fundamentals checkpoint showing instruction progress across the five stages"
+      width="1440"
+      height="930"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Read across one row for latency. Read down one clock column to see how much work overlaps.
+  </figcaption>
+</figure>
+
+## Count the clocks you can explain
+
+With Python 3.10 or newer, Icarus Verilog and `vvp` on your path, run these from the riscVisualizer repository root.
+
+```sh
+python benchmarks/comparison/run.py
+python benchmarks/run.py
+```
+
+The first compares five workloads on the two standalone cores. The second runs the original sum test. Open the [comparison testbench](https://github.com/abdulrahman-111/riscVisualizer/blob/main/benchmarks/comparison/comparison_tb.v) and find cases 3 and 4. In the standalone test, address zero is scratch RAM. This loop would need a different data address on the SoC.
+
+```asm
+loop:
+    sw   x1, 0(x0)
+    lw   x3, 0(x0)
+    add  x2, x2, x3
+    addi x1, x1, -1
+    bne  x1, x0, loop
+```
+
+Start x1 at 256 and x2 at zero. The store uses the old counter, the add consumes the loaded number, and the branch must see the decremented counter. Swap the middle ADD and ADDI. Their destinations differ and neither reads the other’s destination. Moving the decrement above the store would change every term.
+
+| Measured run           | Retired | Clocks | Load stalls |
+| ---------------------- | ------: | -----: | ----------: |
+| Single-cycle, original |   1,283 |  1,283 |           0 |
+| Pipeline, original     |   1,283 |  2,053 |         256 |
+| Pipeline, reordered    |   1,283 |  1,797 |           0 |
+
+Both loops must leave **32,896** in x2, the triangular sum `256 × 257 / 2`. Two setup instructions, five per iteration and one completion instruction explain the retirement count. Add four clocks for fill, 256 bubbles and two slots for each of 255 taken loop branches. Stop counting when the completion write retires. A terminal jump already in EX cannot delay that older write.
+
+## Decide what the measurement proves
+
+Divide clocks by retirements. Scheduling reduces cycles per instruction from 1.600 to 1.401. To compare elapsed time, divide each clock count by that design’s frequency. The original pipeline would have to run over 1.60 times as fast in Hz to win this workload. These simulations establish clock counts. Measuring a physical clock limit requires a separate timing experiment.
+
+[Compare the runs](https://abdulrahman-111.github.io/riscVisualizer/#/results/1) and try the branch countdown. If removing load stalls alone could make every pipeline ideal, what would explain 1,028 clocks for 514 instructions with zero load stalls?

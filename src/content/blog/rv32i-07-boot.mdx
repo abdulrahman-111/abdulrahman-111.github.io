@@ -1,0 +1,84 @@
+---
+title: 'From RISC-V to MiniOS, Part 7 — Boot MiniOS from the reset vector'
+description: 'Follow the linker script, RAM image and startup assembly until the first task prints to the console.'
+published: 2026-12-28
+category: systems-programming
+tags: [RISC-V, Computer architecture, MiniOS, SoC, Assembly]
+draft: false
+---
+
+A CPU can fetch its first word with no help from C. A C function, on the other hand, expects a usable stack and initialized storage. Let’s find the instructions that make that first function call possible.
+
+## Get a known boot first
+
+On Windows x64 open [riscVisualizer](https://abdulrahman-111.github.io/riscVisualizer/), choose **MiniOS boot** and run to the first prompt. Select the UART terminal to type commands. The bundled image runs on the C7 Verilator board. For a paper walkthrough, use the [recorded console](/course/c7.txt).
+
+<figure>
+  <a href="/course/terminal-boot.webp" data-image-viewer>
+    <img
+      src="/course/terminal-boot.webp"
+      alt="C7 boot log with two passing probes, task table and queue readings"
+      width="630"
+      height="520"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Read down to the first prompt before looking at demo. The second check ends with shared=42.
+  </figcaption>
+</figure>
+
+The first PASS reports preemption, yield, sleep, semaphore and mutex checks. The second covers the register snapshot. Type `demo`. Seeing two finished probes and a running shell tells us the processor has already switched stacks before we type our first command.
+
+## Build the two representations of the kernel
+
+The following rebuild is optional and requires the separate C7 development checkout. The public tool bundles the kernel image. Follow the [manual](/course/C7.pdf) and the excerpts below if you do not have that checkout. The build uses Python, an RV32I-capable bare-metal toolchain, and the associated binary utilities. QEMU runs the ELF reference. The C7 host uses Verilator and a C++ compiler. From the C7 root run the build, then inspect symbols before starting either machine.
+
+```sh
+python Software/minios.py build
+riscv-none-elf-nm -n Software/build/minios/minios.elf
+python Software/minios.py qemu
+```
+
+Exit the reference session before running `python Software/minios.py c7`. If the compiler lives under `.tools/cross`, invoke nm from its bin directory. Find `_start` in the linker script described in the [manual](/course/C7.pdf). The entry symbol tells an ELF loader where to start. The board fetches from a fixed address, so placement matters even after the ELF metadata disappears.
+
+The build extracts the loadable bytes, packs each group of four little-endian bytes into a hex word and pads RAM to 32,768 words. For example, bytes `13 00 00 00` give `00000013`. Check the first word against the disassembly of your build. Use `Software/build/minios/boot.hex` for MiniOS. The short image in `Hardware/SoC` belongs to the hardware echo test.
+
+## Draw the memory budget
+
+Read the [C7 manual](/course/C7.pdf) alongside your own symbol list. Addresses below describe the documented build. Function sizes and BSS boundaries can move when you rebuild.
+
+| Landmark             | Address      |
+| -------------------- | ------------ |
+| RAM and startup      | `0x80000000` |
+| Trap entry           | `0x80000310` |
+| BSS start            | `0x80006340` |
+| First byte after BSS | `0x80018050` |
+| Boot stack bottom    | `0x8001F000` |
+| Initial sp           | `0x80020000` |
+
+Subtract the end of BSS from the boot stack bottom. The gap is `0x6FB0`, or 28,592 bytes. The linker reserves 4 KiB for boot and rejects overlap. The task stacks already live in BSS. Counting them again would make a valid image appear much too large. There is no heap allocator managing the gap.
+
+## Step through startup
+
+Open the startup section of the [manual](/course/C7.pdf). Circle each instruction that must execute before a trap can safely enter C.
+
+```asm
+csrci mstatus, 8
+csrw mie, zero
+.option push
+.option norelax
+la gp, __global_pointer$
+.option pop
+la sp, _stack_top
+la t0, trap_entry
+csrw mtvec, t0
+```
+
+The first pair masks interrupts. The no-relax block keeps the linker from rewriting the global-pointer setup in a way that depends on an already valid gp. Next comes the downward-growing stack and the direct trap vector. The following loop writes zero to every word from `_bss_start` up to, but excluding, `_bss_end`. Both loaders have placed initialized data at its final address.
+
+Trace `kernel_main` in [the kernel](/course/C7.pdf). Startup checks initialized and zeroed storage, initializes services and creates the probes, shell and background tasks. The scheduler prepares the first saved frame. The ordinary restore path installs its PC and stack, then MRET enables interrupts according to the saved state.
+
+## Find the earliest missing event
+
+If the console echoes characters without a banner, verify the image path. If the first PC is right but the first C call fails, inspect sp and the zeroing loop. If output stops as the timer starts, check mtvec and the first task frame. Each check rules out a different part of the boot sequence.

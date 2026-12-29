@@ -8,10 +8,16 @@ import { siteConfig } from '../data/site';
 const [projects, posts] = await Promise.all([getCollection('projects'), getCollection('blog')]);
 const entries = [
   {
-    title: 'Build your own RISC-V CPU',
-    detail: 'Course · RV32I in Logisim',
+    title: 'From RISC-V to MiniOS',
+    detail: 'Course · CPU, SoC and MiniOS',
     href: '/blog/rv32i/',
     keywords: 'RISC-V Verilog miniOS processor pipeline circuits lab files computer architecture',
+  },
+  {
+    title: 'riscVisualizer',
+    detail: 'Open-source teaching tool',
+    href: '/#riscvisualizer',
+    keywords: 'education RISC-V simulator Verilator C7',
   },
   ...earlierProjects.map((item) => ({
     title: item.name,

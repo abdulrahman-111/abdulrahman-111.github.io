@@ -1,4 +1,5 @@
 ---
+import { isCoursePost } from '../../data/cpu-course';
 import ChipArt from '../../components/ChipArt.astro';
 import ArticleCover from '../../components/ArticleCover.astro';
 import { siteConfig } from '../../data/site';
@@ -19,7 +20,7 @@ const highlights: Record<string, string> = {
   'cityfix-solvethe17-hackathon-journey': 'How CityFix won SolveThe17 2.0',
 };
 const picks = Object.keys(highlights).flatMap((id) => posts.filter((post) => post.id === id));
-const course = posts.filter((p) => p.id.startsWith('rv32i-'));
+const course = posts.filter((p) => isCoursePost(p.id));
 const minutes = course.reduce((total, p) => total + getReadingTime(p.body ?? ''), 0);
 const categories = [...new Set(posts.map((post) => post.data.category))];
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((first, second) =>
@@ -42,7 +43,7 @@ const categoryLabels: Record<string, string> = {
     <div class="mast">
       <h1>Abdelrahman’s blog</h1>
       <nav aria-label="Writing shortcuts">
-        <a href="/blog/rv32i/">CPU course</a>
+        <a href="/blog/rv32i/">Systems course</a>
         <a href="/blog/tag/tcp-field-notes/">TCP Field Notes</a>
         <a href="#library">All posts ↓</a>
       </nav>
@@ -50,11 +51,13 @@ const categoryLabels: Record<string, string> = {
     <div class="features">
       <a class="course" href="/blog/rv32i/">
         <div class="illustration"><ChipArt /></div>
-        <span>Computer architecture · {course.length} labs · {minutes} min read</span>
-        <h2>Build your own RISC-V CPU</h2>
+        <span
+          >Computer Architecture &amp; Operating Systems · {course.length} labs · {minutes} min read</span
+        >
+        <h2>From RISC‑V to MiniOS</h2>
         <p>
-          Wire a processor in Logisim, then step through a five-stage pipeline to see how
-          instructions share the hardware.
+          Build a processor in Logisim and Verilog. Connect the SoC, boot MiniOS and test
+          preemption.
         </p>
       </a>
       <aside aria-label="Selected articles">

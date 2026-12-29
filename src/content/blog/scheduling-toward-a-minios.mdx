@@ -1,30 +1,94 @@
 ---
-title: 'Scheduling toward a miniOS: a development journal'
-description: 'A scheduling exercise on the way from an RV32I CPU to a miniOS, with explicit boundaries between simulation and hardware.'
-published: 2026-12-13
-tags: ['RISC-V', 'Operating systems', 'CPU scheduling']
+title: 'From RISC-V to MiniOS, Part 9 — Schedule tasks and put the shell to sleep'
+description: 'Follow round-robin selection, system calls and wakeups, then use task counters to distinguish preemption from voluntary yields.'
+published: 2026-12-28
 category: systems-programming
-featured: false
+tags: [RISC-V, Computer architecture, MiniOS, Operating systems, CPU scheduling]
 draft: false
 ---
 
-## Where the project stands
+At the C7 prompt enter `demo`. The shell takes a queue reading, sleeps for twelve ticks and takes another. In the recorded run, production goes from 3 to 9. How can the program that prints the result stop running while the rest of the machine keeps working?
 
-I completed CPU implementations in Logisim and Verilog, including a program counter, control unit, ALU decoder, and instruction memory. Assembly and hexadecimal programs exercise the CPU. The [four-part Logisim series](/blog/rv32i/) shows how I traced the datapath and pipeline before writing Verilog. The complete CPU source remains private. The next area I am studying is CPU scheduling in preparation for a miniOS; the operating system is not yet running on the CPU. The [project page](/projects/rv32i-minios/) records that distinction.
+## Draw the ready queue
 
-## A scheduling exercise
+Start with the [browser scheduling lab](/playground/?lab=scheduler#sandbox). Give three jobs bursts of 5, 3 and 7 with identical arrival times. First come, first served starts the three-unit job at time 5. Shortest job first starts it immediately. That exercise assumes known bursts and zero switching cost. On C7 a worker can spin until someone interrupts it. Try predicting its completion time before deciding whether to wait.
 
-Consider three processes that are all ready at time zero, with CPU bursts of 5, 3, and 7 units. Assume no context-switch cost and no interruptions. First come, first served (FCFS), in that order, completes them at times 5, 8, and 15. Non-preemptive shortest job first (SJF) runs the three-unit job first, then the five-unit job, and finishes them at times 3, 8, and 15.
+Open the scheduling section of the [C7 manual](/course/C7.pdf). The kernel reserves sixteen task slots and a separate idle context. Each task control block records state, stack information, saved frame, identity and counters. A ready queue holds runnable candidates in arrival order. The running task is outside that queue.
 
-| Policy | Order by burst | Waiting times in execution order | Average waiting time |
-| ------ | -------------- | -------------------------------- | -------------------- |
-| FCFS   | 5, 3, 7        | 0, 5, 8                          | 13/3 units           |
-| SJF    | 3, 5, 7        | 0, 3, 8                          | 11/3 units           |
+<figure>
+  <a href="/course/task-states.webp" data-image-viewer>
+    <img
+      src="/course/task-states.webp"
+      alt="Transitions between ready, running, sleeping, blocked and done in MiniOS"
+      width="1397"
+      height="739"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Follow the two arrows back into Ready. A deadline wakes a sleeper. A resource handoff wakes a
+    blocked waiter.
+  </figcaption>
+</figure>
 
-Here, waiting time is the time spent ready before execution. SJF reduces the average in this example, but requires knowledge or an estimate of burst length. Different arrivals and estimates change the result; this example does not establish a universally best policy.
+| Event                | Running | Ready, head first | Sleeping |
+| -------------------- | ------- | ----------------- | -------- |
+| Start                | A       | B, C              | —        |
+| A yields             | B       | C, A              | —        |
+| B sleeps             | C       | A                 | B        |
+| Tick before B is due | A       | C                 | B        |
 
-[Try the scheduling lab](/playground/?lab=scheduler#sandbox) to compare policies in the browser. It is a simulation, not a scheduler executing on the RV32I CPU.
+At the next tick suppose B becomes due. Process wakeups first, so the queue becomes C, B. Append the interrupted A and take the head. C runs with B and A waiting. B’s deadline made it eligible. It did not guarantee immediate execution.
 
-## Questions for the next stage
+If every task sleeps or blocks, the separate idle context loops with WFI. On C7 this is a hint. The timer continues, and a later deadline can put a task back in the queue. A task that returns through the exit trampoline stays done until reset.
 
-A policy that chooses a process is only one part of an operating system. A running scheduler also needs a representation of process state and a way to stop and resume execution safely. The practical questions include which registers must be saved, how a timer can return control to the kernel, and how ready processes are represented. These are design questions for the miniOS, not claims about completed functionality.
+## Follow a twelve-tick sleep
+
+Trace service dispatch and sleep bookkeeping in the [manual](/course/C7.pdf). A simplified call site looks like this.
+
+```asm
+li a7, 1
+li a0, 12
+ecall
+```
+
+The machine-mode ECALL saves the current PC. The dispatcher advances the saved return address and uses a7 to select sleep. A positive delay records a deadline and removes the caller from contention. Zero asks for a yield. The kernel can store the return value in saved a0 and restore a different task’s frame. Tasks and kernel share one machine-mode address space, so this convention assumes trusted callers.
+
+At 100 Hz, twelve ticks represent 120 ms of modeled time. A timer handler that arrives late processes the elapsed ticks before selection. To reason about wraparound, start at `0xFFFFFFFC` and add six. The deadline wraps to 2. At tick 1 the signed difference from the deadline is −1. At 2 it is zero. This comparison works within the bounded delay range of `0x7FFFFFFF` ticks.
+
+## Read a snapshot under load
+
+<figure>
+  <a href="/course/tasks.webp" data-image-viewer>
+    <img
+      src="/course/tasks.webp"
+      alt="MiniOS boot lesson showing the task dashboard, UART activity and execution history"
+      width="1440"
+      height="930"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Use the task names to match rows across samples. A snapshot captures one instant while the
+    counters accumulate over many ticks.
+  </figcaption>
+</figure>
+
+In the [C7 console](/projects/rv32i-minios/) run these commands. Let both workers run between readings.
+
+```text
+load on
+ps
+sync
+ps
+cpu
+load off
+```
+
+Find worker-a and worker-b. Subtract the first **IRQ** values from the second. Each should advance while **YIELD** remains zero. The workers never cooperatively give up their turns under load. If only RUNS changes, check the mode and sample over a longer interval. The shell snapshots task records with interrupts masked and restores the mask before sending slow UART output.
+
+RUNS counts dispatches, including a return to the same task. The `cpu` command counts changes of task and reports rounded-down shares since boot. A share can include kernel time and the displayed percentages can sum to less than 100. PEAK-SP is the largest sampled stack depth at a saved frame. A deeper call between samples may escape that measurement.
+
+## Explain the original observation
+
+The producer sleeps two ticks between items. Six new items over twelve ticks fit that cadence. An empty queue at both readings is compatible with a busy consumer. To distinguish healthy progress from a frozen queue we need the cumulative counters, an occupancy equation and a separate ordering check. That is the final experiment.

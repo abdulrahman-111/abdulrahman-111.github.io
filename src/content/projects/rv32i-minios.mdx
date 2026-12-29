@@ -1,33 +1,57 @@
 ---
-title: RV32I CPU and miniOS
-summary: Completed CPU implementations in Logisim and Verilog, with ongoing study of CPU scheduling toward a miniOS on the RISC-V design.
-rank: 10
+title: C7 computer and MiniOS
+summary: A five-stage RISC-V processor, a simulated SoC with 128 KiB of RAM and a preemptive kernel that boots to an interactive UART shell.
+rank: 11
 featured: false
-period: Ongoing
-status: Ongoing
+period: '2026'
+status: Completed
 domain: Systems programming
 tags:
-  - RISC-V
-  - Verilog
-  - Logisim
-  - Operating systems
-  - CPU scheduling
-collaborative: false
-contribution: []
+  [Computer Architecture, Operating Systems, SoC, MiniOS, RISC-V, Verilator, QEMU, CPU scheduling]
+collaborative: true
+contribution:
+  - I built the pipelined CPU and worked on bringing MiniOS up on C7 and QEMU.
+  - I integrated and tested the system with the team and documented the architecture, pipeline and verification results.
 ---
 
-## Completed CPU work
+## From processor to computer
 
-I completed CPU implementations in Logisim and Verilog. The design includes a five-stage pipeline with operand forwarding, load-use stalls and branch recovery. I wrote assembly and hexadecimal programs to exercise the CPU. The complete processor source remains private. I’ve shared the circuit diagrams, ROM image, signal trace and register comparisons.
+C7 was our joint Computer Architecture and Operating Systems project. Our [RV32I processor](/projects/rv32i-cpu/) could already run short assembly programs. Booting a kernel required a shared memory map, a trap boundary and a way to see what went wrong. We connected executable RAM, a UART, switches, LEDs and a machine timer. Verilator runs the C7 RTL. QEMU virt gives us a second target for the same kernel.
 
-[Building a RISC-V CPU in Logisim](/blog/rv32i/) follows the design from single-cycle execution to pipeline hazards. I used these circuits to understand the CPU before writing Verilog and preparing for miniOS.
+<figure>
+  <a href="/course/soc.webp" data-image-viewer>
+    <img
+      src="/course/soc.webp"
+      alt="The C7 core and address decoder connected to RAM and three peripherals"
+      width="1431"
+      height="1267"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    The timer can interrupt the processor while the UART carries interactive shell traffic.
+  </figcaption>
+</figure>
 
-## miniOS: ongoing
+## Boot and preemption
 
-I’m studying CPU scheduling in preparation for implementing a miniOS on this RISC-V design. I’m still at the scheduling stage.
+The first instruction lives at `0x80000000`. Startup installs the stack and trap vector, clears BSS and calls the kernel. MiniOS allocates task stacks statically. A timer can interrupt one task and return through a different 144-byte frame. A FIFO ready queue gives runnable tasks rotating turns. Semaphores and a mutex coordinate a producer and consumer.
 
-[Open the scheduling lab](/playground/?lab=scheduler#sandbox) and compare three processes with bursts of 5, 3, and 7 units. With all three ready at time zero, shortest job first finishes the three-unit process at time 3. First come, first served finishes it at time 8.
+Open **MiniOS boot** in [riscVisualizer](https://abdulrahman-111.github.io/riscVisualizer/). Wait for `C7>`, select the UART terminal and enter `demo`. Then try `load on`, `ps`, `soak`, `sync` and `load off`. The [scheduling walkthrough](/blog/scheduling-toward-a-minios/) explains how to read the counters. The browser scheduling lab above illustrates simplified policies separately.
 
-The lab runs in your browser. Running that scheduler on my CPU is a separate milestone.
+!terminal-c7|Console transcript showing the C7 worker tasks and synchronization counters|Compare IRQ and YIELD for each worker. The workers can lose the CPU even when they never yield.
 
-[Read the miniOS development journal](/blog/scheduling-toward-a-minios/).
+## Results and limits
+
+In the recorded 1,000-tick window the workers saw 501 and 500 preemptions. The C7 and QEMU runs returned `0x9d2ab30a` from the same 4,096-step integer workload. Both reported zero queue errors. The final queue depths differed by one item, consistent with their production and consumption counts.
+
+This is a simulated machine with trusted machine-mode tasks. The tests cover finite workloads. They do not measure FPGA timing or provide memory isolation.
+
+## Documentation and evidence
+
+[C7 source repository](https://github.com/Ziad-7/C7) · Public release planned. The manuals and recorded runs below are available now.
+
+- [Full C7 manual](/course/C7.pdf) and [architecture sheets](/course/C7-Architecture.pdf)
+- [Public SoC hardware and simulation guide](https://github.com/abdulrahman-111/riscVisualizer/tree/main/Hardware/SoC)
+- [C7 log](/course/c7.txt), [QEMU log](/course/qemu.txt) and [interrupt samples](/course/irq.csv)
+- [From RISC-V to MiniOS course](/blog/rv32i/) and [final system test](/blog/rv32i-10-system-tests/)

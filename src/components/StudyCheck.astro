@@ -1,0 +1,201 @@
+---
+import { lessons } from '../data/cpu-course';
+import { practice } from '../data/study';
+const { index } = Astro.props as { index: number };
+const lesson = lessons[index]!;
+const quiz = practice[lesson.slug]!;
+const next = lessons[index + 1];
+---
+
+<section id="practice" class="practice" data-study={lesson.slug} aria-labelledby="question">
+  <span class="eyebrow">Practice · Lab {index + 1} of {lessons.length}</span>
+  <h2 id="question">{quiz.prompt}</h2>
+  <div hidden data-interactive>
+    <div class="answers" role="group" aria-labelledby="question">
+      {
+        quiz.choices.map(([answer, reason], i) => (
+          <button
+            type="button"
+            aria-pressed="false"
+            data-reason={reason}
+            data-correct={String(i === quiz.correct)}
+          >
+            <span>{'ABC'[i]}</span>
+            {answer}
+          </button>
+        ))
+      }
+    </div>
+    <p role="status" data-reply></p>
+    <button class="again" hidden type="button">Try again</button>
+  </div>
+  <details><summary>Give me a hint</summary><p>{quiz.hint}</p></details>
+  <div data-paper>
+    <ol type="A">{quiz.choices.map(([choice]) => <li>{choice}</li>)}</ol>
+    <details><summary>Show the solution</summary><p>{quiz.choices[quiz.correct]![1]}</p></details>
+  </div>
+  <details class="steps">
+    <summary>Lab {index + 1} · Follow the steps</summary>
+    <ol>{lesson.steps.map((step) => <li>{step}</li>)}</ol>
+    <strong>{lesson.question}</strong>
+    <details><summary>Compare your reasoning</summary><p>{lesson.answer}</p></details>
+  </details>
+  <div class="save" hidden>
+    <label><input type="checkbox" data-verified value={lesson.slug} /> I verified this lab</label>
+    <small data-state></small>
+  </div>
+  <div class="links">
+    <a href={'/blog/rv32i/#lesson-' + (index + 1)}>Open lab {index + 1} in the course</a>
+    <a
+      class="button-link button-link--primary"
+      href={next ? '/blog/' + next.slug + '/' : '/blog/rv32i/#final'}
+      >{next ? 'Next · ' + next.label : 'Final project'} →</a
+    >
+  </div>
+</section>
+<script>
+  import { readStudy, writeStudy, storageStatus, bindCompletion } from '../lib/study-progress';
+  const card = document.querySelector<HTMLElement>('[data-study]');
+  if (card) {
+    const slug = card.dataset.study!;
+    const review = 'review:' + slug;
+    const message = card.querySelector<HTMLElement>('[data-reply]')!;
+    const state = card.querySelector<HTMLElement>('[data-state]')!;
+    const choices = [...card.querySelectorAll<HTMLButtonElement>('[data-reason]')];
+    const retry = card.querySelector<HTMLButtonElement>('.again')!;
+    const status = () => {
+      state.textContent = (readStudy(review) ? 'In your review list · ' : '') + storageStatus();
+    };
+    const show = () => {
+      writeStudy('last', slug);
+      status();
+    };
+    const reset = () => {
+      for (const choice of choices) choice.setAttribute('aria-pressed', 'false');
+      message.textContent = '';
+      retry.hidden = true;
+    };
+    choices.forEach(
+      (choice) =>
+        (choice.onclick = () => {
+          reset();
+          const correct = choice.dataset.correct === 'true';
+          choice.setAttribute('aria-pressed', 'true');
+          message.textContent =
+            (correct ? 'Correct. ' : 'Try another answer. ') + choice.dataset.reason;
+          writeStudy(review, correct ? null : 'again');
+          status();
+          retry.textContent = correct ? 'Practice again' : 'Try again';
+          retry.hidden = false;
+        }),
+    );
+    retry.onclick = () => {
+      reset();
+      choices[0]!.focus();
+    };
+    bindCompletion(card.querySelector<HTMLInputElement>('[data-verified]')!, status);
+    card.querySelector<HTMLElement>('[data-paper]')!.hidden = true;
+    card.querySelector<HTMLElement>('[data-interactive]')!.hidden = false;
+    card.querySelector<HTMLElement>('.save')!.hidden = false;
+    show();
+    window.addEventListener('pageshow', show);
+    window.addEventListener('storage', status);
+  }
+</script>
+<style>
+  .practice {
+    margin: 3rem 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 1.15rem;
+    scroll-margin-top: 6rem;
+    overflow-wrap: anywhere;
+  }
+  .practice h2#question {
+    font-size: clamp(1.16rem, 2vw, 1.45rem);
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    margin: 0.75rem 0 1.25rem;
+  }
+  .answers {
+    display: grid;
+    gap: 0.6rem;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    color: var(--color-text);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-canvas);
+    border-radius: 0.7rem;
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  button[hidden] {
+    display: none;
+  }
+  .answers span {
+    font: 600 0.85rem var(--font-mono);
+    color: var(--color-accent);
+  }
+  button:hover,
+  button[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+  button[aria-pressed='true'][data-correct='false'] {
+    border-style: dashed;
+  }
+  p[role='status']:empty {
+    margin: 0;
+  }
+  .practice p[role='status']:not(:empty) {
+    margin: 1rem 0;
+    border-left: 3px solid var(--color-accent);
+    padding-left: 1rem;
+  }
+  .again {
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+  details {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  summary {
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--color-accent);
+  }
+  .save:not([hidden]),
+  .links {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    margin-top: 1.1rem;
+  }
+  .save label {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    cursor: pointer;
+  }
+  .save input {
+    accent-color: var(--color-accent);
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  small {
+    color: var(--color-text-muted);
+  }
+  .links {
+    font-size: 0.92rem;
+  }
+</style>

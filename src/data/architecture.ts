@@ -222,9 +222,9 @@ export const blueprints: Record<string, Blueprint> = {
     ],
     note: 'The described service runs in a non-root Docker container. The public repository contains a placeholder.',
   },
-  'rv32i-minios': {
+  'rv32i-cpu': {
     title: 'RV32I processor',
-    scope: 'Description only · CPU design',
+    scope: 'RV32I · Front end',
     columns: ['Program inputs', 'Instruction fetch', 'Decode'],
     nodes: {
       a1: ['Test programs', 'Assembly and hex programs'],
@@ -239,6 +239,30 @@ export const blueprints: Record<string, Blueprint> = {
       ['b2', 'c1', 'opcode'],
       ['b2', 'c3', 'fields'],
     ],
-    note: 'The CPU was built in Logisim and Verilog. Scheduling study is ongoing and miniOS is outside this circuit.',
+    note: 'The instruction fields select the ALU operation. Pipeline registers carry the result and its destination to writeback.',
+  },
+  'rv32i-minios': {
+    title: 'C7 computer and MiniOS',
+    scope: 'Simulated system',
+    columns: ['RV32I core', 'C7 SoC', 'MiniOS'],
+    nodes: {
+      a1: ['Five stages', 'Fetch through writeback'],
+      a3: ['Machine mode', 'Trap entry and return'],
+      b1: ['Shared RAM', '128 KiB at 0x80000000'],
+      b2: ['UART and GPIO', 'Memory-mapped I/O'],
+      b3: ['Timer', 'Counter and comparator'],
+      c1: ['Boot', 'Stack and kernel image'],
+      c2: ['Console', 'Shell and device drivers'],
+      c3: ['Scheduler', 'Ready queue and contexts'],
+    },
+    edges: [
+      ['a1', 'b1', 'fetch'],
+      ['a1', 'b2', 'data'],
+      ['a3', 'b3', 'timer'],
+      ['b1', 'c1', 'image'],
+      ['b2', 'c2', 'bytes'],
+      ['b3', 'c3', 'ticks'],
+    ],
+    note: 'The timer requests a trap. MiniOS chooses a saved frame and returns through MRET.',
   },
 };

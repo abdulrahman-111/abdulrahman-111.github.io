@@ -9,6 +9,7 @@ const stages = ['Fetch', 'Decode', 'Execute', 'Memory', 'Writeback'];
 ---
 
 <section id="trace">
+  <span id="trace-6"></span>
   <span class="eyebrow">Interactive lab · Recorded signals</span>
   <h2>Step through the pipeline</h2>
   <p>
@@ -38,7 +39,27 @@ const stages = ['Fetch', 'Decode', 'Execute', 'Memory', 'Writeback'];
         ))
       }
     </div>
+    <div class="probes">
+      {
+        ['Stall', 'Redirect', 'PC write', 'IF/ID write', 'IF/ID flush', 'ID/EX flush'].map(
+          (name, i) => (
+            <div>
+              {name}
+              <strong data-bit={[15, 16, 18, 19, 20, 21][i]} />
+            </div>
+          ),
+        )
+      }
+    </div>
     <p aria-live="polite" data-event></p>
+    <details>
+      <summary>How do these bits affect the next edge?</summary>
+      <p>
+        A 1 asserts the named signal. A zero on PC write or IF/ID write holds that register. A flush
+        clears the valid bit. Compare edges 6 and 7 for a stall, then 9 and 10 for a redirect.
+      </p>
+      <p data-wb></p>
+    </details>
     <div class="targets">
       {
         ['Forwarding', 'Load stall', 'Redirect'].map((label, i) => (
@@ -75,6 +96,7 @@ const stages = ['Fetch', 'Decode', 'Execute', 'Memory', 'Writeback'];
     7: 'The load moved to memory. Execute is empty, while fetch and decode stayed in place.',
     8: 'The consumer now receives 15 from writeback. Adding 15 + 15 produces 30.',
     9: 'Both comparator inputs are 30. The branch redirects to 0x20, which fetch already shows.',
+    13: 'The WB bus shows 99, but WB is invalid. The skipped ADDI cannot update x6. JAL redirects to its own address.',
     14: 'ADDI at 0x20 has reached writeback with 31 for x7. The final JAL has redirected fetch to 0x24.',
     10: 'Fetch still shows 0x20. The two younger slots are invalid, so the skipped instruction cannot write x6.',
   };
@@ -90,6 +112,20 @@ const stages = ['Fetch', 'Decode', 'Execute', 'Memory', 'Writeback'];
         ? (program[parseInt(pc, 16) / 4] ?? 'Past ROM')
         : 'Bubble';
     });
+    viewer.querySelectorAll<HTMLElement>('[data-bit]').forEach((bit) => {
+      const value = row[Number(bit.dataset.bit)]!;
+      bit.textContent = value;
+      bit.classList.toggle('on', value === '1');
+    });
+    viewer.querySelector('[data-wb]')!.textContent =
+      'ResultWB = 0x' +
+      row[22] +
+      ' · Valid_WB = ' +
+      row[10] +
+      '. ' +
+      (row[10] === '0'
+        ? 'Ignore the bus value. This slot is invalid.'
+        : 'A valid slot still needs a register write enable and a nonzero destination to update a register.');
     viewer.querySelector('[data-event]')!.textContent =
       explain[n] ??
       (row[16] === '1'
@@ -113,10 +149,61 @@ const stages = ['Fetch', 'Decode', 'Execute', 'Memory', 'Writeback'];
       }),
   );
   edge.oninput = render;
-  render();
+  function openTrace() {
+    if (location.hash === '#trace-6') edge.value = '6';
+    render();
+  }
+  window.addEventListener('hashchange', openTrace);
+  openTrace();
   viewer.hidden = false;
 </script>
 <style>
+  #trace-6 {
+    display: block;
+    scroll-margin-top: 6rem;
+  }
+  .probes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0.8rem 0;
+  }
+  .probes div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: 500 0.81rem var(--font-mono);
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    gap: 0.3rem;
+  }
+  .probes strong {
+    color: var(--color-text-muted);
+  }
+  .probes .on {
+    color: var(--color-accent);
+  }
+  details {
+    margin: 1rem 0;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+  }
+  summary {
+    cursor: pointer;
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+  @media (max-width: 40rem) {
+    .probes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .probes div {
+      font-size: 0.74rem;
+      padding: 0.45rem;
+    }
+  }
+
   section {
     scroll-margin-top: 6rem;
     margin: 3rem auto;

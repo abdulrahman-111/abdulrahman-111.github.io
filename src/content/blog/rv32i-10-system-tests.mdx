@@ -1,0 +1,89 @@
+---
+title: 'From RISC-V to MiniOS, Part 10 — Test the whole computer under load'
+description: 'Check a bounded queue, measure preemption and compare one MiniOS workload on the Verilator board and QEMU.'
+published: 2026-12-28
+category: systems-programming
+tags: [RISC-V, Computer architecture, MiniOS, SoC, QEMU, Verification]
+draft: false
+---
+
+You have a shell prompt, a timer and several tasks. Now try to catch a computer that looks healthy at the prompt but silently loses work. We’ll use two workers that refuse to yield and two more tasks that must agree on every item they exchange.
+
+## Set up two comparable runs
+
+Open **MiniOS boot** in [riscVisualizer](https://abdulrahman-111.github.io/riscVisualizer/), run to the prompt and select the UART terminal. Use the QEMU log below for comparison. If you have the separate C7 development checkout, you can also start `python Software/minios.py qemu` from the same source tree. C7 executes the Verilog datapath through Verilator. QEMU virt provides an independent machine for the same kernel. If you only have a browser, open the [C7 transcript](/course/c7.txt) and [QEMU transcript](/course/qemu.txt) side by side.
+
+Record the platform banner and the two PASS lines first. Run `demo` and copy both queue readings. Then try the following sequence on each machine.
+
+```text
+load on
+ps
+sync
+bench
+soak
+ps
+sync
+cpu
+load off
+help
+```
+
+The last command checks that the console still accepts input after contention falls. Use the **SOAK** line for the exact 1,000-tick window, or use **Run fairness** in the C7 monitor. A hand-typed session adds an unpredictable delay.
+
+!terminal-c7|C7 console under CPU load with worker counters, task states and the synchronization report|Find the worker rows and read the IRQ and YIELD columns separately. An increasing work counter alone cannot identify the reason for switching.
+
+## Check the queue before looking at speed
+
+Read [the synchronization implementation](/course/C7.pdf). The buffer holds four words. A free-slot semaphore starts with four permits and an item semaphore starts with zero. A mutex protects the buffer indices and counters. Here is the order to reproduce in a trace.
+
+```text
+producer                          consumer
+wait(free)                        wait(items)
+lock(buffer)                      lock(buffer)
+append sequence number            remove and check sequence number
+advance tail and count            advance head and count
+unlock(buffer)                    unlock(buffer)
+post(items)                       post(free)
+```
+
+Reverse the first two producer operations on paper. If the queue fills, the producer waits for space while owning the lock. The consumer cannot remove anything without the lock. Taking the permit first avoids that cycle. When a waiter exists, the kernel hands a posted token directly to it. A mutex unlock similarly transfers ownership before making the waiter ready.
+
+For each protected snapshot calculate `produced − consumed` using the counter width. The difference must equal queued, which must stay between zero and four. Check errors separately. A sequence such as 1, 1, 3 could satisfy the count equation while losing item 2. Finally check that the totals advance across snapshots. A frozen queue can satisfy every arithmetic check once.
+
+## Separate reproducible values from timing
+
+<figure>
+  <a href="/course/terminal-qemu.webp" data-image-viewer>
+    <img
+      src="/course/terminal-qemu.webp"
+      alt="QEMU virt terminal running the MiniOS commands with its own task and queue readings"
+      width="630"
+      height="600"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    This short reference session illustrates the console layout. Use the archived benchmark logs for
+    the values below.
+  </figcaption>
+</figure>
+
+| Archived measurement                   |       C7 RTL |    QEMU virt |
+| -------------------------------------- | -----------: | -----------: |
+| 4,096-step xorshift from seed 1        | `0x9d2ab30a` | `0x9d2ab30a` |
+| Elapsed timer units                    |       40,962 |       10,487 |
+| Worker A / B preemptions in the window |    501 / 500 |    501 / 500 |
+| Final produced / consumed              |    372 / 372 |    379 / 378 |
+| Queue errors                           |            0 |            0 |
+
+The deterministic result should match. A difference there warrants checking the image and arithmetic before investigating timing. Only C7 maps each timer unit to a simulated clock. Dividing the two elapsed readings would give a misleading processor speed comparison. C7 also implements the switch register. QEMU should reject that GPIO command.
+
+At 100 Hz the sleep spans ten modeled seconds. The project stress check expects each worker to exceed 450 rotations and their difference to stay below ten over the controlled interval. Waking makes the shell ready, so a worker can receive one more turn before the shell takes its second reading.
+
+## Measure a context switch with a trace
+
+Open the [interrupt samples](/course/irq.csv). Distinguish the request, acceptance, handler entry, dispatcher, scheduler, restore and first resumed EX instruction. Compare the stack pointers. Six of seven boot returns changed stacks. For those six the mean from acceptance to resumed EX was 754.5 cycles, or 75.45 microseconds at the modeled 10 MHz. That includes timer service and wakeups. Seven observations cannot establish a worst-case bound.
+
+## Hand in a reproducible result
+
+Save the build or release identifier, target, commands, two task snapshots, two queue snapshots and bench result. State which observation would disprove each claim. If ticks stop, revisit the comparator. If ticks advance but a worker never runs, inspect the ready queue. If both workers run and the sequence breaks, inspect handoff and buffer updates. Use the [computer project](/projects/rv32i-minios/) and [full manual](/course/C7.pdf) to trace the failing layer.

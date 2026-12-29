@@ -71,11 +71,18 @@ export const reviews: Record<string, Review> = {
     label: 'Read the source availability note',
     path: '#public-source-status',
   },
-  'rv32i-minios': {
-    question: 'What happens before the first context switch?',
+  'rv32i-cpu': {
+    question: 'How much does one dependency cost?',
     check:
-      'Compare the waiting times for three CPU bursts in the scheduling exercise. The simulation runs in your browser. The miniOS remains in development.',
-    label: 'Read the scheduling exercise',
-    path: '/blog/scheduling-toward-a-minios/',
+      'Move the decrement between the load and add. Check x2 stays at 32,896 while the stall count falls from 256 to zero.',
+    label: 'Run the comparison',
+    path: '/blog/rv32i-05-verilog/',
+  },
+  'rv32i-minios': {
+    question: 'Can both workers run without yielding?',
+    check:
+      'Start load and compare two ps readings. Both IRQ counts should rise with YIELD still at zero.',
+    label: 'Check the archived run',
+    path: '/course/c7.txt',
   },
 };

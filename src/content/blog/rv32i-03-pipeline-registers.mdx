@@ -1,7 +1,8 @@
 ---
-title: 'Building a RISC-V CPU in Logisim, Part 3 — Building the five-stage pipeline'
+title: 'From RISC-V to MiniOS, Part 3 — Building the five-stage pipeline'
 description: 'Turn the single-cycle datapath into a five-stage pipeline and follow a store across four register boundaries.'
 published: 2026-12-20
+updated: 2026-12-28
 category: systems-programming
 tags: [RV32I in Logisim, RISC-V, Logisim, Computer architecture, Pipelining]
 draft: false
@@ -329,5 +330,25 @@ The table captures the distinction between latency and throughput. An instructio
 At edge 4, ADD at 0x08 needs x1 and x2. One producer is in WB and the other is in MEM. The register values captured during decode cannot both be current. [Part 4](/blog/rv32i-04-hazards-and-debugging/) follows the two forwarding selectors and then the branch that exposed a missing wire.
 
 _Reproduction data · [30 rising edges](/blog/rv32i/lab/trace.csv). The trace comes from an archived Logisim test copy. The stage names in the CSV preserve the original tunnel spelling._
+
+## Repeat with independent instructions
+
+Open `Hardware/Logisim/Ag/Pipelined/Main.circ` from the [source archive](https://github.com/abdulrahman-111/riscVisualizer/archive/refs/heads/main.zip). Compare its four boundaries with the [pipeline atlas](/course/C7-Logisim-Pipeline.pdf). Then run **Five-instruction warmup** in [riscVisualizer](https://abdulrahman-111.github.io/riscVisualizer/). Mark the first fetch as cycle one. The first writeback lands in cycle five and each subsequent instruction finishes one clock later. Five independent instructions take nine clocks.
+
+<figure>
+  <a href="/course/pipeline-forwarding.webp" data-image-viewer>
+    <img
+      src="/course/pipeline-forwarding.webp"
+      alt="Five pipeline stages and the paths carrying later results back to earlier stages"
+      width="1449"
+      height="657"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    Cover the return paths on your first pass. Uncover them when two instructions need the same
+    register.
+  </figcaption>
+</figure>
 
 [Explore all 33 Logisim circuits and the lab files](/blog/rv32i/)

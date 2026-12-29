@@ -6,6 +6,7 @@ const projects = [
   'taxiflow',
   'smart-attendance-system',
   'rv32i-minios',
+  'rv32i-cpu',
   'road-to-my-own-shell',
   'fifa-career-mode-ai-assistant',
   'end-to-end-devops-pipeline',
@@ -69,5 +70,5 @@ test('project architecture downloads contain valid diagrams', async ({ page, req
   }
   await page.goto('/projects/');
   await expect(page.locator('a[download][href="/architecture/portfolio.drawio"]')).toBeVisible();
-  await checkXml('/architecture/portfolio.drawio', 'drawio', 11);
+  await checkXml('/architecture/portfolio.drawio', 'drawio', 12);
 });

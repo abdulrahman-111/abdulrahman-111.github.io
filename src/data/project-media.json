@@ -54,13 +54,13 @@
     "height": 900
   },
   "rv32i-minios": {
-    "src": "/projects/rv32i-minios.svg",
-    "thumbnail": "/projects/rv32i-minios.svg",
-    "alt": "From instructions to systems: RV32I instructions, Control unit + ALU, Registers + memory, miniOS scheduling study",
-    "caption": "Architecture illustration \u00b7 CPU completed; miniOS ongoing",
-    "kind": "Architecture illustration",
+    "src": "/course/tasks.webp",
+    "thumbnail": "/course/tasks-small.webp",
+    "alt": "C7 task states and UART output in the MiniOS boot lesson",
+    "caption": "The MiniOS task view tracks the running kernel on the simulated C7 board.",
+    "kind": "Screenshot",
     "width": 1440,
-    "height": 900
+    "height": 930
   },
   "smart-attendance-system": {
     "src": "/projects/smart-attendance-system.webp",
@@ -97,5 +97,14 @@
     "kind": "Local execution transcript",
     "width": 1440,
     "height": 900
+  },
+  "rv32i-cpu": {
+    "src": "/course/pipeline.webp",
+    "thumbnail": "/course/pipeline-small.webp",
+    "alt": "Live five-stage pipeline in riscVisualizer",
+    "caption": "The load-use lesson stops at the register dependency before the bubble.",
+    "kind": "Screenshot",
+    "width": 1440,
+    "height": 930
   }
 }

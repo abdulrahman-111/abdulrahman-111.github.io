@@ -21,20 +21,22 @@ const diagrams: Record<string, Diagram> = {
       { title: 'Persistence', detail: 'SQLite · users · events · registration records' },
     ],
   },
-  'rv32i-minios': {
-    label: 'RV32I and miniOS development status',
+  'rv32i-cpu': {
+    label: 'RV32I processor design',
     mode: 'groups',
     nodes: [
-      { title: 'CPU implementation', detail: 'Completed · Logisim and Verilog' },
-      {
-        title: 'RTL components',
-        detail: 'Program counter · control unit · ALU decoder · instruction memory',
-      },
-      { title: 'Test programs', detail: 'Assembly and hexadecimal programs' },
-      {
-        title: 'miniOS preparation',
-        detail: 'Ongoing · CPU scheduling study before implementation',
-      },
+      { title: 'Datapath', detail: 'Single-cycle Logisim' },
+      { title: 'Pipeline', detail: 'Five-stage RTL' },
+      { title: 'Verification', detail: 'Matched benchmarks' },
+    ],
+  },
+  'rv32i-minios': {
+    label: 'C7 execution path',
+    mode: 'sequence',
+    nodes: [
+      { title: 'CPU', detail: 'RV32I and machine mode' },
+      { title: 'SoC', detail: 'RAM and devices' },
+      { title: 'MiniOS', detail: 'Preemptive tasks' },
     ],
   },
   darsak: {
@@ -149,11 +151,15 @@ const notes: Record<string, string[]> = {
     'Event types share behavior through the documented object-oriented design.',
     'SQLite keeps users, events, and registration records together.',
   ],
+  'rv32i-cpu': [
+    'Trace one instruction from ROM to the register file.',
+    'Forwarding and stalls preserve dependencies across stages.',
+    'Compare retired instructions, registers and RAM.',
+  ],
   'rv32i-minios': [
-    'The CPU implementation is complete in Logisim and Verilog.',
-    'The program counter, control unit, ALU decoder, and instruction memory form the documented RTL components.',
-    'Assembly and hexadecimal programs exercise the CPU work.',
-    'Scheduling study is ongoing; miniOS implementation is still ahead.',
+    'A valid EX boundary preserves the return PC.',
+    'The machine timer requests an interrupt when its deadline arrives.',
+    'A saved stack pointer selects the task that resumes.',
   ],
   darsak: [
     'Teachers and students use profiles, enrollment, schedules, and resources.',

@@ -190,7 +190,7 @@ test('Writing shows a course, four recommended reads and illustrated articles', 
 }) => {
   await page.goto('/blog/');
   await expect(page.locator('.features aside .thumb img')).toHaveCount(4);
-  await expect(page.locator('.blog__grid .cover img')).toHaveCount(17);
+  await expect(page.locator('.blog__grid .cover img')).toHaveCount(22);
   await expect(page.locator('.features .course')).toHaveAttribute('href', '/blog/rv32i/');
   await page.locator('.features aside a').first().click();
   await expect(page).toHaveURL(/tcp-field-notes-01/);
@@ -204,7 +204,7 @@ test('each post has its own cover, thumbnails and social preview', async ({ page
       src: link.querySelector('img')!.getAttribute('src')!,
     })),
   );
-  expect(new Set(covers.map((item) => item.src)).size).toBe(17);
+  expect(new Set(covers.map((item) => item.src)).size).toBe(22);
   for (const { url, src } of covers) {
     const absolute = new URL(src, 'https://abdulrahman-111.github.io').href;
     const html = await (await request.get(url)).text();

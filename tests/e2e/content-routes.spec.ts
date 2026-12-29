@@ -8,7 +8,7 @@ test('project and article route families expose their evidence navigation', asyn
   await expect(page.getByRole('navigation', { name: 'On this page' })).toBeVisible();
 });
 
-test('Medium imports show their original source and the blog lists seventeen posts newest first', async ({
+test('Medium imports show their original source and the blog lists twenty-two posts newest first', async ({
   page,
 }) => {
   await page.goto('/blog/my-simple-guide-to-git-and-github/');
@@ -19,24 +19,29 @@ test('Medium imports show their original source and the blog lists seventeen pos
 
   await page.goto('/blog/');
   const articleHeadings = page.locator('[data-blog-item] .post-card h2');
-  await expect(articleHeadings).toHaveCount(17);
+  await expect(articleHeadings).toHaveCount(22);
   const titles = await articleHeadings.allTextContents();
-  expect(titles.slice(0, 4)).toEqual([
+  expect(titles.slice(0, 6)).toEqual([
+    'Verify the Verilog pipeline',
+    'Wire RAM, GPIO and UART into a SoC',
+    'Boot MiniOS from the reset vector',
+    'Take a timer interrupt and restore a task',
+    'Test the whole computer under load',
+    'Schedule tasks and put the shell to sleep',
+  ]);
+  expect(titles.slice(6, 10)).toEqual([
     'Wiring the single-cycle datapath from fetch to writeback',
     'Memory, branches and jumps',
     'Building the five-stage pipeline',
     'Forwarding, stalls and branch recovery',
   ]);
-  expect(titles.slice(4, 7)).toEqual([
+  expect(titles.slice(10, 13)).toEqual([
     'How the same 100 MiB transfer measured 829 Mbit/s and 21.74 Gbit/s',
     'When TCP stops moving, look at the ACKs',
     'Following a packet when its address changes or it splits in two',
   ]);
-  expect(titles.slice(7, 9).sort()).toEqual([
-    'Scheduling toward a miniOS: a development journal',
-    'Search and recommendations in Warsha Hub',
-  ]);
-  expect(titles.slice(9)).toEqual([
+  expect(titles.slice(13, 14).sort()).toEqual(['Search and recommendations in Warsha Hub']);
+  expect(titles.slice(14)).toEqual([
     'From CityFix to First Place: Our SolveThe17 2.0 Journey',
     'From Terraform to GitOps: Building an End-to-End Kubernetes Delivery Pipeline',
     'Designing a Real-Time Multi-Model Smart Attendance Pipeline',

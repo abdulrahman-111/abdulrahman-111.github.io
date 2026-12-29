@@ -1,7 +1,8 @@
 ---
-title: 'Building a RISC-V CPU in Logisim, Part 1 — Wiring the single-cycle datapath from fetch to writeback'
+title: 'From RISC-V to MiniOS, Part 1 — Wiring the single-cycle datapath from fetch to writeback'
 description: 'Wire the PC, ROM, register file, immediate generator, control unit, ALU and writeback path. Trace two ADDI instructions through the circuit.'
 published: 2026-12-20
+updated: 2026-12-28
 category: systems-programming
 tags: [RV32I in Logisim, RISC-V, Logisim, Computer architecture, ALU]
 draft: false
@@ -13,7 +14,7 @@ What happens between fetching `40008193` and seeing 1,029 in x3? Follow the two 
 
 Before writing the CPU in Verilog, I wanted to be able to point to the wire that explained a wrong result. Logisim let me follow one instruction from its bits in memory to the value written back to a register. That gave me a concrete test for each module when I moved to Verilog.
 
-These four articles follow that path from a single instruction to a pipeline with several instructions in flight. The next question for [my miniOS project](/projects/rv32i-minios/) is what state the processor must preserve to stop one task and resume another.
+To follow along, [download the source archive](https://github.com/abdulrahman-111/riscVisualizer/archive/refs/heads/main.zip) and keep the companion circuits together. In Logisim Evolution 5.0.0 open `Hardware/Logisim/Ag/SingleCycle/Main.circ`. For a first pass, trace the existing wires. For a second pass, build the same blocks in an empty project. The first four labs establish the [CPU](/projects/rv32i-cpu/). The next six follow that design into [C7 and MiniOS](/projects/rv32i-minios/).
 
 ## Start with the promise made by one clock edge
 

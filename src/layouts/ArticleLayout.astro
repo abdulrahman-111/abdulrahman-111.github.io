@@ -1,6 +1,8 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
+import StudyCheck from '../components/StudyCheck.astro';
+import { practice } from '../data/study';
 import ArticleCover from '../components/ArticleCover.astro';
 import { articleCover } from '../lib/article-cover';
 import AuthorCard from '../components/AuthorCard.astro';
@@ -28,15 +30,11 @@ const tcpParts = [
   { slug: 'tcp-field-notes-02-loss-or-backpressure', label: 'Loss or backpressure' },
   { slug: 'tcp-field-notes-03-packet-identity', label: 'Packet identity' },
 ];
-const cpuParts = [
-  { slug: 'rv32i-01-single-cycle-datapath', label: 'Datapath' },
-  { slug: 'rv32i-02-single-cycle-memory', label: 'Memory' },
-  { slug: 'rv32i-03-pipeline-registers', label: 'Pipeline registers' },
-  { slug: 'rv32i-04-hazards-and-debugging', label: 'Hazards' },
-];
+import { lessons as cpuParts } from '../data/cpu-course';
 const isCpu = cpuParts.some((item) => item.slug === post.id);
+const study = practice[post.id];
 const series = isCpu ? cpuParts : tcpParts;
-const seriesTitle = isCpu ? 'RV32I in Logisim' : 'TCP Field Notes';
+const seriesTitle = isCpu ? 'From RISC-V to MiniOS' : 'TCP Field Notes';
 const part = series.findIndex((item) => item.slug === post.id);
 const categoryLabels: Record<string, string> = {
   devops: 'DevOps',
@@ -83,7 +81,7 @@ const articleData = {
   <article class="article-shell">
     <header class="article-hero page-shell">
       <a class="article-back" href={isCpu ? '/blog/rv32i/' : '/blog/'}
-        >{isCpu ? '← Build your own RISC-V CPU · Course overview' : '← Back to all articles'}</a
+        >{isCpu ? '← From RISC-V to MiniOS · Course overview' : '← Back to all articles'}</a
       >
       <div class="article-cover"><ArticleCover id={post.id} placement="article" /></div>
       <div class="article-hero__meta">
@@ -107,7 +105,11 @@ const articleData = {
 
     <div class="article-grid page-shell">
       <aside class="article-grid__toc">
-        <TableOfContents headings={headings} />
+        <TableOfContents
+          headings={isCpu
+            ? [...headings, { depth: 2, slug: 'practice', text: 'Practice and verify the lab' }]
+            : headings}
+        />
       </aside>
       <div class="article-prose">
         {
@@ -133,20 +135,30 @@ const articleData = {
               </ol>
               <small>
                 {isCpu
-                  ? 'Select a circuit to enlarge it. Use the video controls to pause each trace.'
+                  ? 'Select a diagram or screenshot to enlarge it.'
                   : 'Select any figure to enlarge it.'}
               </small>
             </nav>
           )
         }
-        <slot />
         {
-          isCpu && (
-            <a class="button-link button-link--primary" href={'/blog/rv32i/#lesson-' + (part + 1)}>
-              Open lab {part + 1} and check your circuit →
-            </a>
+          study && (
+            <aside class="toolkit" aria-label="Study guide">
+              <span class="eyebrow">Key idea</span>
+              <p>
+                <strong>{study.term[0]}</strong> · {study.term[1]}
+              </p>
+              <div>
+                <>
+                  <a href={study.kit[1]}>{study.kit[0]} ↗</a>
+                  <a href="#practice">Practice question ↓</a>
+                </>
+              </div>
+            </aside>
           )
         }
+        <slot />
+        {isCpu && <StudyCheck index={part} />}
         <AuthorCard />
         <a
           class="article-edit"
@@ -168,9 +180,7 @@ const articleData = {
               href={part === 0 ? '/blog/rv32i/' : '/blog/' + cpuParts[part - 1]!.slug + '/'}
             >
               <span>{part === 0 ? 'Course overview' : 'Previous lesson'}</span>
-              <strong>
-                {part === 0 ? 'Build your own RISC-V CPU' : cpuParts[part - 1]!.label}
-              </strong>
+              <strong>{part === 0 ? 'From RISC-V to MiniOS' : cpuParts[part - 1]!.label}</strong>
             </a>
             <a
               rel="next"
@@ -182,7 +192,9 @@ const articleData = {
             >
               <span>{part === cpuParts.length - 1 ? 'Final project' : 'Next lesson'}</span>
               <strong>
-                {part === cpuParts.length - 1 ? 'Prove both CPUs agree' : cpuParts[part + 1]!.label}
+                {part === cpuParts.length - 1
+                  ? 'Test the complete system'
+                  : cpuParts[part + 1]!.label}
               </strong>
             </a>
           </>
@@ -237,6 +249,24 @@ const articleData = {
 </BaseLayout>
 
 <style>
+  .toolkit {
+    margin: 1.6rem 0;
+    padding: 1.15rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.8rem;
+    background: var(--color-accent-soft);
+  }
+  .toolkit p {
+    margin: 0.35rem 0 0.85rem;
+  }
+  .toolkit div {
+    display: flex;
+    gap: 0.65rem 1.4rem;
+    flex-wrap: wrap;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
   .article-prose :global(figure video) {
     display: block;
     width: 100%;

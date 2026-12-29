@@ -1,0 +1,229 @@
+---
+import { readFileSync } from 'node:fs';
+function snapshot(board: string) {
+  const log = readFileSync('public/course/' + board + '.txt', 'utf8');
+  const sample = log.match(
+    /SOAK A=(\d+) B=(\d+)\s+C7> sync\s+Produced=(\d+) consumed=(\d+) queued=(\d+)\/4 errors=(\d+)/,
+  );
+  if (!sample) throw new Error('Missing soak and sync readings for ' + board);
+  return sample.slice(1).map(Number);
+}
+const runs = [snapshot('c7'), snapshot('qemu')];
+const fields = [
+  'Worker A IRQs',
+  'Worker B IRQs',
+  'Produced',
+  'Consumed',
+  'Queued',
+  'Sequence errors',
+];
+---
+
+<section id="evidence" aria-labelledby="inspect-title">
+  <span class="eyebrow">Final lab · Recorded data</span>
+  <h2 id="inspect-title">Can a balanced queue still lose data?</h2>
+  <p>
+    Read the SOAK line and the next sync snapshot in the <a href="/course/c7.txt">C7 log</a> or <a
+      href="/course/qemu.txt">QEMU log</a
+    >. SOAK counts preemptions during a 1,000-tick sleep. The task table shows cumulative counts
+    instead.
+  </p>
+  <div class="panel" hidden data-runs={JSON.stringify(runs)}>
+    <div class="buttons">
+      <button type="button" data-run="0">Load C7</button><button type="button" data-run="1"
+        >Load QEMU</button
+      ><button type="button" data-run="2">Try a faulty run</button>
+    </div>
+    <p class="source"></p>
+    <div class="fields">
+      {
+        fields.map((name, i) => (
+          <label>
+            {name}
+            <input
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="4294967295"
+              step="1"
+              required
+              value={runs[0]![i]}
+            />
+          </label>
+        ))
+      }
+    </div>
+    <div class="results" role="status" aria-atomic="true"><p></p><p></p><p></p></div>
+    <small
+      >Edit any counter to test a prediction. Changes stay on this page. The checks assume a
+      four-slot buffer, no counter wrap and a 1,000-tick stress run.</small
+    >
+  </div>
+  <details>
+    <summary>Explain the two recorded runs</summary><p>
+      C7 produced and consumed 372 items. QEMU produced 379 and consumed 378, leaving one item. Both
+      recorded zero ordering errors. Duplicating one item while losing another could leave the
+      counts balanced, so check sequence errors separately. A single snapshot cannot prove continued
+      progress. Compare the earlier sync reading too.
+    </p>
+  </details>
+  <p><a href="/blog/rv32i-10-system-tests/#practice">Check your reasoning in lab 10 →</a></p>
+</section>
+<script>
+  const panel = document.querySelector<HTMLElement>('[data-runs]')!;
+  const inputs = [...panel.querySelectorAll('input')];
+  const rows = panel.querySelectorAll<HTMLElement>('.results p');
+  const source = panel.querySelector<HTMLElement>('.source')!;
+  const runs = JSON.parse(panel.dataset.runs!) as number[][];
+  function evaluate() {
+    if (inputs.some((field) => !field.validity.valid)) {
+      rows.forEach((row, i) => {
+        row.textContent =
+          i === 0 ? 'Enter whole counts from 0 to 4,294,967,295 in all six fields.' : '';
+        delete row.dataset.pass;
+      });
+      return;
+    }
+    const [a, b, made, used, queued, errors] = inputs.map((field) => field.valueAsNumber) as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    const diff = Math.abs(a - b);
+    const remaining = made - used;
+    function report(i: number, pass: boolean, text: string) {
+      const row = rows[i]!;
+      row.dataset.pass = String(pass);
+      row.textContent = (pass ? 'Pass · ' : 'Check · ') + text;
+    }
+    report(
+      0,
+      Math.min(a, b) > 450 && diff < 10,
+      'Fairness. The IRQ gap is ' +
+        diff +
+        '. Each worker needs more than 450 turns and the gap must be below 10.',
+    );
+    report(
+      1,
+      remaining === queued && queued <= 4,
+      'Occupancy. ' +
+        made +
+        ' − ' +
+        used +
+        ' = ' +
+        remaining +
+        '. The queue reports ' +
+        queued +
+        ' of 4. The counts must agree and fit the buffer.',
+    );
+    report(
+      2,
+      errors === 0,
+      errors === 0
+        ? 'Ordering. No sequence errors recorded.'
+        : 'Ordering. Trace the first unexpected item and check the handoff between producer and consumer.',
+    );
+  }
+  panel.querySelectorAll<HTMLButtonElement>('button').forEach(
+    (button) =>
+      (button.onclick = () => {
+        const i = Number(button.dataset.run);
+        const data = runs[i] ?? [498, 502, 23, 22, 1, 1];
+        inputs.forEach((field, j) => (field.value = String(data[j])));
+        source.textContent = [
+          'C7 · Recorded counters',
+          'QEMU · Recorded counters',
+          'Practice example · One item was duplicated',
+        ][i]!;
+        evaluate();
+      }),
+  );
+  panel.oninput = () => {
+    source.textContent = 'Your edited example';
+    evaluate();
+  };
+  panel.querySelector('button')!.click();
+  panel.hidden = false;
+</script>
+<style>
+  section {
+    max-width: 54rem;
+    margin: 3rem auto;
+    scroll-margin-top: 6rem;
+  }
+  h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    margin: 0.6rem 0;
+  }
+  .panel {
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: var(--color-surface);
+    padding: clamp(1rem, 3vw, 1.6rem);
+    margin: 1rem 0;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  button,
+  input {
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-canvas);
+    color: var(--color-text);
+    border-radius: 0.5rem;
+    min-height: 44px;
+    padding: 0.45rem 0.7rem;
+    font: inherit;
+  }
+  button,
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+  button:hover {
+    border-color: var(--color-accent);
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  label {
+    font-weight: 600;
+    font-size: 0.86rem;
+  }
+  input {
+    display: block;
+    width: 100%;
+    font: 1rem var(--font-mono);
+    margin-top: 0.35rem;
+  }
+  .results p:not(:empty) {
+    padding: 0.4rem 0.8rem;
+    border-left: 3px solid var(--color-accent);
+    margin: 0.8rem 0;
+  }
+  .results p[data-pass='false'] {
+    border-left-color: #e68c42;
+    border-left-style: dashed;
+    font-weight: 600;
+  }
+  .source,
+  small {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+  @media (min-width: 42rem) {
+    .fields {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

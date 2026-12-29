@@ -1,7 +1,8 @@
 ---
-title: 'Building a RISC-V CPU in Logisim, Part 4 — Forwarding, stalls and branch recovery'
+title: 'From RISC-V to MiniOS, Part 4 — Forwarding, stalls and branch recovery'
 description: 'Use a ten-word program to trace forwarding, a load-use stall and a taken branch that went to the wrong address.'
 published: 2026-12-20
+updated: 2026-12-28
 category: systems-programming
 tags: [RV32I in Logisim, RISC-V, Logisim, Computer architecture, Pipelining]
 draft: false
@@ -319,14 +320,34 @@ The archived 30-edge test recorded physical register outputs x0 through x7 of **
 
 There are two reasons I keep the [raw signal extract](/blog/rv32i/lab/trace.csv) beside the [register readback](/blog/rv32i/lab/registers.json). First, comparing x5 with itself always produces equality for ordinary known values. A design forwarding the same stale value to both ports could still pass the branch test. Check the operand probes and add a second test comparing x5 against an independently initialized x8 = 30. Second, an earlier arithmetic run showed a valid write of 20 to rd 15 while the register labeled x15 remained zero. Repeating the operation with x2 passed. A full register-address sweep is still needed to resolve that observation.
 
-My next experiment is to carry the predicted next PC alongside the instruction, then flush only on a mismatch in EX. Precise exceptions add a stricter test. An older fault must suppress a younger redirect, and an illegal word on a flushed path must never reach the trap handler. Those are planned extensions beyond the runs shown here.
+My next experiment is to carry the predicted next PC alongside the instruction, then flush only on a mismatch in EX. Precise exceptions add a stricter test. An older fault must suppress a younger redirect, and an illegal word on a flushed path must never reach the trap handler. The [machine-mode lesson](/blog/rv32i-08-traps/) follows the trap boundary in the later C7 design.
 
-## From circuit traces to Verilog and miniOS
+## From circuit traces to Verilog and MiniOS
 
 A useful way to check a Verilog implementation against this trace is to compare the program counter, stage validity and register write enables after each rising edge. Start at the first disagreement. A matching final register value can hide an incorrect intermediate step, as the branch example shows.
 
-For miniOS, the question changes. If execution stops here, which instruction should resume, and which register values belong to that task? A register dump alone cannot tell me which instructions were flushed. I’m studying [CPU scheduling](/blog/scheduling-toward-a-minios/) as the next step. The traces here cover the processor tests only.
+For MiniOS, the question changes. If execution stops here, which instruction should resume, and which register values belong to that task? A register dump alone cannot tell me which instructions were flushed. [Part 5](/blog/rv32i-05-verilog/) checks the RTL before we use the [trap frame](/blog/rv32i-08-traps/) to answer that question. The traces here cover the processor tests only.
 
 _Series navigation · [Part 3 — Pipeline registers](/blog/rv32i-03-pipeline-registers/) · [Part 1 — Single-cycle execution](/blog/rv32i-01-single-cycle-datapath/)_
+
+## Repeat the hazard with live signals
+
+<figure>
+  <a href="/course/pipeline.webp" data-image-viewer>
+    <img
+      src="/course/pipeline.webp"
+      alt="Load-use checkpoint in the live Verilator simulation"
+      width="1440"
+      height="930"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>
+    In riscVisualizer, the highlighted match is a prediction about the next clock. Advance once to
+    check it.
+  </figcaption>
+</figure>
+
+Use **Load-use stall** in [riscVisualizer](https://abdulrahman-111.github.io/riscVisualizer/) to check x4 = 84 after one bubble. Switch to **Branch flush** and check x6 = 1 and x7 = 0. These lessons use different programs from the ten-word trace above. Compare the control decisions before comparing the register numbers.
 
 [Explore all 33 Logisim circuits and the lab files](/blog/rv32i/)

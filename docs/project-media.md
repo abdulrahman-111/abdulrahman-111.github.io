@@ -15,7 +15,7 @@ Captured 3 December 2026. Project sources were cloned through GitHub and run in 
 
 ## Architecture illustrations
 
-The DevOps pipeline, TaxiFlow, and RV32I/miniOS use original SVG architectural diagrams. They are explicitly labeled as illustrations, not screenshots of deployed services. TaxiFlow has incomplete public source; miniOS remains ongoing.
+The DevOps pipeline and TaxiFlow use SVG architectural diagrams. The RV32I and C7 previews show the pipeline and task views from the C7 team’s [riscVisualizer](https://github.com/abdulrahman-111/riscVisualizer). Course figures and console transcripts come from the C7 technical manual and recorded benchmarks.
 
 Images have 640px thumbnails and full-size WebP previews. The complete project image set is approximately 400 KB. Certificates reuse the existing 16 redacted source previews and now support keyboard-accessible enlargement.
 
@@ -52,6 +52,7 @@ Open [portfolio.drawio](https://abdulrahman-111.github.io/architecture/portfolio
 | Micro shell | Built-ins stay in the parent and external commands fork | [C implementation](https://github.com/abdulrahman-111/Road-to-my-own-shell/blob/2e7cc8f2494221e345562680fdf051e1c1266522/micro_shell.c#L57-L117) calls redirection before execvp. |
 | Virtual Meetings | Capacity determines registration or waitlisting | [Scheduling case study](../src/content/projects/virtual-meetings-system.mdx) covers participation and storage. |
 | TaxiFlow | Training artifacts and validated requests meet at inference | [Description only](../src/content/projects/taxiflow.mdx). The public repository has no service implementation. |
-| RV32I | A program and address feed instruction fetch and decode | [Description only](../src/content/projects/rv32i-minios.mdx). The diagram covers part of the CPU. Scheduling remains a separate study. |
+| RV32I | Instruction fetch and decode | [CPU and benchmarks](../src/content/projects/rv32i-cpu.mdx) |
+| C7 | SoC, timer and preemption | [MiniOS documentation](../src/content/projects/rv32i-minios.mdx) |
 
 Edit [architecture.ts](../src/data/architecture.ts) to change the published diagrams. Positions use columns a–c and rows 1–3. Connect adjacent columns and keep labels short. The [static endpoint](../src/pages/architecture/%5Bfile%5D.ts) builds both formats from the same data. Edits to downloaded copies stay local. Rebuild, check the compact mobile view and run the architecture file test before publishing.

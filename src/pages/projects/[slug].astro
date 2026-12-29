@@ -1,5 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import SystemWalk from '../../components/SystemWalk.astro';
 import { reviews } from '../../data/review';
 import mediaData from '../../data/project-media.json';
 import ArchitectureMap from '../../components/ArchitectureMap.astro';
@@ -167,6 +168,31 @@ const related = (await getCollection('projects'))
       </div>
       <div><p>{review.check}</p><a href={checkUrl}>{review.label} →</a></div>
     </section>
+    {
+      ['rv32i-cpu', 'rv32i-minios'].includes(project.id) && (
+        <section class="walk page-shell" aria-label="Animated walkthrough">
+          <div>
+            <p class="eyebrow">
+              {project.id === 'rv32i-cpu'
+                ? 'Computer Architecture'
+                : 'Computer Architecture & Operating Systems'}
+            </p>
+            <h2>
+              {project.id === 'rv32i-cpu'
+                ? 'Follow one ADD instruction'
+                : 'From an instruction to a task switch'}
+            </h2>
+            <p>
+              {project.id === 'rv32i-cpu'
+                ? 'Step through five pipeline stages. Predict when x3 changes as the processor adds 12 and 7.'
+                : 'Follow task A through writeback. A later timer interrupt gives MiniOS a chance to select task B. Each step shows one event, which may take several clocks.'}
+            </p>
+            <a href="/blog/rv32i/">Explore the ten labs →</a>
+          </div>
+          <SystemWalk cpuOnly={project.id === 'rv32i-cpu'} />
+        </section>
+      )
+    }
     <ArchitectureMap slug={project.id} />
     <section class="project-visual page-shell" aria-label="System overview">
       <ArchitectureDiagram projectId={project.id} />
@@ -196,6 +222,27 @@ const related = (await getCollection('projects'))
 </BaseLayout>
 
 <style>
+  .walk {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(1rem, 4vw, 4rem);
+    margin-block: 3rem;
+  }
+  .walk h2 {
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+  }
+  .walk p {
+    margin-block: 1rem;
+  }
+  @media (max-width: 48rem) {
+    .walk {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .review {
     margin-block: 2rem;
     display: grid;

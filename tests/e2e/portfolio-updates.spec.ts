@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('visitors can browse new projects by area and reach their source', async ({ page }) => {
   await page.goto('/projects/');
-  await expect(page.locator('.project-card')).toHaveCount(11);
+  await expect(page.locator('.project-card')).toHaveCount(12);
   await page
     .getByRole('navigation', { name: 'Project areas' })
     .getByRole('link', { name: /Web applications/ })
@@ -37,9 +37,7 @@ test('new projects communicate prototype and public-source limits', async ({ pag
   await expect(page.locator('main')).toContainText('has not been validated as a physical build');
 });
 
-test('hackathon article and ongoing miniOS have accurate status and navigation', async ({
-  page,
-}) => {
+test('hackathon article and C7 MiniOS have accurate status and navigation', async ({ page }) => {
   await page.goto('/');
   await page
     .locator('.distinctions')
@@ -49,9 +47,9 @@ test('hackathon article and ongoing miniOS have accurate status and navigation',
   await page.getByRole('link', { name: 'Explore the CityFix / CityCycle case study' }).click();
   await expect(page).toHaveURL(/\/projects\/cityfix\/$/);
   await page.goto('/projects/rv32i-minios/');
-  await expect(page.locator('.project-hero__meta')).toContainText('Ongoing');
-  await expect(page.locator('main')).toContainText('completed CPU implementations');
-  await expect(page.locator('main')).toContainText('in preparation for implementing a miniOS');
+  await expect(page.locator('.project-hero__meta')).toContainText('Completed');
+  await expect(page.locator('main')).toContainText('preemptive kernel');
+  await expect(page.locator('main')).toContainText('501 and 500 preemptions');
   await expect(page.getByRole('link', { name: 'View repository' })).toHaveCount(0);
 });
 

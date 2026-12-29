@@ -27,7 +27,7 @@ test('project search combines with areas and survives reload, back, and reset', 
   await page.goBack();
   await expect(page.locator('[data-project-item]:visible')).toHaveCount(2);
   await page.getByRole('button', { name: 'Reset filters' }).click();
-  await expect(page.locator('[data-project-item]:visible')).toHaveCount(11);
+  await expect(page.locator('[data-project-item]:visible')).toHaveCount(12);
   await expect(search).toBeFocused();
   await expect(page).toHaveURL(/\/projects\/$/);
 });
@@ -41,17 +41,17 @@ test('project areas and all case studies remain available without JavaScript', a
   });
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4321/projects/');
-  await expect(page.locator('[data-project-item]:visible')).toHaveCount(11);
+  await expect(page.locator('[data-project-item]:visible')).toHaveCount(12);
   await expect(page.getByRole('searchbox')).toHaveCount(0);
   await page
     .getByRole('navigation', { name: 'Project areas' })
     .getByRole('link', { name: /Systems programming/ })
     .click();
   await page
-    .getByRole('heading', { name: 'RV32I CPU and miniOS', exact: true })
+    .getByRole('heading', { name: 'C7 computer and MiniOS', exact: true })
     .getByRole('link')
     .click();
-  await expect(page.locator('.project-hero__meta')).toContainText('Ongoing');
+  await expect(page.locator('.project-hero__meta')).toContainText('Completed');
   await context.close();
 });
 
@@ -115,7 +115,7 @@ for (const width of [320, 1024, 1220, 1440]) {
     if (width < 1024) await page.getByRole('button', { name: 'Menu' }).click();
     await expect(link).toHaveAttribute('aria-current', 'page');
     await expect(nav.locator('a[href="/journey/"]')).toHaveCount(0);
-    await expect(page.locator('#journey')).toContainText('From CPU to miniOS');
+    await expect(page.locator('#journey')).toContainText('From CPU to MiniOS');
   });
 }
 test('old journey links lead to the timeline on About', async ({ page }) => {

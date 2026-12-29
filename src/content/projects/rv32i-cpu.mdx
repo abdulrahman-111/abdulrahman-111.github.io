@@ -1,0 +1,54 @@
+---
+title: RV32I CPU in Logisim and Verilog
+summary: A single-cycle processor and a five-stage pipeline, with matched RTL benchmarks and live signal inspection in riscVisualizer.
+rank: 10
+featured: false
+period: '2026'
+status: Completed
+domain: Systems programming
+tags: [Computer Architecture, RV32I, Logisim, Verilog, RISC-V, riscVisualizer]
+repoUrl: https://github.com/abdulrahman-111/riscVisualizer
+demoUrl: https://abdulrahman-111.github.io/riscVisualizer/
+collaborative: true
+contribution:
+  - I integrated the original CPU and built the five-stage pipeline in Logisim and Verilog.
+  - I designed the branch equality logic, worked on the original Pipeline Lab and UART demo, and documented the processor benchmarks.
+---
+
+## One program, two implementations
+
+I started by connecting the single-cycle datapath our team designed. For a failing instruction I could inspect every signal between fetch and writeback. Pipelining changed how I debugged the machine. Several instructions could now name the same register, and a correct result could arrive one clock too late.
+
+[Open the circuit files](https://github.com/abdulrahman-111/riscVisualizer/tree/main/Hardware/Logisim/Ag) or [follow the build from the first instruction](/blog/rv32i/). Load the [ten-word ROM](/blog/rv32i/lab/integration.hex) in Logisim and inspect the [trace replay](/blog/rv32i/#trace). At the taken branch check that the younger write to x6 disappears. Change the comparison and verify x6 becomes 99.
+
+## What changed in Verilog
+
+The [RTL](https://github.com/abdulrahman-111/riscVisualizer/tree/main/Hardware/PipeLined_RTL) carries the destination number and write controls alongside each result. Forwarding selects the newest available operand. A load followed immediately by a consumer needs one bubble. A taken branch clears two younger slots.
+
+<figure>
+  <a href="/course/forwarding_unit.webp" data-image-viewer>
+    <img
+      src="/course/forwarding_unit.webp"
+      alt="Two forwarding decisions in the pipelined Verilog core"
+      width="1056"
+      height="525"
+      loading="lazy"
+    />
+  </a>
+  <figcaption>The two source operands can come from different stages in the same cycle.</figcaption>
+</figure>
+
+In our [matched benchmarks](https://abdulrahman-111.github.io/riscVisualizer/#/results/1), moving one independent decrement into the load delay reduced the sum loop from 2,053 to 1,797 pipeline cycles. Both versions retired 1,283 instructions and returned 32,896. [Reproduce the comparison](/blog/rv32i-05-verilog/) to see why a lower cycle count alone cannot establish a physical clock speed.
+
+## Teaching with riscVisualizer
+
+Our MIT-licensed [riscVisualizer](https://abdulrahman-111.github.io/riscVisualizer/) runs the Verilator model behind ten guided lessons. In **Load-use stall**, pause at cycle five and ask which value the next addition needs. Step twice to see the bubble and the forwarded result. The final check is x4 = 84.
+
+I worked on the processor and original Pipeline Lab. Ziad Ahmed developed the interactive visualizer and guided lessons. [Meet the full design team](https://github.com/abdulrahman-111/riscVisualizer/blob/main/CREDITS.md).
+
+## Files and next steps
+
+- [Logisim pipeline atlas (PDF)](/course/C7-Logisim-Pipeline.pdf)
+- [riscVisualizer manual (PDF)](https://abdulrahman-111.github.io/riscVisualizer/riscVisualizer.pdf) and [Windows release](https://github.com/abdulrahman-111/riscVisualizer/releases/latest)
+- [Single-cycle RTL](https://github.com/abdulrahman-111/riscVisualizer/tree/main/Hardware/Single_cycle_RTL) and [comparison testbench](https://github.com/abdulrahman-111/riscVisualizer/blob/main/benchmarks/comparison/comparison_tb.v)
+- [C7 computer and MiniOS](/projects/rv32i-minios/) extends the pipeline with devices and machine-mode traps.

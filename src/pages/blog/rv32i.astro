@@ -1,14 +1,19 @@
 ---
 import { getCollection } from 'astro:content';
-import ChipArt from '../../components/ChipArt.astro';
+import EvidenceLab from '../../components/EvidenceLab.astro';
+import { getReadingTime } from '../../lib/reading-time';
+import SystemWalk from '../../components/SystemWalk.astro';
 import PipelineTrace from '../../components/PipelineTrace.astro';
 import { lessons } from '../../data/cpu-course';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import circuits from '../../data/logisim.json';
 import { getPublishedEntries } from '../../lib/content';
-const parts = getPublishedEntries(await getCollection('blog'), import.meta.env.PROD).filter((p) =>
-  p.id.startsWith('rv32i-'),
-);
+const posts = getPublishedEntries(await getCollection('blog'), import.meta.env.PROD);
+const parts = lessons.map(({ slug }) => {
+  const post = posts.find((p) => p.id === slug);
+  if (!post) throw new Error('Missing course article ' + slug);
+  return post;
+});
 const groups = [
   ['sc', 'Single-cycle CPU'],
   ['pipe', 'Pipelined CPU'],
@@ -21,34 +26,81 @@ const lab = [
 ---
 
 <BaseLayout
-  title="Build your own RISC-V CPU in Logisim · Course | Abdelrahman Gomaa Hassaan"
-  description="Build a working subset of RV32I in four guided Logisim labs. Explore 33 circuit diagrams and replay a real five-stage pipeline trace."
+  title="From RISC-V to MiniOS · Course | Abdelrahman Gomaa Hassaan"
+  description="Ten guided labs on RV32I, Verilog, the C7 SoC and MiniOS with circuits, live simulations and boot traces."
 >
   <article class="cpu page-shell">
     <header>
       <a href="/blog/">← Engineering notes</a>
       <div class="intro">
         <div>
-          <p class="eyebrow">Computer architecture · 4 labs</p>
-          <h1>Build your own <span>RISC-V CPU</span></h1>
+          <p class="eyebrow">Computer Architecture &amp; Operating Systems</p>
+          <h1>From <span>RISC-V</span> <span>to MiniOS</span></h1>
           <p>
-            Start with a clock and an empty circuit in Logisim. Finish with a five-stage CPU that
-            runs a ten-word program, forwards register values and recovers from a taken branch.
+            Wire a processor in Logisim, verify the pipeline in Verilog and connect it to memory and
+            devices. Then boot MiniOS on the C7 system on chip (SoC) and watch a timer switch tasks.
           </p>
-          <a class="button-link button-link--primary" href="#start">Start building →</a>
+          <a class="button-link button-link--primary" href="#start">Set up your first lab →</a>
           <a class="jump" href="#trace">Try the pipeline lab ↓</a>
         </div>
-        <div class="chip"><ChipArt /></div>
+        <SystemWalk />
       </div>
       <nav aria-label="Course resources">
-        <a href="#parts">Lessons</a><a href="#final">Final project</a><a href="#lab">Lab files</a><a
-          href="#sc">Single-cycle circuits</a
-        ><a href="#pipe">Pipeline circuits</a>
+        <a href="/course/C7-study-workbook.pdf" download>Workbook (PDF) ↓</a><a href="#evidence"
+          >Test MiniOS</a
+        ><a href="#resources">Tools and projects</a><a href="#parts">Lessons</a><a href="#final"
+          >Final project</a
+        ><a href="#lab">Lab files</a><a href="#sc">Single-cycle circuits</a><a href="#pipe"
+          >Pipeline circuits</a
+        >
       </nav>
     </header>
+    <div class="study-panel" hidden data-study-panel>
+      <div class="meter">
+        <div><span class="eyebrow">Your study plan</span><small data-count></small></div>
+        <progress aria-label="Labs verified" max={lessons.length} value="0"></progress>
+      </div>
+      <a class="button-link button-link--primary" data-resume href="#parts">Start the course →</a>
+      <div class="reviews" hidden>
+        <strong>Review missed questions</strong><div data-reviews></div>
+      </div>
+    </div>
+    <nav class="outline" aria-label="Jump to an article">
+      {
+        parts.map(({ id }, i) => (
+          <a href={'/blog/' + id + '/'}>
+            <span>{String(i + 1).padStart(2, '0')}</span> {lessons[i]!.label}
+          </a>
+        ))
+      }
+    </nav>
     <section id="start">
       <p class="eyebrow">Setup</p>
       <h2>Before the first clock edge</h2>
+      <div class="routes">
+        <a href="/blog/rv32i-01-single-cycle-datapath/"
+          ><strong>Build the CPU</strong><span
+            >Labs 1–5 · Follow one instruction, then check hazards and RTL timing.</span
+          ></a
+        >
+        <a href="/blog/rv32i-06-soc/"
+          ><strong>Connect the board</strong><span
+            >Labs 6–7 · Trace a device write and boot the kernel.</span
+          ></a
+        >
+        <a href="/blog/rv32i-08-traps/"
+          ><strong>Study MiniOS</strong><span
+            >Labs 8–10 · Trace a trap, pick a task and test the queue.</span
+          ></a
+        >
+      </div>
+      <p>
+        <strong>Studying in a browser?</strong> Use the <a href="#trace">recorded pipeline</a> and <a
+          href="#evidence">console exercises</a
+        > without installing software. Try the practice question in each article. An incorrect answer
+        adds that question to your review list. Answering correctly clears it. Verify a lab separately
+        once you can explain your own result.
+      </p>
       <p>
         You’ll need basic binary arithmetic and familiarity with logic gates. Install <a
           href="https://github.com/logisim-evolution/logisim-evolution/releases"
@@ -64,22 +116,109 @@ const lab = [
         pipeline timing. The exercises do not establish full RV32I compliance.
       </p>
     </section>
+    <section id="resources">
+      <p class="eyebrow">Course kit</p><h2>Tools, projects and manuals</h2>
+      <p>
+        Start with the annotated circuits below or open the <a
+          href="https://github.com/abdulrahman-111/riscVisualizer/tree/main/Hardware/Logisim/Ag"
+          >Logisim designs</a
+        >. The later labs use assembly and C. You can work through them with the screenshots and
+        recorded runs before installing a simulator.
+      </p>
+      <div class="files">
+        <a href="/projects/rv32i-cpu/"
+          >01 · RV32I CPU →<small>Logisim, Verilog and the matched benchmarks</small></a
+        >
+        <a href="/projects/rv32i-minios/"
+          >02 · C7 computer →<small>SoC, peripherals and preemptive MiniOS</small></a
+        >
+      </div>
+      <div class="companion">
+        <a href="/course/welcome.webp" data-image-viewer
+          ><img
+            src="/course/welcome.webp"
+            alt="riscVisualizer welcome screen with Get started and the documentation shortcut"
+            width="1440"
+            height="930"
+            loading="lazy"
+          /></a
+        >
+        <div>
+          <h3>Step through a live processor</h3>
+          <p>
+            <a href="https://abdulrahman-111.github.io/riscVisualizer/">riscVisualizer</a> is our open-source
+            companion for Windows x64. Try the five-instruction warmup, freeze a load-use hazard, flip
+            switches and follow a timer into MiniOS. Its ten built-in exercises can be used alongside
+            the readings.
+          </p>
+          <p>
+            <a href="https://github.com/abdulrahman-111/riscVisualizer/releases/latest"
+              >Download the tool</a
+            > · <a href="https://abdulrahman-111.github.io/riscVisualizer/riscVisualizer.pdf"
+              >Tool manual (PDF)</a
+            > · <a href="https://github.com/abdulrahman-111/riscVisualizer">Source and setup</a>
+          </p>
+        </div>
+      </div><p>
+        <a href="https://github.com/Ziad-7/C7">C7 source</a> · Public release planned. For RTL tests use
+        Icarus Verilog and Python. The <a
+          href="https://github.com/abdulrahman-111/riscVisualizer/tree/main/Hardware/SoC"
+          >C7 board in riscVisualizer</a
+        > runs the compiled Verilator model. Use the <a href="/course/qemu.txt"
+          >QEMU virt transcript</a
+        > as a reference. Compare scheduling policies in the <a
+          href="/playground/?lab=scheduler#sandbox">browser lab</a
+        >.
+      </p>
+      <div class="files">
+        <a href="/course/C7-Logisim-Pipeline.pdf"
+          >Pipeline atlas ↓<small>Logisim circuits · PDF</small></a
+        >
+        <a href="/course/C7-Architecture.pdf"
+          >C7 architecture ↓<small>Board diagrams · PDF</small></a
+        >
+        <a href="/course/C7.pdf">Full C7 manual ↓<small>Hardware and MiniOS · PDF</small></a>
+      </div>
+    </section>
     <section id="parts">
-      <div class="progress"><h2>Build sequence</h2><span data-count hidden></span></div>
+      <h2>Ten guided labs</h2>
+      <p>
+        Prefer working on paper? <a href="/course/C7-study-workbook.pdf">Open the study workbook</a
+        >. Print pages 1–5 for the exercises. Pages 6–7 explain the answers.
+      </p>
       <ol class="lessons">
         {
           parts.map((post, i) => {
             const lesson = lessons[i]!;
             return (
               <li id={'lesson-' + (i + 1)}>
-                <span class="eyebrow">Lab 0{i + 1}</span>
-                <h3>{lesson.title}</h3>
-                <p>{lesson.goal}</p>
-                <a class="chapter" href={'/blog/' + post.id + '/'}>
-                  Read the walkthrough · {post.data.title.split(' — ').at(-1)} →
-                </a>
+                <span class="eyebrow">
+                  {i < 5 ? 'CPU' : i < 7 ? 'SoC' : 'MiniOS'} · Lab {String(i + 1).padStart(2, '0')}{' '}
+                  · {getReadingTime(post.body ?? '')} min read
+                </span>
+                <div class="lesson-top">
+                  <>
+                    <div>
+                      <h3>{lesson.title}</h3>
+                      <p>{lesson.goal}</p>
+                      <a class="chapter" href={'/blog/' + post.id + '/'}>
+                        Read article {i + 1} · {lesson.label} →
+                      </a>
+                      <a class="practice-link" href={'/blog/' + post.id + '/#practice'}>
+                        Practice {i + 1} →
+                      </a>
+                    </div>
+                    <img
+                      src={'/blog/covers/' + post.id + '-320.webp'}
+                      alt=""
+                      loading="lazy"
+                      width="320"
+                      height="168"
+                    />
+                  </>
+                </div>
                 <details open={i === 0}>
-                  <summary>Wiring steps and checkpoint</summary>
+                  <summary>Lab steps and checkpoint</summary>
                   <ol>
                     {lesson.steps.map((step) => (
                       <li>{step}</li>
@@ -94,7 +233,7 @@ const lab = [
                   </details>
                 </details>
                 <label hidden>
-                  <input type="checkbox" value={post.id} /> I verified this circuit
+                  <input type="checkbox" value={post.id} /> I verified this lab
                 </label>
               </li>
             );
@@ -103,8 +242,8 @@ const lab = [
       </ol>
     </section>
     <PipelineTrace />
-    <section id="final">
-      <p class="eyebrow">Final project</p>
+    <section id="comparison">
+      <p class="eyebrow">CPU checkpoint · Labs 1–5</p>
       <h2>Prove both CPUs agree</h2>
       <p>
         Load <a href="/blog/rv32i/lab/integration.hex" download>integration.hex</a> into each instruction
@@ -127,12 +266,27 @@ const lab = [
       </details>
       <p>
         For the Verilog version, turn these two programs into regression tests. Compare each
-        committed write with your single-cycle reference before checking cycle timing. Continue with
-        the <a href="/projects/rv32i-minios/">RV32I project</a> or the <a
-          href="/blog/scheduling-toward-a-minios/">miniOS scheduling journal</a
-        >. The operating system is still in development.
+        committed write with your single-cycle reference before checking cycle timing. Compare your
+        findings with <a href="/blog/rv32i-05-verilog/">the Verilog benchmarks</a>.
       </p>
     </section>
+    <section id="final">
+      <p class="eyebrow">Final project · Labs 6–10</p><h2>Test the complete system</h2>
+      <p>
+        Boot the <a href="/projects/rv32i-minios/">C7 computer</a> and record both startup checks. Run
+        <code>load on</code>, <code>bench</code>, <code>soak</code>, <code>sync</code> and <code
+          >load off</code
+        >. Repeat on QEMU or use the <a href="/blog/rv32i-10-system-tests/">recorded comparison</a>.
+      </p>
+      <details>
+        <summary>What should my report show?</summary><p>
+          Identify the board and image. Show both workers getting timer turns without yielding, a
+          queue depth equal to produced minus consumed, zero ordering errors and a benchmark result
+          of 0x9d2ab30a. Explain why the timer readings differ.
+        </p>
+      </details>
+    </section>
+    <EvidenceLab />
     <section id="lab">
       <h2>Lab files</h2>
       <p>
@@ -186,38 +340,45 @@ const lab = [
   </article>
 </BaseLayout>
 <script>
+  import { bindCompletion, readStudy, storageStatus } from '../../lib/study-progress';
   const boxes = Array.from(document.querySelectorAll<HTMLInputElement>('.lessons input'));
-  const count = document.querySelector<HTMLElement>('[data-count]')!;
-  let persistent = true;
+  const panel = document.querySelector<HTMLElement>('[data-study-panel]')!;
+  const count = panel.querySelector<HTMLElement>('[data-count]')!;
+  const resume = panel.querySelector<HTMLAnchorElement>('[data-resume]')!;
+  const reviews = panel.querySelector<HTMLElement>('[data-reviews]')!;
+  const track = panel.querySelector('progress')!;
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.outline a'));
   function refresh() {
+    const last = readStudy('last');
+    let next = boxes.findIndex((b) => b.value === last && !b.checked);
+    if (next < 0) next = boxes.findIndex((b) => !b.checked);
     const done = boxes.filter((b) => b.checked).length;
-    count.textContent =
-      done +
-      ' of ' +
-      boxes.length +
-      ' verified · ' +
-      (persistent ? 'Saved on this device' : 'This visit only');
-    count.hidden = false;
+    track.value = done;
+    reviews.replaceChildren();
+    boxes.forEach((box, i) => {
+      const link = links[i]!;
+      link.classList.toggle('verified', box.checked);
+      if (readStudy('review:' + box.value)) {
+        const review = document.createElement('a');
+        review.href = link.href + '#practice';
+        review.textContent = link.textContent!.trim();
+        reviews.append(review);
+      }
+    });
+    reviews.parentElement!.hidden = !reviews.childElementCount;
+    count.textContent = done + ' of ' + boxes.length + ' verified · ' + storageStatus();
+    resume.href = next < 0 ? '#final' : links[next]!.href;
+    resume.textContent =
+      next < 0
+        ? 'Run the final project →'
+        : (last || done ? 'Continue' : 'Start') + ' · ' + links[next]!.textContent!.trim() + ' →';
   }
   boxes.forEach((box) => {
-    const key = 'cpu-course:' + box.value;
-    try {
-      box.checked = localStorage.getItem(key) === 'done';
-    } catch {
-      persistent = false;
-    }
+    bindCompletion(box, refresh);
     box.parentElement!.hidden = false;
-    box.onchange = () => {
-      try {
-        if (box.checked) localStorage.setItem(key, 'done');
-        else localStorage.removeItem(key);
-      } catch {
-        persistent = false;
-      }
-      refresh();
-    };
   });
   refresh();
+  panel.hidden = false;
   const revealLab = () => {
     const lab = document.getElementById(location.hash.slice(1));
     if (lab?.matches('.lessons > li')) lab.querySelector('details')!.open = true;
@@ -265,18 +426,144 @@ const lab = [
     flex-wrap: wrap;
   }
 
+  h1 span:last-child {
+    display: block;
+  }
+  .study-panel:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    padding: 1.15rem clamp(1rem, 3vw, 1.6rem);
+    border-radius: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    margin: -1.6rem 0 2rem;
+  }
+  .meter {
+    flex: 1 1 20rem;
+    min-width: 0;
+  }
+  .meter div,
+  .reviews div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+  .meter div {
+    justify-content: space-between;
+  }
+  progress {
+    display: block;
+    accent-color: var(--color-accent);
+    width: 100%;
+    height: 0.6rem;
+    margin-top: 0.65rem;
+    border: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--color-border);
+  }
+  progress::-webkit-progress-bar {
+    background: var(--color-border);
+  }
+  progress::-webkit-progress-value {
+    background: var(--color-accent);
+  }
+  .reviews {
+    width: 100%;
+    border-top: 1px solid var(--color-border);
+    padding-top: 0.65rem;
+  }
+  .reviews a,
+  .practice-link {
+    font-size: 0.94rem;
+    font-weight: 600;
+  }
+  .practice-link {
+    display: inline-block;
+    margin-left: 1rem;
+  }
+  @media (max-width: 40rem) {
+    .practice-link {
+      display: block;
+      margin-left: 0;
+      margin-top: 0.5rem;
+    }
+  }
+  .outline a.verified span:after {
+    content: ' ✓';
+  }
+  .routes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.8rem;
+    margin: 1rem 0;
+  }
+  .routes a {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 0.85rem;
+    text-decoration: none;
+    padding: 1.05rem;
+  }
+  .routes a:hover {
+    border-color: var(--color-accent);
+  }
+  .routes span {
+    font-size: 0.92rem;
+    color: var(--color-text-muted);
+  }
+  .outline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    margin: -2rem 0 2rem;
+    gap: 0.4rem 1rem;
+    border-top: 0;
+  }
+  .outline a {
+    padding: 0.35rem 0;
+    color: var(--color-text-strong);
+  }
+  .outline span {
+    font-family: var(--font-mono);
+    color: var(--color-accent);
+    margin-right: 0.35rem;
+  }
+  .companion {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+    gap: 1.25rem;
+    margin-block: 1.5rem;
+  }
+  .companion img {
+    height: auto;
+    width: 100%;
+    border-radius: 0.75rem;
+  }
+  @media (max-width: 42rem) {
+    .companion {
+      grid-template-columns: 1fr;
+    }
+    .outline {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      font-size: 0.85rem;
+      gap: 0.2rem;
+    }
+  }
   .intro {
     display: grid;
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: 1.12fr 1fr;
     align-items: center;
     gap: 2rem;
     margin: 1rem 0 2rem;
   }
-  .chip {
-    border-radius: 1.25rem;
-    background: radial-gradient(ellipse, #185069, #0c1d31 75%);
-    overflow: hidden;
-  }
+
   header .eyebrow {
     margin-top: 0;
   }
@@ -298,22 +585,13 @@ const lab = [
   .chapter:hover {
     text-decoration: underline;
   }
+  #resources,
+  #comparison,
   #start,
   #parts,
   #final {
     max-width: 54rem;
     margin-inline: auto;
-  }
-  .progress {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .progress span {
-    font-size: 0.9rem;
-    color: var(--color-text-muted);
   }
   .lessons {
     padding: 0;
@@ -321,8 +599,38 @@ const lab = [
   }
   .lessons > li {
     scroll-margin-top: 6rem;
-    border-top: 1px solid var(--color-border);
-    padding: 1.6rem 0;
+    border: 1px solid var(--color-border);
+    margin-bottom: 1rem;
+    border-radius: 1rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    background: linear-gradient(115deg, var(--color-accent-soft), transparent 45%);
+  }
+  .lessons > li:target,
+  .lessons > li:has(input:checked) {
+    border-color: var(--color-accent);
+  }
+  .lessons > li:has(input:checked) .eyebrow::after {
+    content: ' · Verified ✓';
+  }
+  .lesson-top {
+    display: grid;
+    grid-template-columns: 1fr 9.5rem;
+    gap: 1rem;
+    align-items: center;
+  }
+  .lesson-top img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 0.6rem;
+  }
+  @media (max-width: 40rem) {
+    .lesson-top {
+      grid-template-columns: 1fr;
+    }
+    .lesson-top img {
+      display: none;
+    }
   }
   .lessons h3 {
     font-size: clamp(1.45rem, 3vw, 1.85rem);
@@ -372,9 +680,7 @@ const lab = [
       grid-template-columns: 1fr;
       gap: 1rem;
     }
-    .chip {
-      display: none;
-    }
+
     header .eyebrow {
       margin-top: 0.75rem;
     }
