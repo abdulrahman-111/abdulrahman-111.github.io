@@ -37,6 +37,8 @@
         window.addEventListener('keydown', finish, { once: true });
         window.addEventListener('pointerdown', finish, { once: true });
         setTimeout(finish, 1500);
+      } else {
+        intro.dataset.skipped = 'true';
       }
     } catch {
       /* The portfolio remains usable if browser storage is disabled. */

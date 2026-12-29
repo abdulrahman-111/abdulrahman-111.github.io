@@ -123,3 +123,32 @@ test('old journey links lead to the timeline on About', async ({ page }) => {
   await expect(page).toHaveURL(/about\/#journey$/);
   await expect(page.locator('#journey-title')).toBeInViewport();
 });
+
+test('primary navigation lists six destinations in order', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const labels = await page
+    .getByRole('navigation', { name: 'Primary navigation' })
+    .getByRole('link')
+    .allTextContents();
+  expect(labels.map((s) => s.trim())).toEqual([
+    'About',
+    'Projects',
+    'Writing',
+    'Credentials',
+    'Playground',
+    'Résumé',
+  ]);
+});
+
+test('footer page list mirrors the primary navigation', async ({ page }) => {
+  await page.goto('/');
+  const navHrefs = await page
+    .getByRole('navigation', { name: 'Primary navigation' })
+    .getByRole('link')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+  const footerHrefs = await page
+    .locator('.footer-pages a')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+  expect(footerHrefs).toEqual([...navHrefs, '/rss.xml']);
+});

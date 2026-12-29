@@ -44,12 +44,15 @@ export const siteConfig: SiteConfig = {
     medium: 'https://medium.com/@agofficial',
   },
   navigation: [
-    { label: 'About', href: '/about/', detail: 'My journey, education, leadership and skills' },
+    {
+      label: 'About',
+      href: '/about/',
+      detail: 'Overview, focus areas, experience, journey and skills',
+    },
     { label: 'Projects', href: '/projects/' },
     { label: 'Writing', href: '/blog/' },
-    { label: 'Experience', href: '/experience/' },
+    { label: 'Credentials', href: '/certifications/' },
     { label: 'Playground', href: '/playground/' },
-    { label: 'Recruiters', href: '/recruiters/' },
     { label: 'Résumé', href: '/resume/' },
   ],
   education: [

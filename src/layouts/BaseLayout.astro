@@ -16,6 +16,7 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
+  focusMode?: boolean;
 }
 
 const {
@@ -24,6 +25,7 @@ const {
   image = '/social-card.webp',
   type = 'website',
   structuredData,
+  focusMode = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, siteConfig.url).toString();
 const personData = {
@@ -93,8 +95,14 @@ const jsonLd = structuredData
   <body id="top">
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <SiteHeader />
-    <SocialRail side="social" />
-    <SocialRail side="email" />
+    {
+      !focusMode && (
+        <>
+          <SocialRail side="social" />
+          <SocialRail side="email" />
+        </>
+      )
+    }
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
