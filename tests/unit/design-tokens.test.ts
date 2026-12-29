@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const root = process.cwd();
@@ -25,37 +25,26 @@ const requiredTokens = [
 
 const lightThemeTokens = ['--color-award', '--color-media-bg', '--color-diagram-bg'];
 
-// Widened task-by-task until Task 10 checks all src/pages/** and src/components/**.
+function collectAstroFiles(dir: string): string[] {
+  const results: string[] = [];
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      results.push(...collectAstroFiles(full));
+    } else if (entry.endsWith('.astro')) {
+      results.push(relative(root, full).replaceAll('\\', '/'));
+    }
+  }
+  return results;
+}
+
 const hexCheckFiles = [
-  'src/components/SectionHeader.astro',
-  'src/components/RedirectPage.astro',
-  'src/components/Activity.astro',
-  'src/components/CpuSeries.astro',
-  'src/components/SystemsStatus.astro',
-  'src/components/ContactCta.astro',
-  'src/pages/about.astro',
-  'src/pages/index.astro',
-  'src/components/ProjectCard.astro',
-  'src/components/ProjectDiscovery.astro',
-  'src/components/ArchitectureMap.astro',
-  'src/components/ArchitectureDiagram.astro',
-  'src/components/SystemWalk.astro',
-  'src/components/TagList.astro',
-  'src/components/PostCard.astro',
-  'src/components/BlogControls.astro',
-  'src/components/TableOfContents.astro',
-  'src/components/AuthorCard.astro',
-  'src/components/StudyCheck.astro',
-  'src/layouts/ArticleLayout.astro',
-  'src/components/PipelineTrace.astro',
-  'src/components/EvidenceLab.astro',
-  'src/pages/blog/rv32i.astro',
-  'src/pages/blog/index.astro',
-  'src/pages/blog/category/[category].astro',
-  'src/pages/blog/tag/[tag].astro',
-  'src/pages/projects/index.astro',
-  'src/pages/projects/[slug].astro',
+  ...collectAstroFiles(join(root, 'src/pages')),
+  ...collectAstroFiles(join(root, 'src/components')),
+  ...collectAstroFiles(join(root, 'src/layouts')),
   'src/styles/components.css',
+  'src/styles/global.css',
+  'src/styles/playground.css',
 ];
 
 describe('identity design tokens', () => {

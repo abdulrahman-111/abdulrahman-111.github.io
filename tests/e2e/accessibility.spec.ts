@@ -160,3 +160,22 @@ test('all mobile navigation links remain reachable on short screens', async ({ p
   await resume.click();
   await expect(page).toHaveURL(/\/resume\/$/);
 });
+
+test('new primitives pass axe in light mode', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => localStorage.setItem('portfolio-theme', 'light'));
+  for (const route of [
+    '/',
+    '/about/',
+    '/projects/',
+    '/blog/rv32i/',
+    '/blog/rv32i-01-single-cycle-datapath/',
+  ]) {
+    await page.goto(route);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(results.violations, route).toEqual([]);
+  }
+});
