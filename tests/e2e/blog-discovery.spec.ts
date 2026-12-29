@@ -71,3 +71,43 @@ test('post cards expose Hashnode-style metadata and tag pills', async ({ page })
     expect(await card.locator('.post-card__tags li').count()).toBeLessThanOrEqual(2);
   }
 });
+
+test('floating writing header exposes topics, More menu, search, and theme toggle', async ({
+  page,
+}) => {
+  await page.goto('/blog/');
+  const header = page.locator('[data-writing-header]');
+  await expect(header).toBeVisible();
+
+  const topics = header.getByRole('navigation', { name: 'Writing topics' });
+  await expect(topics.getByRole('link', { name: 'All' })).toHaveAttribute('aria-current', 'page');
+  await expect(topics.getByRole('link', { name: 'DevOps' })).toBeVisible();
+  await expect(topics.getByRole('link', { name: 'Systems' })).toBeVisible();
+  await expect(topics.getByRole('link', { name: 'Networking' })).toBeVisible();
+
+  const moreSummary = topics.locator('summary', { hasText: 'More' });
+  await moreSummary.click();
+  await expect(topics.getByRole('link', { name: 'ML Systems' })).toBeVisible();
+  await expect(topics.getByRole('link', { name: 'Project Stories' })).toBeVisible();
+  await expect(topics.getByRole('link', { name: 'TCP Field Notes' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(topics.locator('[data-pub-more]')).not.toHaveAttribute('open', '');
+  await expect(moreSummary).toBeFocused();
+
+  await expect(header.getByRole('link', { name: 'Start Course' })).toHaveAttribute(
+    'href',
+    '/blog/rv32i/',
+  );
+
+  await header.locator('[data-pub-search]').click();
+  const dialog = page.locator('.command-search');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  const themeToggle = header.locator('[data-pub-theme-toggle]');
+  await themeToggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await themeToggle.click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light');
+});

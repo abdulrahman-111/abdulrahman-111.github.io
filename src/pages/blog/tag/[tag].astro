@@ -4,6 +4,7 @@ import CpuSeries from '../../../components/CpuSeries.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import PostCard from '../../../components/PostCard.astro';
 import SectionHeader from '../../../components/SectionHeader.astro';
+import WritingHeader from '../../../components/WritingHeader.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getPublishedEntries, slugify } from '../../../lib/content';
 
@@ -33,6 +34,7 @@ const { tag, posts } = Astro.props;
   description={`Articles tagged ${tag}.`}
 >
   <section class="filtered page-shell">
+    <WritingHeader active="tag" activeTag={tag} />
     <a class="filtered__back" href="/blog/">← All articles</a>
     <SectionHeader
       eyebrow="Tag filter"
@@ -50,7 +52,7 @@ const { tag, posts } = Astro.props;
   .filtered {
     display: grid;
     gap: var(--space-5);
-    padding-block: var(--space-6);
+    padding-block: var(--space-5) var(--space-6);
   }
 
   .filtered__back {

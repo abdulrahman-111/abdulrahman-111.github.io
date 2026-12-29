@@ -168,6 +168,7 @@ test('new primitives pass axe in light mode', async ({ page }) => {
     '/',
     '/about/',
     '/projects/',
+    '/blog/',
     '/blog/rv32i/',
     '/blog/rv32i-01-single-cycle-datapath/',
   ]) {

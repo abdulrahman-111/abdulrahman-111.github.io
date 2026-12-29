@@ -10,8 +10,9 @@ import PostCard from '../../components/PostCard.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
 import Icon3D from '../../components/Icon3D.astro';
 import TagList from '../../components/TagList.astro';
+import WritingHeader from '../../components/WritingHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPublishedEntries, slugify } from '../../lib/content';
+import { getPublishedEntries } from '../../lib/content';
 import { getReadingTime } from '../../lib/reading-time';
 
 const posts = getPublishedEntries(await getCollection('blog'), import.meta.env.PROD);
@@ -19,17 +20,9 @@ const course = posts.filter((p) => isCoursePost(p.id));
 const courseMinutes = course.reduce((total, p) => total + getReadingTime(p.body ?? ''), 0);
 const tcpSeries = posts.filter((p) => p.id.startsWith('tcp-field-notes-'));
 const tcpMinutes = tcpSeries.reduce((total, p) => total + getReadingTime(p.body ?? ''), 0);
-const categories = [...new Set(posts.map((post) => post.data.category))];
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((first, second) =>
   first.localeCompare(second),
 );
-const categoryLabels: Record<string, string> = {
-  devops: 'DevOps',
-  'ml-systems': 'ML Systems',
-  'systems-programming': 'Systems Programming',
-  networking: 'Networking',
-  'project-stories': 'Project Stories',
-};
 ---
 
 <BaseLayout
@@ -37,42 +30,22 @@ const categoryLabels: Record<string, string> = {
   description="Practical writing about ML systems, infrastructure, and systems programming."
 >
   <section class="blog page-shell">
-    <header class="pub-header">
-      <div class="pub-header__top">
-        <div class="pub-brand">
-          <img class="pub-brand__mark" src="/favicon.svg" width="44" height="44" alt="" />
-          <div>
-            <p class="eyebrow">Engineering publication</p>
-            <h1>Abdelrahman’s blog</h1>
-            <p class="pub-brand__tagline">
-              Guides and field notes for students and engineers—from RISC-V processors and Linux
-              shells to TCP and Kubernetes.
-            </p>
-          </div>
-        </div>
-        <div class="pub-header__actions">
-          <a class="chip" href={siteConfig.social.github}>GitHub</a>
-          <a class="chip" href={siteConfig.social.linkedin}>LinkedIn</a>
-          <a class="chip" href="/rss.xml">RSS</a>
-        </div>
-      </div>
+    <WritingHeader active="all" />
 
-      <nav class="pub-tabs" aria-label="Filter articles">
-        <ul>
-          <li>
-            <a aria-current="page" href="/blog/">All articles</a>
-          </li>
-          {
-            categories.map((category) => (
-              <li>
-                <a href={`/blog/category/${slugify(category)}/`}>
-                  {categoryLabels[category] ?? category}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
+    <header class="pub-intro">
+      <div class="pub-intro__copy">
+        <p class="eyebrow">Engineering publication · {posts.length} articles</p>
+        <h1>Abdelrahman’s Writing</h1>
+        <p class="pub-intro__tagline">
+          Guides and field notes for students and engineers—from RISC-V processors and Linux shells
+          to TCP and Kubernetes.
+        </p>
+      </div>
+      <div class="pub-intro__actions">
+        <a class="chip" href={siteConfig.social.github}>GitHub</a>
+        <a class="chip" href={siteConfig.social.linkedin}>LinkedIn</a>
+        <a class="chip" href="/rss.xml">RSS</a>
+      </div>
     </header>
 
     <div class="features" aria-label="Guided series">
@@ -185,46 +158,27 @@ const categoryLabels: Record<string, string> = {
     padding-block: var(--space-5) var(--space-6);
   }
 
-  /* Hashnode-style publication header */
-  .pub-header {
-    display: grid;
-    gap: var(--space-4);
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .pub-header__top {
+  /* Calm editorial intro strip beneath WritingHeader */
+  .pub-intro {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: flex-end;
     justify-content: space-between;
     gap: var(--space-3);
   }
 
-  .pub-brand {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
+  .pub-intro__copy {
     min-width: 0;
   }
 
-  .pub-brand__mark {
-    width: 2.75rem;
-    height: 2.75rem;
-    flex: 0 0 auto;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-accent);
-    background: var(--color-accent-soft);
-    padding: 0.3rem;
-  }
-
-  .pub-brand h1 {
-    margin: 0.15rem 0 0.35rem;
+  .pub-intro h1 {
+    margin: 0.2rem 0 0.4rem;
     font-size: var(--text-3xl);
     letter-spacing: -0.045em;
     line-height: 1.05;
   }
 
-  .pub-brand__tagline {
+  .pub-intro__tagline {
     margin: 0;
     max-width: 44rem;
     color: var(--color-text-muted);
@@ -232,46 +186,10 @@ const categoryLabels: Record<string, string> = {
     line-height: 1.5;
   }
 
-  .pub-header__actions {
+  .pub-intro__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
-  }
-
-  .pub-tabs ul {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    scrollbar-width: thin;
-  }
-
-  .pub-tabs a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.9rem;
-    border-bottom: 2px solid transparent;
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-    transition:
-      color var(--transition-fast),
-      border-color var(--transition-fast);
-  }
-
-  .pub-tabs a:hover {
-    color: var(--color-text-strong);
-  }
-
-  .pub-tabs a[aria-current='page'] {
-    color: var(--color-accent);
-    border-bottom-color: var(--color-accent);
   }
 
   /* Spotlight series grid */
@@ -441,15 +359,6 @@ const categoryLabels: Record<string, string> = {
 
     .features {
       grid-template-columns: 1fr;
-    }
-
-    .pub-brand {
-      gap: var(--space-2);
-    }
-
-    .pub-brand__mark {
-      width: 2.25rem;
-      height: 2.25rem;
     }
   }
 </style>

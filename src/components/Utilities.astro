@@ -132,8 +132,12 @@ const entries = [
   const query = document.querySelector<HTMLInputElement>('#command-query');
   const results = document.querySelector<HTMLUListElement>('.command-search__results');
   const count = document.querySelector<HTMLElement>('.command-search__count');
-  const searchButton = document.querySelector<HTMLButtonElement>('[data-search-open]');
-  const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const searchButtons = document.querySelectorAll<HTMLButtonElement>(
+    '[data-search-open], [data-pub-search]',
+  );
+  const themeButtons = document.querySelectorAll<HTMLButtonElement>(
+    '[data-theme-toggle], [data-pub-theme-toggle]',
+  );
   const tools = document.querySelector<HTMLElement>('.site-header .tools');
   const data = document.querySelector<HTMLScriptElement>('#command-data');
   const entries: Entry[] = data?.textContent ? JSON.parse(data.textContent) : [];
@@ -186,7 +190,7 @@ const entries = [
     query?.focus();
     query?.select();
   };
-  searchButton?.addEventListener('click', open);
+  searchButtons.forEach((button) => button.addEventListener('click', open));
   document.querySelector('[data-command-close]')?.addEventListener('click', () => dialog?.close());
   dialog?.addEventListener('close', () => previousFocus?.focus());
   dialog?.addEventListener('click', (event) => {
@@ -220,27 +224,31 @@ const entries = [
   const updateTheme = () => {
     const light = document.documentElement.dataset.theme === 'light';
     const mode = light ? 'Dark' : 'Light';
-    const label = themeButton?.querySelector('.mode');
-    if (label) label.textContent = mode;
-    themeButton?.setAttribute('aria-label', 'Switch to ' + mode.toLowerCase() + ' mode');
-    themeButton?.setAttribute('title', light ? 'Switch to dark theme' : 'Switch to light theme');
+    themeButtons.forEach((button) => {
+      const label = button.querySelector('.mode');
+      if (label) label.textContent = mode;
+      button.setAttribute('aria-label', 'Switch to ' + mode.toLowerCase() + ' mode');
+      button.setAttribute('title', light ? 'Switch to dark theme' : 'Switch to light theme');
+    });
   };
   updateTheme();
-  themeButton?.addEventListener('click', () => {
-    document.documentElement.classList.add('switching-theme');
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => document.documentElement.classList.remove('switching-theme')),
-    );
-    const light = document.documentElement.dataset.theme !== 'light';
-    if (light) document.documentElement.dataset.theme = 'light';
-    else delete document.documentElement.dataset.theme;
-    try {
-      localStorage.setItem('portfolio-theme', light ? 'light' : 'dark');
-    } catch {
-      /* Storage is optional. */
-    }
-    updateTheme();
-  });
+  themeButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      document.documentElement.classList.add('switching-theme');
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => document.documentElement.classList.remove('switching-theme')),
+      );
+      const light = document.documentElement.dataset.theme !== 'light';
+      if (light) document.documentElement.dataset.theme = 'light';
+      else delete document.documentElement.dataset.theme;
+      try {
+        localStorage.setItem('portfolio-theme', light ? 'light' : 'dark');
+      } catch {
+        /* Storage is optional. */
+      }
+      updateTheme();
+    }),
+  );
   const top = document.querySelector<HTMLButtonElement>('.back-to-top');
   const progress = document.querySelector<HTMLElement>('.reading-progress');
   const bar = progress?.querySelector<HTMLElement>('span');
