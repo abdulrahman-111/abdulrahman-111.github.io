@@ -33,8 +33,8 @@ const { tag, posts } = Astro.props;
   title={`${tag} articles | Abdelrahman Gomaa Hassaan`}
   description={`Articles tagged ${tag}.`}
 >
+  <WritingHeader slot="header" active="tag" activeTag={tag} />
   <section class="filtered page-shell">
-    <WritingHeader active="tag" activeTag={tag} />
     <a class="filtered__back" href="/blog/">← All articles</a>
     <SectionHeader
       eyebrow="Tag filter"

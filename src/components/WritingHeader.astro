@@ -41,74 +41,13 @@ const primaryLinks: Array<{ key: WritingCategoryKey; label: string; href: string
 const moreActive = active === 'ml-systems' || active === 'project-stories' || active === 'tag';
 ---
 
-<div class="pub-bar" data-writing-header>
-  <div class="pub-bar__brand">
-    <a class="pub-bar__home" href="/" aria-label="Portfolio home">
-      <img src="/favicon.svg" width="24" height="24" alt="" />
-    </a>
-    <span class="pub-bar__slash" aria-hidden="true">/</span>
-    <a class="pub-bar__emblem" href="/blog/" aria-label="Writing home">
-      <svg class="pub-emblem" viewBox="0 0 48 26" width="40" height="22" aria-hidden="true">
-        <defs>
-          <linearGradient id="pub-emblem-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="var(--color-accent)"></stop>
-            <stop offset="52%" stop-color="var(--blue)"></stop>
-            <stop offset="100%" stop-color="var(--violet)"></stop>
-          </linearGradient>
-        </defs>
-        <path
-          d="M14 6.5c-4.2 0-7.5 2.9-7.5 6.5s3.3 6.5 7.5 6.5c5.8 0 10.2-13 20-13 4.2 0 7.5 2.9 7.5 6.5s-3.3 6.5-7.5 6.5c-5.8 0-10.2-13-20-13Z"
-          fill="none"
-          stroke="url(#pub-emblem-grad)"
-          stroke-width="2.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"></path>
-        <path
-          class="pub-emblem__pulse"
-          d="M14 6.5c-4.2 0-7.5 2.9-7.5 6.5s3.3 6.5 7.5 6.5c5.8 0 10.2-13 20-13 4.2 0 7.5 2.9 7.5 6.5s-3.3 6.5-7.5 6.5c-5.8 0-10.2-13-20-13Z"
-          fill="none"
-          stroke="var(--color-text-strong)"
-          stroke-width="1.35"
-          stroke-linecap="round"
-          stroke-dasharray="14 78"></path>
-        <path
-          d="M11.5 3.6 15.2 6.5l-3.7 2.9"
-          fill="none"
-          stroke="var(--color-accent)"
-          stroke-width="2.1"
-          stroke-linecap="round"
-          stroke-linejoin="round"></path>
-        <path
-          d="M36.5 22.4 32.8 19.5l3.7-2.9"
-          fill="none"
-          stroke="var(--violet)"
-          stroke-width="2.1"
-          stroke-linecap="round"
-          stroke-linejoin="round"></path>
-      </svg>
-      <span class="pub-bar__emblem-label">WRITING</span>
-    </a>
-  </div>
-
-  <nav class="pub-bar__nav" aria-label="Writing topics">
-    {
-      primaryLinks.map((item) => (
-        <a
-          class="pub-bar__link"
-          href={item.href}
-          aria-current={active === item.key ? 'page' : undefined}
-        >
-          {item.label}
-        </a>
-      ))
-    }
-
-    <details class="pub-more" data-pub-more>
-      <summary class:list={['pub-more__trigger', { 'is-active': moreActive }]}>
-        <span>More</span>
+<header class="pub-header" data-writing-header>
+  <div class="page-shell pub-bar">
+    <div class="pub-bar__brand">
+      <a class="pub-return" href="/" aria-label="Return to portfolio">
         <svg
-          width="14"
-          height="14"
+          width="15"
+          height="15"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -117,135 +56,217 @@ const moreActive = active === 'ml-systems' || active === 'project-stories' || ac
           stroke-linejoin="round"
           aria-hidden="true"
         >
-          <path d="m6 9 6 6 6-6"></path>
+          <path d="m15 18-6-6 6-6"></path>
         </svg>
-      </summary>
+        <span class="pub-return__label">Portfolio</span>
+      </a>
+      <span class="pub-bar__slash" aria-hidden="true">/</span>
+      <a class="pub-bar__emblem" href="/blog/" aria-label="Writing home">
+        <svg class="pub-emblem" viewBox="0 0 48 26" width="40" height="22" aria-hidden="true">
+          <defs>
+            <linearGradient id="pub-emblem-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--color-accent)"></stop>
+              <stop offset="52%" stop-color="var(--blue)"></stop>
+              <stop offset="100%" stop-color="var(--violet)"></stop>
+            </linearGradient>
+          </defs>
+          <path
+            d="M14 6.5c-4.2 0-7.5 2.9-7.5 6.5s3.3 6.5 7.5 6.5c5.8 0 10.2-13 20-13 4.2 0 7.5 2.9 7.5 6.5s-3.3 6.5-7.5 6.5c-5.8 0-10.2-13-20-13Z"
+            fill="none"
+            stroke="url(#pub-emblem-grad)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+          <path
+            class="pub-emblem__pulse"
+            d="M14 6.5c-4.2 0-7.5 2.9-7.5 6.5s3.3 6.5 7.5 6.5c5.8 0 10.2-13 20-13 4.2 0 7.5 2.9 7.5 6.5s-3.3 6.5-7.5 6.5c-5.8 0-10.2-13-20-13Z"
+            fill="none"
+            stroke="var(--color-text-strong)"
+            stroke-width="1.35"
+            stroke-linecap="round"
+            stroke-dasharray="14 78"></path>
+          <path
+            d="M11.5 3.6 15.2 6.5l-3.7 2.9"
+            fill="none"
+            stroke="var(--color-accent)"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+          <path
+            d="M36.5 22.4 32.8 19.5l3.7-2.9"
+            fill="none"
+            stroke="var(--violet)"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+        <span class="pub-bar__emblem-label">WRITING</span>
+      </a>
+    </div>
 
-      <div class="pub-more__menu">
-        <div class="pub-more__group">
-          <p class="pub-more__heading">More topics &amp; series</p>
+    <nav class="pub-bar__nav" aria-label="Writing topics">
+      {
+        primaryLinks.map((item) => (
           <a
-            href="/blog/category/ml-systems/"
-            aria-current={active === 'ml-systems' ? 'page' : undefined}
+            class="pub-bar__link"
+            href={item.href}
+            aria-current={active === item.key ? 'page' : undefined}
           >
-            ML Systems
+            {item.label}
           </a>
-          <a
-            href="/blog/category/project-stories/"
-            aria-current={active === 'project-stories' ? 'page' : undefined}
-          >
-            Project Stories
-          </a>
-          <a href="/blog/tcp-field-notes-01-two-clocks/">TCP Field Notes</a>
-        </div>
+        ))
+      }
 
-        <div class="pub-more__group">
-          <p class="pub-more__heading">Popular tags</p>
-          <div class="pub-more__tags">
-            {
-              popularTags.map((tag) => (
-                <a
-                  class="pub-more__tag"
-                  href={tag.href}
-                  aria-current={activeTag === tag.label ? 'page' : undefined}
-                >
-                  {tag.label}
-                </a>
-              ))
-            }
+      <details class="pub-more" data-pub-more>
+        <summary class:list={['pub-more__trigger', { 'is-active': moreActive }]}>
+          <span>More</span>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </summary>
+
+        <div class="pub-more__menu">
+          <div class="pub-more__group">
+            <p class="pub-more__heading">More topics &amp; series</p>
+            <a
+              href="/blog/category/ml-systems/"
+              aria-current={active === 'ml-systems' ? 'page' : undefined}
+            >
+              ML Systems
+            </a>
+            <a
+              href="/blog/category/project-stories/"
+              aria-current={active === 'project-stories' ? 'page' : undefined}
+            >
+              Project Stories
+            </a>
+            <a href="/blog/tcp-field-notes-01-two-clocks/">TCP Field Notes</a>
+          </div>
+
+          <div class="pub-more__group">
+            <p class="pub-more__heading">Popular tags</p>
+            <div class="pub-more__tags">
+              {
+                popularTags.map((tag) => (
+                  <a
+                    class="pub-more__tag"
+                    href={tag.href}
+                    aria-current={activeTag === tag.label ? 'page' : undefined}
+                  >
+                    {tag.label}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="pub-more__foot">
+            <a href="/rss.xml">RSS Feed</a>
           </div>
         </div>
+      </details>
+    </nav>
 
-        <div class="pub-more__foot">
-          <a href="/rss.xml">RSS Feed</a>
-        </div>
-      </div>
-    </details>
-  </nav>
+    <div class="pub-bar__utils">
+      <button
+        type="button"
+        class="pub-search"
+        data-pub-search
+        aria-label="Search writing and portfolio"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <span>Search</span>
+        <kbd class="pub-search__kbd">Ctrl K</kbd>
+      </button>
 
-  <div class="pub-bar__utils">
-    <button
-      type="button"
-      class="pub-search"
-      data-pub-search
-      aria-label="Search writing and portfolio"
-    >
-      <svg
-        width="15"
-        height="15"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+      <button
+        type="button"
+        class="pub-theme"
+        data-pub-theme-toggle
+        aria-label="Switch to light mode"
+        title="Switch to light theme"
       >
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="m20 20-3.5-3.5"></path>
-      </svg>
-      <span>Search</span>
-      <kbd class="pub-search__kbd">Ctrl K</kbd>
-    </button>
+        <svg
+          class="pub-sun"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path
+            d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M4.9 19.1l2.1-2.1m10-10 2.1-2.1"
+          ></path>
+        </svg>
+        <svg
+          class="pub-moon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"></path>
+        </svg>
+      </button>
 
-    <button
-      type="button"
-      class="pub-theme"
-      data-pub-theme-toggle
-      aria-label="Switch to light mode"
-      title="Switch to light theme"
-    >
-      <svg
-        class="pub-sun"
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="4"></circle>
-        <path
-          d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M4.9 19.1l2.1-2.1m10-10 2.1-2.1"
-        ></path>
-      </svg>
-      <svg
-        class="pub-moon"
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        aria-hidden="true"
-      >
-        <path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"></path>
-      </svg>
-    </button>
-
-    <a class="pub-cta" href="/blog/rv32i/">
-      <svg
-        width="15"
-        height="15"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M12 20h9"></path>
-        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
-      </svg>
-      <span>Start Course</span>
-    </a>
+      <a class="pub-cta" href="/blog/rv32i/">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+        </svg>
+        <span>Start Course</span>
+      </a>
+    </div>
   </div>
-</div>
+</header>
 
 <script is:inline>
   (() => {
+    const header = document.querySelector('[data-writing-header]');
+    if (header) {
+      const updateHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 12);
+      updateHeader();
+      window.addEventListener('scroll', updateHeader, { passive: true });
+    }
     const menus = document.querySelectorAll('[data-pub-more]');
     if (!menus.length) return;
     document.addEventListener('click', (event) => {
@@ -267,16 +288,33 @@ const moreActive = active === 'ml-systems' || active === 'project-stories' || ac
 </script>
 
 <style>
+  .pub-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-canvas);
+    transition:
+      background-color var(--transition-fast),
+      box-shadow var(--transition-fast),
+      backdrop-filter var(--transition-fast);
+  }
+
+  .pub-header.is-scrolled {
+    background: color-mix(in srgb, var(--color-canvas) 92%, transparent);
+    box-shadow: var(--shadow-1);
+    backdrop-filter: blur(0.8rem);
+  }
+
   .pub-bar {
     position: relative;
-    z-index: 12;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
     flex-wrap: nowrap;
-    padding-block: var(--space-2) var(--space-3);
-    border-bottom: 1px solid var(--color-border);
+    min-height: var(--site-header-height);
+    padding-block: var(--space-2);
   }
 
   .pub-bar__brand {
@@ -287,22 +325,35 @@ const moreActive = active === 'ml-systems' || active === 'project-stories' || ac
     min-width: 0;
   }
 
-  .pub-bar__home {
-    display: grid;
-    place-items: center;
-    width: 2.35rem;
-    height: 2.35rem;
-    border-radius: var(--radius-sm);
+  .pub-return {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.35rem;
+    padding: 0.35rem 0.85rem 0.35rem 0.65rem;
     border: 1px solid var(--color-border-strong);
-    background: var(--color-surface);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-surface) 90%, var(--color-canvas));
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
     transition:
       border-color var(--transition-fast),
-      transform var(--transition-fast);
+      background-color var(--transition-fast),
+      color var(--transition-fast);
   }
 
-  .pub-bar__home:hover {
+  .pub-return svg {
+    flex: 0 0 auto;
+    transition: transform var(--transition-fast);
+  }
+
+  .pub-return:hover {
     border-color: var(--color-accent);
-    transform: translateY(-1px);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
   }
 
   .pub-bar__slash {
@@ -622,13 +673,19 @@ const moreActive = active === 'ml-systems' || active === 'project-stories' || ac
     display: none;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .pub-return:hover svg {
+      transform: translateX(-2px);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .pub-emblem__pulse {
       animation: none;
     }
   }
 
-  @media (max-width: 59.99rem) {
+  @media (max-width: 63.99rem) {
     .pub-bar {
       flex-wrap: wrap;
       gap: var(--space-2);
@@ -644,6 +701,18 @@ const moreActive = active === 'ml-systems' || active === 'project-stories' || ac
   @media (max-width: 35.99rem) {
     .pub-bar__brand {
       gap: 0.4rem;
+    }
+
+    .pub-return {
+      width: 2.25rem;
+      height: 2.25rem;
+      min-height: 2.25rem;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .pub-return__label {
+      display: none;
     }
 
     .pub-bar__nav {

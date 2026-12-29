@@ -29,9 +29,8 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((first, 
   title="Writing | Abdelrahman Gomaa Hassaan"
   description="Practical writing about ML systems, infrastructure, and systems programming."
 >
+  <WritingHeader slot="header" active="all" />
   <section class="blog page-shell">
-    <WritingHeader active="all" />
-
     <header class="pub-intro">
       <div class="pub-intro__copy">
         <p class="eyebrow">Engineering publication · {posts.length} articles</p>

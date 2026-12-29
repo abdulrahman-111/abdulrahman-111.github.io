@@ -76,8 +76,14 @@ test('floating writing header exposes topics, More menu, search, and theme toggl
   page,
 }) => {
   await page.goto('/blog/');
+  await expect(page.locator('.site-header')).toHaveCount(0);
   const header = page.locator('[data-writing-header]');
   await expect(header).toBeVisible();
+  expect(await header.evaluate((node) => getComputedStyle(node).position)).toBe('sticky');
+
+  const returnLink = header.getByRole('link', { name: 'Return to portfolio' });
+  await expect(returnLink).toBeVisible();
+  await expect(returnLink).toHaveAttribute('href', '/');
 
   const topics = header.getByRole('navigation', { name: 'Writing topics' });
   await expect(topics.getByRole('link', { name: 'All' })).toHaveAttribute('aria-current', 'page');
@@ -110,4 +116,10 @@ test('floating writing header exposes topics, More menu, search, and theme toggl
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await themeToggle.click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light');
+
+  await page.evaluate(() => scrollTo(0, 300));
+  await expect(header).toHaveClass(/is-scrolled/);
+
+  await returnLink.click();
+  await expect(page).toHaveURL('/');
 });

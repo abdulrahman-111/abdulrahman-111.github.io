@@ -50,8 +50,8 @@ const activeCategory =
   title={`${categoryLabel} articles | Abdelrahman Gomaa Hassaan`}
   description={`Articles in the ${categoryLabel} category.`}
 >
+  <WritingHeader slot="header" active={activeCategory} />
   <section class="filtered page-shell">
-    <WritingHeader active={activeCategory} />
     <a class="filtered__back" href="/blog/">← All articles</a>
     <SectionHeader
       eyebrow="Category filter"

@@ -94,7 +94,9 @@ const jsonLd = structuredData
   </head>
   <body id="top">
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <SiteHeader />
+    <slot name="header">
+      <SiteHeader />
+    </slot>
     {
       !focusMode && (
         <>

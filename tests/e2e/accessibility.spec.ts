@@ -107,11 +107,11 @@ test('mobile navigation remains usable when header controller initialization fai
 });
 
 test('header is sticky, marks the current route, and gains a scrolled state', async ({ page }) => {
-  await page.goto('/blog/');
+  await page.goto('/projects/');
   const header = page.locator('.site-header');
   expect(await header.evaluate((node) => getComputedStyle(node).position)).toBe('sticky');
   const navigation = page.getByRole('navigation', { name: 'Primary navigation' });
-  await expect(navigation.getByRole('link', { name: 'Writing', exact: true })).toHaveAttribute(
+  await expect(navigation.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
