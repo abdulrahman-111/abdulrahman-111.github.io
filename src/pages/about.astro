@@ -1,30 +1,164 @@
 ---
 import ContactCta from '../components/ContactCta.astro';
+import ExperienceTimeline from '../components/ExperienceTimeline.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import { siteConfig } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const vcard = `BEGIN:VCARD\r\nVERSION:3.0\r\nN:Hassaan;Abdelrahman;Gomaa;;\r\nFN:${siteConfig.name}\r\nEMAIL:${siteConfig.email}\r\nURL:${siteConfig.url}\r\nADR:;;;Cairo;;;Egypt\r\nEND:VCARD\r\n`;
+const vcardHref = `data:text/vcard;charset=utf-8,${encodeURIComponent(vcard)}`;
 ---
 
 <BaseLayout
   title={`About | ${siteConfig.name}`}
-  description="The background, experience, education, and engineering interests behind Abdelrahman’s ML systems and DevOps work."
+  description="Overview, focus areas, experience, journey, skills, and recruiter summary for Abdelrahman Gomaa Hassaan."
 >
-  <section class="about page-shell">
-    <SectionHeader
-      eyebrow="Profile · Cairo"
-      title="Abdelrahman Gomaa Hassaan"
-      description="I grew up in a village in Assiut and earned a full scholarship to study computer engineering at Egypt University of Informatics. I teach programming, build Linux tools and work on deployment pipelines."
-    />
-
-    <nav class="section-nav" aria-label="About sections">
-      <a href="#journey">My journey</a><a href="#experience">Experience</a><a href="#skills"
-        >Skills</a
-      ><a href="#profiles">Contact</a>
+  <div class="about page-shell">
+    <nav class="local-nav" aria-label="About sections">
+      <a href="#overview" aria-current="location">Overview</a>
+      <a href="#focus">Focus</a>
+      <a href="#experience">Experience</a>
+      <a href="#journey">Journey</a>
+      <a href="#skills">Skills</a>
+      <a href="#profiles">Contact</a>
     </nav>
+
+    <section id="overview" class="intro" aria-labelledby="about-title">
+      <div>
+        <p class="eyebrow">Profile &amp; recruiter overview · {siteConfig.location}</p>
+        <h1 id="about-title">{siteConfig.name}</h1>
+        <p class="intro__role">{siteConfig.role}</p>
+        <p class="intro__summary">
+          I automated deployments at Azouz Tech Group, build Linux tools in C, and teach programming
+          at Egypt University of Informatics. My team won first place at SolveThe17 2.0 with{' '}
+          <a href="/projects/cityfix/">CityFix</a>.
+        </p>
+        <div class="actions">
+          <a class="button-link button-link--primary" href={siteConfig.resumes[0]!.href}>
+            Complete CV <span aria-hidden="true">→</span>
+          </a>
+          <a class="button-link button-link--secondary" href={`mailto:${siteConfig.email}`}>
+            Email me
+          </a>
+          <button
+            type="button"
+            id="copy-email"
+            class="action-link"
+            data-email={siteConfig.email}
+            hidden
+          >
+            Copy email
+          </button>
+          <a class="action-link" href={vcardHref} download="abdulrahman-gomaa-hassan.vcf">
+            Download vCard
+          </a>
+        </div>
+        <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <aside class="snapshot card" aria-label="At a glance">
+        <p class="eyebrow">At a glance</p>
+        <p>
+          <a href="/certifications/#aws-certified-cloud-practitioner">
+            <strong>AWS Certified Cloud Practitioner</strong>
+          </a>
+          <br />CLF-C02 · Valid through May 2029
+        </p>
+        <p><strong>DevOps Engineer</strong><br />Azouz Tech Group · Sep–Nov 2026</p>
+        <p><strong>Research Assistant</strong><br />Nile University · CIS · Jul–Sep 2026</p>
+        <p>
+          <strong>Computer Engineering</strong>
+          <br />Egypt University of Informatics · 3.98/4.00 CGPA · Ranked 2nd · Expected 2028
+        </p>
+      </aside>
+    </section>
+
+    <section id="focus" class="focus-section" aria-label="Specializations">
+      <div class="focus-grid">
+        <article id="devops" class="focus-card card">
+          <p class="card-number">01 / PLATFORM</p>
+          <h2>DevOps &amp; Cloud</h2>
+          <p>
+            Infrastructure, containerization, CI/CD and GitOps, from work at Azouz Tech Group to
+            DEPI training.
+          </p>
+          <p class="skills">Docker · Kubernetes · Terraform · Jenkins · Argo CD</p>
+          <div class="evidence">
+            <span>Featured evidence</span>
+            <a href="/projects/end-to-end-devops-pipeline/">End-to-End DevOps Pipeline →</a>
+            <p>Collaborative AWS, Kubernetes and GitOps delivery system.</p>
+          </div>
+          <a class="resume-link" href={siteConfig.resumes[2]!.href}>
+            DevOps &amp; Cloud résumé (PDF) →
+          </a>
+        </article>
+
+        <article id="ai" class="focus-card card">
+          <p class="card-number">02 / INTELLIGENCE</p>
+          <h2>ML &amp; AI</h2>
+          <p>
+            Research and applied machine learning across NLP and computer vision, including an NTI
+            NLP capstone.
+          </p>
+          <p class="skills">Python · PyTorch · TensorFlow · NLP · OpenCV</p>
+          <div class="evidence">
+            <span>Featured evidence</span>
+            <a href="/projects/customer-complaint-analyzer/">Customer Complaint Analyzer →</a>
+            <p>Collaborative NLP workflow for classification, topics and response drafts.</p>
+            <a href="/projects/smart-attendance-system/">Smart Attendance System →</a>
+            <p>Emotion-recognition and database work in a collaborative vision system.</p>
+          </div>
+          <a class="resume-link" href={siteConfig.resumes[1]!.href}>ML/AI résumé (PDF) →</a>
+        </article>
+
+        <article id="systems" class="focus-card card">
+          <p class="card-number">03 / FOUNDATIONS</p>
+          <h2>Systems</h2>
+          <p>
+            Low-level programming and computer architecture, from Linux utilities to CPU
+            implementations.
+          </p>
+          <p class="skills">C · Linux · RISC-V · Verilog · Shell</p>
+          <div class="evidence">
+            <span>Featured evidence</span>
+            <a href="/projects/road-to-my-own-shell/">Road to My Own Shell →</a>
+            <p>A solo C/Linux progression from utilities to a shell.</p>
+            <a href="/projects/rv32i-minios/">C7 computer and MiniOS →</a>
+            <p>Preemptive kernel on a simulated SoC and QEMU.</p>
+            <a href="/projects/rv32i-cpu/">RV32I CPU →</a>
+            <p>Logisim, Verilog and riscVisualizer.</p>
+          </div>
+          <a class="resume-link" href={siteConfig.resumes[0]!.href}>Complete CV (PDF) →</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="experience" aria-labelledby="experience-title">
+      <SectionHeader
+        level="h2"
+        id="experience-title"
+        eyebrow="Professional & research"
+        title="Experience"
+        description="Infrastructure at Azouz Tech Group, research at Nile University, teaching at EUI, and structured training programs."
+      />
+      <ExperienceTimeline />
+      <nav class="cluster resume-links" aria-label="Focused résumés">
+        <a class="chip" href={siteConfig.resumes[0]!.href}>Complete CV (PDF)</a>
+        <a class="chip" href={siteConfig.resumes[2]!.href}>DevOps résumé (PDF)</a>
+        <a class="chip" href={siteConfig.resumes[1]!.href}>ML/AI résumé (PDF)</a>
+      </nav>
+    </section>
+
     <section id="journey" aria-labelledby="journey-title">
-      <h2 id="journey-title">My journey</h2>
-      <ol>
+      <SectionHeader
+        level="h2"
+        id="journey-title"
+        eyebrow="Background"
+        title="My journey"
+        description="I grew up in a village in Assiut and earned a full scholarship to study computer engineering at Egypt University of Informatics."
+      />
+      <ol class="journey-list">
         <li id="education">
           <span>2023</span>
           <div>
@@ -45,13 +179,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </div>
         </li>
         <li>
-          <span>2025</span><div>
+          <span>2025</span>
+          <div>
             <h3>Signals and systems at Purdue University</h3>
             <p>{siteConfig.education[1]!.period} · {siteConfig.education[1]!.detail}</p>
           </div>
         </li>
         <li id="leadership">
-          <span>2025–present</span><div>
+          <span>2025–present</span>
+          <div>
             <h3>IEEE Computer Society at EUI</h3>
             <p>
               As secretary from October 2025 to September 2026, I kept meeting records, coordinated
@@ -62,19 +198,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </div>
         </li>
         <li>
-          <span>2025–2026</span><div>
+          <span>2025–2026</span>
+          <div>
             <h3>Building Warsha Hub</h3>
             <p>
               I designed the database, implemented username search with a trie and worked on
               nearest-neighbor recommendations.
             </p>
-            <a href="/blog/warsha-search-and-recommendations/"
-              >How Warsha Hub ranks recommendations →</a
-            >
+            <a href="/blog/warsha-search-and-recommendations/">
+              How Warsha Hub ranks recommendations →
+            </a>
           </div>
         </li>
         <li>
-          <span>May 2026</span><div>
+          <span>May 2026</span>
+          <div>
             <h3>AWS Certified Cloud Practitioner</h3>
             <p>
               After working with EC2, IAM and VPC in the NTI cloud program, I passed the CLF-C02
@@ -86,23 +224,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         {
           siteConfig.awards.map((award) => (
             <li id="awards">
-              <>
-                <span>{award.year}</span>
-                <div>
-                  <>
-                    <h3>
-                      {award.title} · {award.event}
-                    </h3>
-                    <p>{award.detail}</p>
-                  </>
-                  <a href={award.href}>Explore CityFix →</a>
-                </div>
-              </>
+              <span>{award.year}</span>
+              <div>
+                <h3>
+                  {award.title} · {award.event}
+                </h3>
+                <p>{award.detail}</p>
+                <a href={award.href}>Explore CityFix →</a>
+              </div>
             </li>
           ))
         }
         <li>
-          <span>Now</span><div>
+          <span>Now</span>
+          <div>
             <h3>From CPU to MiniOS</h3>
             <p>
               I built the five-stage RV32I pipeline in Logisim and Verilog. Our C7 team brought up
@@ -114,176 +249,529 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </li>
       </ol>
     </section>
-    <section id="experience" aria-labelledby="experience-title">
-      <h2 id="experience-title">Experience</h2>
-      {
-        siteConfig.experience.map((role, index) => (
-          <details>
-            <summary>
-              <strong>{role.role}</strong> · {role.organization}
-            </summary>
-            <>
-              <p>{role.period}</p>
-              <p>{role.summary}</p>
-              <a href={'/experience/#role-' + (index + 1)}>View appointment →</a>
-            </>
-          </details>
-        ))
-      }
-    </section>
+
     <section id="skills" aria-labelledby="skills-title" data-reveal>
-      <p class="eyebrow">Technical skills</p>
-      <h2 id="skills-title">Skills</h2>
+      <SectionHeader level="h2" id="skills-title" eyebrow="Technical skills" title="Skills" />
       <div class="skill-grid">
         {
           siteConfig.skillGroups.map((group) => (
-            <article class="panel">
-              <>
-                <h3>{group.label}</h3>
-                <p>{group.skills.join(' · ')}</p>
-              </>
+            <article class="card">
+              <h3>{group.label}</h3>
+              <p>{group.skills.join(' · ')}</p>
             </article>
           ))
         }
       </div>
+
+      <article id="language" class="card language-card" aria-labelledby="languages-title">
+        <p class="eyebrow">Languages</p>
+        <h3 id="languages-title">English proficiency</h3>
+        <p>Duolingo English Test: 115/160 · CEFR B2 · Taken 6 May 2025.</p>
+        <a href="/certifications/#language">View English test credential →</a>
+      </article>
     </section>
 
-    <section class="panel" aria-labelledby="languages-title" data-reveal>
-      <p class="eyebrow">Languages</p>
-      <h2 id="languages-title">English proficiency</h2>
-      <p>Duolingo English Test: 115/160 · CEFR B2 · Taken 6 May 2025.</p>
-      <a href="/certifications/#language">View English test credential</a>
-    </section>
-
-    <section
-      id="profiles"
-      class="about__profiles panel"
-      aria-labelledby="profiles-title"
-      data-reveal
-    >
-      <p class="eyebrow">Public channels</p>
-      <h2 id="profiles-title">Profiles and contact</h2>
-      <p>Explore my public work and writing, or contact me directly by email.</p>
-      <SocialLinks ariaLabel="About profile links" />
-      <a href="https://orcid.org/0009-0000-0790-9506">ORCID: 0009-0000-0790-9506</a>
+    <section id="profiles" aria-labelledby="profiles-title" data-reveal>
+      <div class="card about__profiles">
+        <p class="eyebrow">Public channels</p>
+        <h2 id="profiles-title">Profiles and contact</h2>
+        <p>Explore my public work and writing, or contact me directly by email.</p>
+        <SocialLinks ariaLabel="About profile links" />
+        <a href="https://orcid.org/0009-0000-0790-9506">ORCID: 0009-0000-0790-9506</a>
+      </div>
     </section>
 
     <ContactCta />
-  </section>
+  </div>
 </BaseLayout>
+
+<script>
+  const copyButton = document.querySelector<HTMLButtonElement>('#copy-email');
+  const status = document.querySelector<HTMLElement>('#copy-status');
+  if (copyButton && status) {
+    copyButton.hidden = false;
+    copyButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copyButton.dataset.email ?? '');
+        status.textContent = 'Email copied.';
+      } catch {
+        status.textContent = 'Could not copy email. Please select the address above.';
+      }
+    });
+  }
+
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.local-nav a'));
+  const targets = navLinks
+    .map((link) => {
+      const id = link.getAttribute('href')?.slice(1);
+      return id ? { link, section: document.getElementById(id) } : null;
+    })
+    .filter((entry): entry is { link: HTMLAnchorElement; section: HTMLElement } =>
+      Boolean(entry?.section),
+    );
+
+  if (targets.length && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (!visible) return;
+        for (const { link, section } of targets) {
+          if (section === visible.target) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      },
+      { rootMargin: '-20% 0px -65% 0px', threshold: 0 },
+    );
+    for (const { section } of targets) observer.observe(section);
+  }
+</script>
 
 <style>
   .about {
-    max-width: 58rem;
-    padding-block: var(--space-6);
+    display: grid;
+    gap: var(--section-gap);
+    padding-block: var(--space-4) var(--space-6);
   }
-  .section-nav {
-    margin-top: 1.2rem;
+
+  .about :is(section, article, aside, div, nav) {
+    min-width: 0;
   }
-  .about section {
-    margin-top: 3rem;
-  }
+
   .about [id] {
-    scroll-margin-top: 6rem;
+    scroll-margin-top: calc(var(--site-header-height) + 4rem);
   }
-  h2 {
-    font-size: clamp(1.8rem, 4vw, 2.5rem);
-    letter-spacing: -0.04em;
-    margin: 0 0 1rem;
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr);
+    gap: var(--space-5);
+    align-items: start;
   }
-  h3 {
+
+  .intro h1 {
+    margin: var(--space-1) 0 var(--space-2);
+    font-size: var(--text-4xl);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+  }
+
+  .intro__role {
+    margin: 0 0 var(--space-2);
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+    font-weight: 600;
+  }
+
+  .intro__summary {
+    max-width: 40rem;
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+  }
+
+  .action-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: 600 var(--text-sm) var(--font-sans);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .copy-status {
+    min-height: 1.4em;
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .snapshot {
+    border-left: 3px solid var(--color-accent);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .snapshot p {
     margin: 0;
-    font-size: 1.25rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.5;
   }
-  ol {
+
+  .snapshot strong {
+    color: var(--color-text-strong);
+  }
+
+  .focus-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .focus-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .focus-card:target {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .card-number,
+  .evidence span {
+    margin: 0;
+    font: 600 var(--text-xs) var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .card-number {
+    color: var(--color-accent);
+  }
+
+  .focus-card h2 {
+    margin: 0;
+    font-size: var(--text-xl);
+  }
+
+  .focus-card > p:not(.card-number) {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .focus-card > p.skills {
+    color: var(--color-text-strong);
+    font-weight: 600;
+  }
+
+  .evidence {
+    display: grid;
+    gap: 0.3rem;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .evidence span {
+    color: var(--color-text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .evidence a {
+    font-weight: 700;
+    font-size: var(--text-sm);
+  }
+
+  .evidence p {
+    margin: 0 0 0.45rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .resume-link {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    font-weight: 700;
+    font-size: var(--text-sm);
+  }
+
+  #experience,
+  #journey,
+  #skills {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .resume-links {
+    margin-top: var(--space-1);
+  }
+
+  .journey-list {
     list-style: none;
     padding: 0;
+    margin: 0;
   }
-  li {
+
+  .journey-list li {
     display: grid;
-    grid-template-columns: 10rem 1fr;
-    gap: 1.2rem;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: var(--space-3);
   }
-  li span {
-    font: 600 0.92rem var(--font-mono);
+
+  .journey-list li > span {
+    font: 600 var(--text-sm) var(--font-mono);
     color: var(--color-accent);
     padding-top: 0.2rem;
   }
-  li div {
+
+  .journey-list li > div {
     position: relative;
     border-left: 1px solid var(--color-border-strong);
-    padding: 0 0 1.8rem 1.8rem;
+    padding: 0 0 var(--space-4) var(--space-4);
   }
-  li div:before {
+
+  .journey-list li > div::before {
     content: '';
     position: absolute;
     left: -0.36rem;
-    top: 0.4rem;
+    top: 0.42rem;
     width: 0.65rem;
     height: 0.65rem;
     background: var(--color-accent);
     border-radius: 50%;
   }
-  li:last-child div {
+
+  .journey-list li:last-child > div {
     border-color: transparent;
     padding-bottom: 0;
   }
-  li p,
-  details p,
-  .panel p {
+
+  .journey-list h3 {
+    margin: 0;
+    font-size: var(--text-xl);
+  }
+
+  .journey-list p {
     color: var(--color-text-muted);
     margin: 0.45rem 0;
   }
-  li a,
-  details a {
+
+  .journey-list a {
     display: inline-block;
-    margin: 0.4rem 1rem 0 0;
+    margin: 0.3rem 1rem 0 0;
+    font-size: var(--text-sm);
   }
-  details {
-    padding: 1rem 0;
-    border-top: 1px solid var(--color-border);
-  }
-  summary {
-    cursor: pointer;
-  }
-  summary:hover {
-    color: var(--color-accent);
-  }
+
   .skill-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
-    gap: 0.8rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-3);
   }
-  .panel {
-    background: var(--color-surface);
-    border-radius: 1rem;
-    padding: 1.3rem;
+
+  .skill-grid h3,
+  .language-card h3 {
+    margin: 0 0 0.4rem;
+    font-size: var(--text-lg);
   }
+
+  .skill-grid p,
+  .language-card p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .language-card {
+    display: grid;
+    gap: 0.35rem;
+  }
+
   .about__profiles {
     display: grid;
-    gap: 0.6rem;
+    gap: var(--space-2);
   }
+
+  .about__profiles h2 {
+    margin: 0;
+    font-size: var(--text-2xl);
+  }
+
+  .about__profiles p {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 56rem) {
+    .intro,
+    .focus-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
   @media (max-width: 42rem) {
-    .section-nav {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-    .section-nav a {
-      justify-content: center;
-    }
-    li {
+    .journey-list li {
       display: block;
       position: relative;
-      padding-left: 1rem;
-      border-left: 1px solid var(--color-border);
+      padding-left: var(--space-3);
+      border-left: 1px solid var(--color-border-strong);
     }
-    li div {
+
+    .journey-list li > div {
       border: 0;
-      padding: 0 0 1.6rem;
+      padding: 0 0 var(--space-4);
       position: static;
     }
-    li div:before {
-      top: 0.6rem;
+
+    .journey-list li > div::before {
+      top: 0.55rem;
+    }
+  }
+
+  @media print {
+    :global(header.site-header),
+    :global(footer.site-footer),
+    :global(.side-rail),
+    :global(.skip-link),
+    :global(.utilities),
+    .local-nav,
+    .actions,
+    .copy-status,
+    .resume-links,
+    .resume-link,
+    #journey,
+    #skills,
+    #profiles,
+    :global(.contact-cta) {
+      display: none !important;
+    }
+
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+
+    :global(body) {
+      background: white !important;
+      color: black !important;
+      font-size: 8pt !important;
+      line-height: 1.3 !important;
+    }
+
+    :global(main) {
+      padding: 0 !important;
+    }
+
+    .about {
+      display: grid;
+      gap: 0.55rem;
+      max-width: none;
+      width: 100%;
+      padding: 0;
+      color: black;
+    }
+
+    .intro {
+      grid-template-columns: 1.9fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .intro h1 {
+      font-size: 18pt;
+      margin: 0.1rem 0;
+      color: black !important;
+    }
+
+    .intro__role {
+      font-size: 10pt;
+      margin-bottom: 0.15rem;
+      color: black !important;
+    }
+
+    .intro__summary {
+      font-size: 8pt;
+      margin-bottom: 0;
+      color: black !important;
+    }
+
+    .snapshot,
+    .focus-card {
+      background: white !important;
+      border: 1px solid gray !important;
+      border-radius: 4px !important;
+      padding: 0.4rem 0.5rem !important;
+      gap: 0.2rem !important;
+    }
+
+    .snapshot p,
+    .focus-card p,
+    .focus-card span,
+    .eyebrow,
+    .card-number {
+      color: black !important;
+      font-size: 7pt !important;
+      line-height: 1.25 !important;
+    }
+
+    .focus-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+
+    .focus-card h2 {
+      font-size: 9.5pt;
+    }
+
+    .evidence {
+      gap: 0.1rem;
+      padding-top: 0.2rem;
+      border-top-color: gray;
+    }
+
+    .evidence a {
+      font-size: 7.2pt;
+    }
+
+    .evidence p {
+      margin-bottom: 0.15rem;
+    }
+
+    #experience {
+      gap: 0.25rem;
+    }
+
+    #experience :global(.section-header h2) {
+      font-size: 11pt;
+      margin: 0;
+      color: black !important;
+    }
+
+    #experience :global(.section-header__description) {
+      display: none;
+    }
+
+    #experience :global(.timeline) {
+      border-top-color: gray;
+    }
+
+    #experience :global(.timeline__item) {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      gap: 0.5rem;
+      padding: 0.22rem 0;
+      border-bottom-color: lightgray;
+    }
+
+    #experience :global(.timeline__date),
+    #experience :global(.timeline__date span),
+    #experience :global(.timeline__org),
+    #experience :global(.timeline__content p),
+    #experience :global(.timeline__content h3) {
+      color: black !important;
+      font-size: 7pt !important;
+      line-height: 1.25 !important;
+      margin: 0 !important;
+    }
+
+    #experience :global(.timeline__content h3) {
+      font-size: 7.6pt !important;
+    }
+
+    a {
+      color: black !important;
+      text-decoration: none;
     }
   }
 </style>

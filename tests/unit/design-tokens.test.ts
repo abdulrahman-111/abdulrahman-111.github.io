@@ -26,7 +26,12 @@ const requiredTokens = [
 const lightThemeTokens = ['--color-award', '--color-media-bg', '--color-diagram-bg'];
 
 // Widened task-by-task until Task 10 checks all src/pages/** and src/components/**.
-const hexCheckFiles = ['src/components/SectionHeader.astro', 'src/styles/components.css'];
+const hexCheckFiles = [
+  'src/components/SectionHeader.astro',
+  'src/components/RedirectPage.astro',
+  'src/pages/about.astro',
+  'src/styles/components.css',
+];
 
 describe('identity design tokens', () => {
   it('defines every identity token in dark and light themes', () => {

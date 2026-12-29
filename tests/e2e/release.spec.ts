@@ -9,7 +9,7 @@ for (const theme of ['dark', 'light']) {
     test.setTimeout(90000);
     await page.addInitScript((t) => localStorage.setItem('portfolio-theme', t), theme);
     for (const route of [
-      '/recruiters/',
+      '/about/',
       '/journey/',
       '/assessment/',
       '/playground/cluster/',

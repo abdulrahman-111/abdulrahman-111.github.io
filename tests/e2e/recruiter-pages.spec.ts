@@ -84,3 +84,60 @@ test('RSS, robots, and 404 assets are available', async ({ request }) => {
   expect(missing.status()).toBe(404);
   expect(await missing.text()).toContain('Page not found.');
 });
+
+test('about combines overview, focus, experience, journey, skills and contact', async ({
+  page,
+}) => {
+  await page.goto('/about/');
+  await expect(page.locator('main h1')).toHaveCount(1);
+  const headings = await page
+    .locator('main h1, main h2')
+    .evaluateAll((els) => els.map((el) => el.textContent?.trim()));
+  const expected = [
+    'Abdelrahman Gomaa Hassaan',
+    'DevOps & Cloud',
+    'ML & AI',
+    'Systems',
+    'Experience',
+    'My journey',
+    'Skills',
+    'Profiles and contact',
+  ];
+  let lastIndex = -1;
+  for (const heading of expected) {
+    const idx = headings.indexOf(heading);
+    expect(idx, `missing heading "${heading}" in ${JSON.stringify(headings)}`).toBeGreaterThan(
+      lastIndex,
+    );
+    lastIndex = idx;
+  }
+});
+
+test('recruiters and experience redirect to about keeping the hash', async ({ page }) => {
+  await page.goto('/recruiters/');
+  await page.waitForURL('**/about/');
+  await page.goto('/recruiters/#ai');
+  await page.waitForURL('**/about/#ai');
+  await page.goto('/experience/');
+  await page.waitForURL('**/about/#experience');
+  await page.goto('/experience/#role-2');
+  await page.waitForURL('**/about/#role-2');
+});
+
+test('about prints a one-page recruiter summary', async ({ page }) => {
+  await page.goto('/about/');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#journey')).toBeHidden();
+  await expect(page.locator('#skills')).toBeHidden();
+  await expect(page.locator('.local-nav')).toBeHidden();
+  const pdf = await page.pdf({ format: 'A4' });
+  const pages = pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) ?? [];
+  expect(pages.length).toBe(1);
+});
+
+test('copy email reports success', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/about/');
+  await page.getByRole('button', { name: 'Copy email' }).click();
+  await expect(page.locator('#copy-status')).toContainText('Email copied.');
+});

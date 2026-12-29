@@ -14,8 +14,8 @@ Abdelrahman Gomaa Hassaan’s portfolio and engineering blog, built with Astro, 
 - [Honors and certificates](https://abdulrahman-111.github.io/certifications/) covers my AWS certification, scholarship, academic honors, competition results and training records.
 - [Projects](https://abdulrahman-111.github.io/projects/) includes twelve case studies and six earlier engineering projects.
 
-- [Recruiter overview](https://abdulrahman-111.github.io/recruiters/) groups evidence and PDFs by role. Print the page for a one-page A4 summary.
-- [Journey](https://abdulrahman-111.github.io/journey/) traces my teaching, engineering work and IEEE responsibilities.
+- [Recruiter overview](https://abdulrahman-111.github.io/about/) groups evidence and PDFs by role. Print the page for a one-page A4 summary.
+- [Journey](https://abdulrahman-111.github.io/about/#journey) traces my teaching, engineering work and IEEE responsibilities.
 - [Kubernetes simulator](https://abdulrahman-111.github.io/playground/cluster/) shows how losing a worker affects throughput. [Nearest neighbors](https://abdulrahman-111.github.io/playground/models/) connects a classification rule to its errors on a synthetic dataset.
 - [Repository guide](docs/repository-guide.md) links project claims to public documentation and tests.
 
