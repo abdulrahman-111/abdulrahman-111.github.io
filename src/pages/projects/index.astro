@@ -12,6 +12,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 const projects = (await getCollection('projects')).sort(
   (first, second) => first.data.rank - second.data.rank,
 );
+const featuredProjects = projects.filter((project) => project.data.featured).slice(0, 3);
 ---
 
 <BaseLayout
@@ -19,31 +20,40 @@ const projects = (await getCollection('projects')).sort(
   description="Explore cloud delivery, bilingual web applications, applied machine learning, and systems programming projects."
 >
   <section class="projects page-shell">
-    <div>
-      <SectionHeader
-        eyebrow="Engineering portfolio"
-        title="Projects"
-        description="Browse by area or search for a tool, language, or framework."
-      />
-      <p class="collection">
-        <a href="#earlier">Earlier work ({earlierProjects.length}) ↓</a> ·
-        <a href="/architecture/portfolio.drawio" download
-          >Download all {projects.length} architecture diagrams (.drawio) ↓</a
-        >
-      </p>
-    </div>
+    <SectionHeader
+      eyebrow="Engineering portfolio"
+      title="Projects"
+      description="Browse by area or search for a tool, language, or framework."
+    />
+
     <ProjectDiscovery total={projects.length}>
       <nav id="all-projects" class="project-domains" aria-label="Project areas">
-        <a href="#all-projects" data-project-area>All areas <span>{projects.length}</span></a>
+        <a class="chip" href="#all-projects" data-project-area>
+          All areas <span>{projects.length}</span>
+        </a>
         {
           projectDomains.map((domain) => (
-            <a href={`#${slugify(domain)}`} data-project-area>
+            <a class="chip" href={`#${slugify(domain)}`} data-project-area>
               {domain}{' '}
               <span>{projects.filter((project) => project.data.domain === domain).length}</span>
             </a>
           ))
         }
       </nav>
+
+      {
+        featuredProjects.length > 0 && (
+          <section class="featured-row" data-featured-row aria-labelledby="featured-title">
+            <SectionHeader level="h2" id="featured-title" eyebrow="Highlights" title="Featured" />
+            <div class="projects__featured-grid">
+              {featuredProjects.map((project) => (
+                <ProjectCard project={project} headingLevel="h3" variant="featured" />
+              ))}
+            </div>
+          </section>
+        )
+      }
+
       <div id="project-results">
         {
           projectDomains.map((domain) => (
@@ -53,7 +63,7 @@ const projects = (await getCollection('projects')).sort(
               id={slugify(domain)}
               aria-labelledby={`${slugify(domain)}-title`}
             >
-              <h2 id={`${slugify(domain)}-title`}>{domain}</h2>
+              <SectionHeader level="h2" id={`${slugify(domain)}-title`} title={domain} />
               <div class="projects__grid">
                 {projects
                   .filter((project) => project.data.domain === domain)
@@ -85,7 +95,7 @@ const projects = (await getCollection('projects')).sort(
                         ...project.data.tags,
                       ].join(' ')}
                     >
-                      <ProjectCard project={project} headingLevel="h3" />
+                      <ProjectCard project={project} headingLevel="h3" variant="compact" />
                     </div>
                   ))}
               </div>
@@ -94,70 +104,48 @@ const projects = (await getCollection('projects')).sort(
         }
       </div>
     </ProjectDiscovery>
-    <section id="earlier" aria-labelledby="earlier-title">
-      <p class="eyebrow">2023–2025 · GitHub archive</p><h2 id="earlier-title">
-        Earlier engineering work
-      </h2>
-      {
-        earlierProjects.map((item) => (
-          <div class="archive-line" id={item.repo}>
-            <>
-              <>
-                <span>{item.year}</span>
-                <h3>
-                  <a href={'https://github.com/abdulrahman-111/' + item.repo}>{item.name} ↗</a>
-                </h3>
-                <p>{item.detail}</p>
-              </>
-            </>
-          </div>
-        ))
-      }
+
+    <section id="earlier" class="earlier" aria-labelledby="earlier-title">
+      <SectionHeader
+        level="h2"
+        id="earlier-title"
+        eyebrow="2023–2025 · GitHub archive"
+        title="Earlier engineering work"
+      />
+      <div class="earlier__list">
+        {
+          earlierProjects.map((item) => (
+            <div class="archive-line" id={item.repo}>
+              <span>{item.year}</span>
+              <h3>
+                <a href={'https://github.com/abdulrahman-111/' + item.repo}>{item.name} ↗</a>
+              </h3>
+              <p>{item.detail}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="diagrams-download">
+        <a href="/architecture/portfolio.drawio" download>
+          Download all {projects.length} architecture diagrams (.drawio) ↓
+        </a>
+      </p>
     </section>
+
     <ContactCta />
   </section>
 </BaseLayout>
 
 <style>
-  #earlier,
-  .archive-line {
-    scroll-margin-top: 6rem;
-  }
-  .archive-line {
-    display: grid;
-    grid-template-columns: 5rem 1fr 1.6fr;
-    gap: 1rem;
-    border-top: 1px solid var(--color-border);
-    padding-block: 1.5rem;
-  }
-  .archive-line span {
-    color: var(--color-accent);
-    font: 500 0.86rem/1.7 var(--font-mono);
-  }
-  .archive-line h3,
-  .archive-line p {
-    margin: 0;
-    line-height: 1.55;
-  }
-  .archive-line p {
-    color: var(--color-text-muted);
-  }
-  @media (max-width: 700px) {
-    .archive-line {
-      grid-template-columns: 1fr;
-      gap: 0.4rem;
-    }
-  }
-
-  .collection {
-    margin-block: 0.65rem 0;
-    font-size: 0.92rem;
-  }
   .projects {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
-    padding-block: var(--space-6);
+    gap: var(--section-gap);
+    padding-block: var(--space-5) var(--space-6);
+  }
+
+  .projects > * {
+    min-width: 0;
   }
 
   .project-domains {
@@ -165,63 +153,97 @@ const projects = (await getCollection('projects')).sort(
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: var(--space-1);
-    gap: var(--space-2);
+    gap: var(--space-1);
   }
-  .project-domains a {
-    flex: 0 0 auto;
-    padding: 0.65rem 1rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-pill);
-    text-decoration: none;
-  }
+
   .project-domains span {
-    margin-left: var(--space-1);
     color: var(--color-accent);
     font-family: var(--font-mono);
+    font-size: var(--text-xs);
   }
-  .projects > * {
-    min-width: 0;
+
+  .featured-row {
+    display: grid;
+    gap: var(--space-3);
   }
+
+  .projects__featured-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-3);
+  }
+
   #project-results {
     display: grid;
-    gap: var(--space-6);
+    gap: var(--space-5);
   }
-  .project-domains a[aria-current] {
-    border-color: var(--color-accent);
-    background: var(--color-accent-soft);
-    color: var(--color-accent);
-  }
+
   .project-group {
+    display: grid;
+    gap: var(--space-3);
     scroll-margin-top: calc(var(--site-header-height) + var(--space-5));
   }
-  .project-group > h2 {
-    margin: 0 0 var(--space-4);
-    font-size: clamp(1.6rem, 4vw, 2.2rem);
-  }
-  project-discovery[data-view='list'] .projects__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  @media (max-width: 40rem) {
-    .projects {
-      gap: var(--space-3);
-      padding-block: var(--space-3);
-    }
-    .projects :global(.section-header h1) {
-      font-size: 2rem;
-      margin-block: var(--space-1) var(--space-2);
-    }
-    .projects :global(.section-header > p:last-child) {
-      font-size: 0.9rem;
-      line-height: 1.4;
-    }
-    .project-group > h2 {
-      margin-bottom: var(--space-2);
-      font-size: 1.4rem;
-    }
-  }
+
   .projects__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
     gap: var(--space-3);
+  }
+
+  :global(project-discovery[data-view='list']) .projects__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .earlier {
+    display: grid;
+    gap: var(--space-3);
+    scroll-margin-top: calc(var(--site-header-height) + var(--space-4));
+  }
+
+  .archive-line {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--color-border);
+    padding-block: var(--space-3);
+    scroll-margin-top: calc(var(--site-header-height) + var(--space-4));
+  }
+
+  .archive-line span {
+    color: var(--color-accent);
+    font: 600 var(--text-sm) / 1.6 var(--font-mono);
+  }
+
+  .archive-line h3,
+  .archive-line p {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .archive-line h3 {
+    font-size: var(--text-base);
+  }
+
+  .archive-line p {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .diagrams-download {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  @media (max-width: 44rem) {
+    .projects {
+      gap: var(--space-4);
+      padding-block: var(--space-3);
+    }
+
+    .archive-line {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
   }
 </style>

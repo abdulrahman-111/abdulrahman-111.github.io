@@ -118,7 +118,7 @@ test('returning to a visible tab keeps offscreen status animation paused', async
 
 test('all twelve project thumbnails decode successfully', async ({ page }) => {
   await page.goto('/projects/');
-  const images = page.locator('.project-card__image img');
+  const images = page.locator('#project-results .project-card__image img');
   await expect(images).toHaveCount(12);
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('visitors can browse new projects by area and reach their source', async ({ page }) => {
   await page.goto('/projects/');
-  await expect(page.locator('.project-card')).toHaveCount(12);
+  await expect(page.locator('#project-results .project-card')).toHaveCount(12);
   await page
     .getByRole('navigation', { name: 'Project areas' })
     .getByRole('link', { name: /Web applications/ })

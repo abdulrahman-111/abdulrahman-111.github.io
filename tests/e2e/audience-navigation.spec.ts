@@ -42,6 +42,7 @@ test('project areas and all case studies remain available without JavaScript', a
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4321/projects/');
   await expect(page.locator('[data-project-item]:visible')).toHaveCount(12);
+  await expect(page.locator('[data-featured-row]')).toBeVisible();
   await expect(page.getByRole('searchbox')).toHaveCount(0);
   await page
     .getByRole('navigation', { name: 'Project areas' })
@@ -53,6 +54,31 @@ test('project areas and all case studies remain available without JavaScript', a
     .click();
   await expect(page.locator('.project-hero__meta')).toContainText('Completed');
   await context.close();
+});
+
+test('featured row shows featured projects and hides while filtering', async ({ page }) => {
+  await page.goto('/projects/');
+  const featured = page.locator('[data-featured-row]');
+  await expect(featured).toBeVisible();
+  const count = await featured.locator('.project-card').count();
+  expect(count).toBeGreaterThan(0);
+  expect(count).toBeLessThanOrEqual(3);
+  const search = page.getByRole('searchbox', { name: 'Find a project' });
+  await search.fill('Docker');
+  await expect(featured).toBeHidden();
+  await page.getByRole('button', { name: 'Reset filters' }).click();
+  await expect(featured).toBeVisible();
+});
+
+test('compact cards show at most three tags and ownership meta', async ({ page }) => {
+  await page.goto('/projects/');
+  const cards = page.locator('#project-results .project-card');
+  await expect(cards).toHaveCount(12);
+  for (const card of await cards.all()) {
+    expect(await card.locator('.tag-list li').count()).toBeLessThanOrEqual(3);
+    await expect(card.locator('.meta')).toContainText(/Solo|Collaborative/);
+    await expect(card.locator('.project-card__preview')).toHaveCount(0);
+  }
 });
 
 test('unpublished work is absent from navigation and search', async ({ page, request }) => {

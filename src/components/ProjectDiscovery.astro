@@ -85,6 +85,7 @@ const { total } = Astro.props;
       const groups = [...this.querySelectorAll<HTMLElement>('[data-project-group]')];
       const links = [...this.querySelectorAll<HTMLAnchorElement>('[data-project-area]')];
       const items = [...this.querySelectorAll<HTMLElement>('[data-project-item]')];
+      const featured = this.querySelector<HTMLElement>('[data-featured-row]');
       if (!form || !input || !count || !empty || !reset || !ownership || !availability || !sort)
         return;
       const normalize = (value: string) => value.toLocaleLowerCase('en-US').trim();
@@ -131,6 +132,14 @@ const { total } = Astro.props;
         }
         count.textContent = `${visible} ${visible === 1 ? 'project' : 'projects'}${area ? ` in ${groups.find((group) => group.id === area)?.dataset.projectGroup}` : ''}`;
         empty.hidden = visible > 0;
+        const isFiltered = Boolean(
+          input.value.trim() ||
+          area ||
+          ownership.value ||
+          availability.value ||
+          sort.value !== 'rank',
+        );
+        if (featured) featured.hidden = isFiltered;
         reset.disabled =
           !input.value &&
           !area &&

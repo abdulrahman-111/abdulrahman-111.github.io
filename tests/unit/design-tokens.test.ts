@@ -35,6 +35,9 @@ const hexCheckFiles = [
   'src/components/ContactCta.astro',
   'src/pages/about.astro',
   'src/pages/index.astro',
+  'src/components/ProjectCard.astro',
+  'src/components/ProjectDiscovery.astro',
+  'src/pages/projects/index.astro',
   'src/styles/components.css',
 ];
 

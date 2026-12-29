@@ -9,15 +9,28 @@
 
 .card--interactive {
   text-decoration: none;
+  box-shadow: 0 0.35rem 1.1rem rgb(2 12 27 / 14%);
   transition:
+    transform var(--transition-fast),
     border-color var(--transition-fast),
     background-color var(--transition-fast),
-    transform var(--transition-fast);
+    box-shadow var(--transition-fast);
 }
 
 .card--interactive:hover,
-.card--interactive:focus-visible {
+.card--interactive:focus-visible,
+.card--interactive:focus-within {
+  transform: translateY(-0.125rem);
   border-color: var(--color-accent);
+  box-shadow: var(--shadow-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card--interactive:hover,
+  .card--interactive:focus-visible,
+  .card--interactive:focus-within {
+    transform: none;
+  }
 }
 
 .card--band {
