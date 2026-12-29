@@ -185,14 +185,14 @@ test('all internal links found on the primary route families resolve', async ({
   }
 });
 
-test('Writing shows a course, four recommended reads and illustrated articles', async ({
+test('Writing shows two series entry cards and twenty-two illustrated articles', async ({
   page,
 }) => {
   await page.goto('/blog/');
-  await expect(page.locator('.features aside .thumb img')).toHaveCount(4);
+  await expect(page.locator('.features a.entry-card')).toHaveCount(2);
   await expect(page.locator('.blog__grid .cover img')).toHaveCount(22);
   await expect(page.locator('.features .course')).toHaveAttribute('href', '/blog/rv32i/');
-  await page.locator('.features aside a').first().click();
+  await page.locator('.features a.series-entry').click();
   await expect(page).toHaveURL(/tcp-field-notes-01/);
 });
 

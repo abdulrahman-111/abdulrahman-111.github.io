@@ -14,6 +14,7 @@ import TagList from '../components/TagList.astro';
 import { siteConfig } from '../data/site';
 import { slugify } from '../lib/content';
 import type { PostNeighbors } from '../lib/related-posts';
+import { lessons as cpuParts } from '../data/cpu-course';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -30,12 +31,16 @@ const tcpParts = [
   { slug: 'tcp-field-notes-02-loss-or-backpressure', label: 'Loss or backpressure' },
   { slug: 'tcp-field-notes-03-packet-identity', label: 'Packet identity' },
 ];
-import { lessons as cpuParts } from '../data/cpu-course';
 const isCpu = cpuParts.some((item) => item.slug === post.id);
 const study = practice[post.id];
 const series = isCpu ? cpuParts : tcpParts;
 const seriesTitle = isCpu ? 'From RISC-V to MiniOS' : 'TCP Field Notes';
 const part = series.findIndex((item) => item.slug === post.id);
+const seriesBadge =
+  part >= 0 ? `${seriesTitle} · ${isCpu ? 'Lab' : 'Part'} ${part + 1} of ${series.length}` : null;
+const tocHeadings = isCpu
+  ? [...headings, { depth: 2, slug: 'practice', text: 'Practice and verify the lab' }]
+  : headings;
 const categoryLabels: Record<string, string> = {
   devops: 'DevOps',
   'ml-systems': 'ML Systems',
@@ -77,14 +82,22 @@ const articleData = {
   image={image}
   type="article"
   structuredData={articleData}
+  focusMode
 >
   <article class="article-shell">
     <header class="article-hero page-shell">
-      <a class="article-back" href={isCpu ? '/blog/rv32i/' : '/blog/'}
-        >{isCpu ? '← From RISC-V to MiniOS · Course overview' : '← Back to all articles'}</a
-      >
+      <a class="article-back" href={isCpu ? '/blog/rv32i/' : '/blog/'}>
+        {isCpu ? '← From RISC-V to MiniOS · Course overview' : '← Back to all articles'}
+      </a>
       <div class="article-cover"><ArticleCover id={post.id} placement="article" /></div>
       <div class="article-hero__meta">
+        {
+          seriesBadge && (
+            <span class="badge badge--accent" data-series-badge>
+              {seriesBadge}
+            </span>
+          )
+        }
         <a href={`/blog/category/${slugify(post.data.category)}/`}>{categoryLabel}</a>
         <time datetime={post.data.published.toISOString()}>{published}</time>
         {updated && <time datetime={post.data.updated?.toISOString()}>Updated {updated}</time>}
@@ -105,22 +118,34 @@ const articleData = {
 
     <div class="article-grid page-shell">
       <aside class="article-grid__toc">
-        <TableOfContents
-          headings={isCpu
-            ? [...headings, { depth: 2, slug: 'practice', text: 'Practice and verify the lab' }]
-            : headings}
-        />
+        <TableOfContents headings={tocHeadings} />
       </aside>
       <div class="article-prose">
+        {
+          tocHeadings.length > 0 && (
+            <details class="disclosure mobile-toc" data-mobile-toc>
+              <summary>On this page</summary>
+              <nav aria-label="On this page">
+                <ol class="mobile-toc__list">
+                  {tocHeadings
+                    .filter((heading) => heading.depth >= 2 && heading.depth <= 3)
+                    .map((heading) => (
+                      <li class:list={{ 'mobile-toc__nested': heading.depth === 3 }}>
+                        <a href={`#${heading.slug}`}>{heading.text}</a>
+                      </li>
+                    ))}
+                </ol>
+              </nav>
+            </details>
+          )
+        }
         {
           part >= 0 && (
             <nav
               class:list={['series', isCpu ? 'cpu-series' : 'tcp-series']}
               aria-label={seriesTitle}
             >
-              <a href={isCpu ? '/blog/rv32i/' : '/blog/tag/tcp-field-notes/'}>
-                {seriesTitle} · Part {part + 1} of {series.length}
-              </a>
+              <a href={isCpu ? '/blog/rv32i/' : '/blog/tag/tcp-field-notes/'}>{seriesBadge}</a>
               <ol>
                 {series.map((item, i) => (
                   <li>
@@ -143,39 +168,36 @@ const articleData = {
         }
         {
           study && (
-            <aside class="toolkit" aria-label="Study guide">
+            <aside class="callout callout--tip toolkit" aria-label="Study guide">
               <span class="eyebrow">Key idea</span>
               <p>
                 <strong>{study.term[0]}</strong> · {study.term[1]}
               </p>
-              <div>
-                <>
-                  <a href={study.kit[1]}>{study.kit[0]} ↗</a>
-                  <a href="#practice">Practice question ↓</a>
-                </>
+              <div class="cluster">
+                <a href={study.kit[1]}>{study.kit[0]} ↗</a>
+                <a href="#practice">Practice question ↓</a>
               </div>
             </aside>
           )
         }
         <slot />
-        {isCpu && <StudyCheck index={part} />}
-        <AuthorCard />
-        <a
-          class="article-edit"
-          href={`https://github.com/abdulrahman-111/abdulrahman-111.github.io/edit/main/src/content/blog/${post.id}.mdx`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Edit this article on GitHub
-        </a>
       </div>
     </div>
+
+    {
+      isCpu && (
+        <div class="article-practice page-shell">
+          <StudyCheck index={part} />
+        </div>
+      )
+    }
 
     <nav class="article-neighbors page-shell" aria-label="Article pagination">
       {
         isCpu ? (
           <>
             <a
+              class="card card--interactive"
               rel="prev"
               href={part === 0 ? '/blog/rv32i/' : '/blog/' + cpuParts[part - 1]!.slug + '/'}
             >
@@ -183,6 +205,7 @@ const articleData = {
               <strong>{part === 0 ? 'From RISC-V to MiniOS' : cpuParts[part - 1]!.label}</strong>
             </a>
             <a
+              class="card card--interactive"
               rel="next"
               href={
                 part === cpuParts.length - 1
@@ -200,25 +223,24 @@ const articleData = {
           </>
         ) : (
           <>
-            {' '}
             {neighbors.previous ? (
-              <a rel="prev" href={`/blog/${neighbors.previous.id}/`}>
+              <a class="card card--interactive" rel="prev" href={`/blog/${neighbors.previous.id}/`}>
                 <span>Previous article</span>
                 <strong>{neighbors.previous.data.title}</strong>
               </a>
             ) : (
-              <span class="article-neighbors__empty">
+              <span class="card article-neighbors__empty">
                 <span>Previous article</span>
                 <strong>Start of publication order</strong>
               </span>
             )}
             {neighbors.next ? (
-              <a rel="next" href={`/blog/${neighbors.next.id}/`}>
+              <a class="card card--interactive" rel="next" href={`/blog/${neighbors.next.id}/`}>
                 <span>Next article</span>
                 <strong>{neighbors.next.data.title}</strong>
               </a>
             ) : (
-              <span class="article-neighbors__empty">
+              <span class="card article-neighbors__empty">
                 <span>Next article</span>
                 <strong>End of publication order</strong>
               </span>
@@ -234,13 +256,25 @@ const articleData = {
           <p class="eyebrow">Signal match</p>
           <h2 id="related-posts-title">Related posts</h2>
           <div class="article-related__grid">
-            {relatedPosts.map((relatedPost) => (
+            {relatedPosts.slice(0, 3).map((relatedPost) => (
               <PostCard post={relatedPost} headingLevel="h3" />
             ))}
           </div>
         </section>
       )
     }
+
+    <div class="article-footer page-shell">
+      <AuthorCard />
+      <a
+        class="article-edit"
+        href={`https://github.com/abdulrahman-111/abdulrahman-111.github.io/edit/main/src/content/blog/${post.id}.mdx`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Edit this article on GitHub
+      </a>
+    </div>
 
     <div class="article-contact page-shell">
       <ContactCta />
@@ -250,37 +284,62 @@ const articleData = {
 
 <style>
   .toolkit {
-    margin: 1.6rem 0;
-    padding: 1.15rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.8rem;
-    background: var(--color-accent-soft);
+    margin-block: var(--space-4);
   }
   .toolkit p {
-    margin: 0.35rem 0 0.85rem;
+    margin: 0.25rem 0 0.5rem;
   }
-  .toolkit div {
-    display: flex;
-    gap: 0.65rem 1.4rem;
-    flex-wrap: wrap;
+  .toolkit a {
     font-weight: 600;
-    font-size: 0.95rem;
+  }
+
+  .mobile-toc {
+    margin-bottom: var(--space-4);
+  }
+
+  .mobile-toc :global(nav) {
+    margin-top: var(--space-2);
+  }
+
+  .mobile-toc__list {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-toc__nested {
+    padding-left: var(--space-2);
+  }
+
+  .mobile-toc__list a {
+    display: block;
+    padding-block: 0.35rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .mobile-toc__list a:hover {
+    color: var(--color-accent);
   }
 
   .article-prose :global(figure video) {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 0.5rem;
-    background: #fff;
+    border-radius: var(--radius-sm);
+    background: var(--color-diagram-bg);
   }
 
   .series {
-    padding: 1rem 1.25rem;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
     border-left: 3px solid var(--color-accent);
     background: var(--color-surface);
-    border-radius: 0 var(--radius) var(--radius) 0;
-    margin-bottom: 1.6rem;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    margin-bottom: var(--space-4);
   }
   .series > a {
     color: var(--color-accent);
@@ -289,13 +348,13 @@ const articleData = {
   .series ol {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1.2rem;
+    gap: 0.4rem 1.15rem;
     list-style: none;
     margin: 0.65rem 0;
     padding: 0;
   }
   .series li {
-    font-size: 0.94rem;
+    font-size: var(--text-sm);
   }
   .series [aria-current] {
     font-weight: 700;
@@ -307,13 +366,13 @@ const articleData = {
   .article-prose :global(figure a[data-image-viewer]) {
     cursor: zoom-in;
     display: block;
-    background: white;
-    border-radius: 0.5rem;
+    background: var(--color-diagram-bg);
+    border-radius: var(--radius-sm);
     overflow: hidden;
   }
 
   .article-shell {
-    padding-block: var(--space-6);
+    padding-block: var(--space-5) var(--space-6);
   }
 
   .article-hero {
@@ -321,16 +380,18 @@ const articleData = {
   }
 
   .article-cover {
-    border-radius: 1rem;
+    border-radius: var(--radius-lg);
     margin-bottom: clamp(1.2rem, 3vw, 2rem);
   }
+
   .article-hero__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    align-items: center;
+    gap: 0.5rem var(--space-2);
     color: var(--color-accent);
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: var(--text-xs);
     text-transform: uppercase;
   }
 
@@ -339,14 +400,8 @@ const articleData = {
     margin-bottom: var(--space-3);
     color: var(--color-accent);
     font-family: var(--font-mono);
-    font-size: 0.82rem;
+    font-size: var(--text-xs);
     text-decoration: none;
-  }
-
-  .article-hero__meta > :not(:first-child)::before {
-    margin-right: var(--space-2);
-    color: var(--color-border-strong);
-    content: '//';
   }
 
   .article-hero__meta a {
@@ -361,27 +416,27 @@ const articleData = {
     text-wrap: balance;
     max-width: 26ch;
     margin: var(--space-3) 0;
-    font-size: clamp(2rem, 5vw, 3.8rem);
+    font-size: var(--text-4xl);
     letter-spacing: -0.05em;
-    line-height: 1.15;
+    line-height: 1.08;
   }
 
   .article-hero > p {
     max-width: 48rem;
     margin: 0 0 var(--space-4);
     color: var(--color-text-muted);
-    font-size: 1.08rem;
+    font-size: var(--text-lg);
   }
 
   .article-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
-    margin-top: var(--space-6);
+    margin-top: var(--space-5);
   }
 
   .article-grid__toc {
-    order: -1;
+    display: none;
   }
 
   .article-prose {
@@ -397,7 +452,7 @@ const articleData = {
 
   .article-prose :global(h2) {
     margin: var(--space-6) 0 var(--space-3);
-    font-size: clamp(1.65rem, 4vw, 2.25rem);
+    font-size: var(--text-2xl);
   }
 
   .article-prose :global(h3) {
@@ -453,19 +508,17 @@ const articleData = {
   .article-prose :global(figcaption) {
     color: var(--color-text-muted);
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: var(--text-xs);
     text-align: center;
-  }
-
-  .article-prose :global(strong) {
-    color: var(--color-text);
   }
 
   .article-prose :global(pre) {
     overflow-x: auto;
     padding: var(--space-3);
-    border: 1px solid var(--color-border);
-    background: #04101a;
+    border: 1px solid var(--color-console-border);
+    border-radius: var(--radius-md);
+    background: var(--color-console-bg-deep);
+    color: var(--color-console-text);
   }
 
   .article-prose :global(code) {
@@ -473,8 +526,13 @@ const articleData = {
     font-family: var(--font-mono);
   }
 
+  .article-prose :global(pre code) {
+    color: var(--color-console-accent);
+  }
+
   .article-prose :global(:not(pre) > code) {
     padding: 0.1rem 0.28rem;
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
   }
 
@@ -497,12 +555,9 @@ const articleData = {
     font-family: var(--font-mono);
   }
 
-  .article-edit {
-    display: inline-block;
-    margin-top: var(--space-3);
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
+  .article-practice {
+    max-width: var(--reading-width);
+    margin-top: var(--space-5);
   }
 
   .article-neighbors {
@@ -515,17 +570,14 @@ const articleData = {
   .article-neighbors > :is(a, span) {
     display: grid;
     gap: 0.35rem;
-    min-height: 7rem;
-    padding: var(--space-3);
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
+    min-height: 6.5rem;
     text-decoration: none;
   }
 
   .article-neighbors > :is(a, span) > span {
     color: var(--color-accent);
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: var(--text-xs);
     text-transform: uppercase;
   }
 
@@ -534,19 +586,36 @@ const articleData = {
   }
 
   .article-related,
+  .article-footer,
   .article-contact {
     margin-top: var(--space-6);
   }
 
   .article-related h2 {
     margin: var(--space-1) 0 var(--space-4);
-    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    font-size: var(--text-2xl);
   }
 
   .article-related__grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
     gap: var(--space-3);
+  }
+
+  .article-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .article-edit {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
   }
 
   @media (min-width: 64rem) {
@@ -557,10 +626,15 @@ const articleData = {
     }
 
     .article-grid__toc {
+      display: block;
       position: sticky;
       max-height: calc(100dvh - var(--site-header-height) - 2rem);
       overflow-y: auto;
       top: calc(var(--site-header-height) + var(--space-3));
+    }
+
+    .mobile-toc {
+      display: none;
     }
   }
 

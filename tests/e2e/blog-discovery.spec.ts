@@ -30,3 +30,13 @@ test('shows every article when JavaScript is disabled', async ({ browser }) => {
   await expect(page.getByRole('link', { name: 'Kubernetes' }).first()).toBeVisible();
   await context.close();
 });
+
+test('writing index leads with course and series entry cards', async ({ page }) => {
+  await page.goto('/blog/');
+  const entries = page.locator('.features a.entry-card');
+  await expect(entries).toHaveCount(2);
+  await expect(entries.nth(0)).toHaveAttribute('href', '/blog/rv32i/');
+  await expect(entries.nth(0)).toContainText('From RISC');
+  await expect(entries.nth(1)).toHaveAttribute('href', '/blog/tcp-field-notes-01-two-clocks/');
+  await expect(entries.nth(1)).toContainText('TCP Field Notes');
+});

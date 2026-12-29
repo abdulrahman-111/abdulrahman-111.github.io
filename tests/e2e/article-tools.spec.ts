@@ -102,3 +102,49 @@ for (const fallbackFailure of ['returns false', 'throws'] as const) {
     await expect(button).toHaveText('Copy link');
   });
 }
+
+test('course article shows series badge and ordered end matter', async ({ page }) => {
+  await page.goto('/blog/rv32i-03-pipeline-registers/');
+  await expect(page.locator('[data-series-badge]')).toContainText(
+    'From RISC-V to MiniOS · Lab 3 of 10',
+  );
+  const order = await page.evaluate(() => {
+    const els = [
+      document.querySelector('#practice'),
+      document.querySelector('nav[aria-label="Article pagination"]'),
+      document.querySelector('.article-related'),
+      document.querySelector('.article-footer'),
+    ];
+    return els.map((el, i) => {
+      if (!el) return { i, exists: false, afterPrev: false };
+      if (i === 0) return { i, exists: true, afterPrev: true };
+      const prev = els[i - 1];
+      return {
+        i,
+        exists: true,
+        afterPrev: Boolean(
+          prev && prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      };
+    });
+  });
+  for (const item of order) {
+    expect(item.exists).toBe(true);
+    expect(item.afterPrev).toBe(true);
+  }
+  expect(await page.locator('.article-related .post-card').count()).toBeLessThanOrEqual(3);
+});
+
+test('mobile article shows collapsible contents', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/blog/from-terraform-to-gitops/');
+  const mobileToc = page.locator('details[data-mobile-toc]');
+  await expect(mobileToc).toBeVisible();
+  await expect(mobileToc.locator('summary')).toHaveText('On this page');
+});
+
+test('article pages hide the social rail', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/blog/from-terraform-to-gitops/');
+  await expect(page.locator('.side-rail')).toHaveCount(0);
+});
