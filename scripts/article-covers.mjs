@@ -23,15 +23,21 @@ const stack = (y, color) =>
   `<g transform="translate(250 ${y})"><path d="M-191 0L0 92 191 0V16L0 108 -191 16Z" fill="${color}"/><path d="M-191 0L0 -92 191 0 0 92Z" fill="#121e38" stroke="${color}" stroke-width="5"/></g>`;
 const clock = (x, y, angle) =>
   `<g transform="translate(${x} ${y})"><circle r="116" fill="#102145" stroke="currentColor" stroke-width="8"/>${each(12, (i) => `<path d="M0 -88v-10" stroke="currentColor" stroke-width="6" transform="rotate(${i * 30})"/>`)}${wire('M0 0v-65', 10)}<g transform="rotate(${angle})">${wire('M0 0v-79', 8, 'white')}</g>${dot(0, 0)}</g>`;
+const palette = {
+  accent: '#42f5c8',
+  blue: '#79d2ff',
+  violet: '#baadff',
+  award: '#ffcc87',
+};
 const pages = [
   [
     'rv32i-01',
     'RV32I   /   01',
     'Datapath',
-    '#072d35',
-    '#64ffda',
+    '#0b1b30',
+    palette.accent,
     wire('M128 32v112m244-112v112M250 351v118M30 260h100') +
-      '<path d="M65 100H195L250 169 305 100H435L346 360H154Z" stroke="currentColor" stroke-width="7" fill="#07232e"/>' +
+      '<path d="M65 100H195L250 169 305 100H435L346 360H154Z" stroke="currentColor" stroke-width="7" fill="#11263f"/>' +
       wire('M209 261h82M250 220v82', 14) +
       dot(128, 31) +
       dot(372, 31) +
@@ -41,28 +47,28 @@ const pages = [
     'rv32i-02',
     'RV32I   /   02',
     'Byte|writes',
-    '#261a52',
-    '#c7a2ff',
-    stack(343, '#8e68ed') +
-      stack(257, '#ad86ff') +
-      stack(171, '#e8d2ff') +
+    '#0b1b30',
+    palette.violet,
+    stack(343, '#91accd') +
+      stack(257, palette.blue) +
+      stack(171, palette.violet) +
       each(
         4,
         (i) =>
-          box(42 + 105 * i, 56, 97, 76, 10, i === 2 ? '#c19afc' : '#171334') +
-          text(90 + 105 * i, 107, ['A1', 'B2', 'FF', 'D4'][i], 38, i === 2 ? '#171334' : 'white'),
+          box(42 + 105 * i, 56, 97, 76, 10, i === 2 ? palette.violet : '#091426') +
+          text(90 + 105 * i, 107, ['A1', 'B2', 'FF', 'D4'][i], 38, i === 2 ? '#091426' : '#dbefff'),
       ),
   ],
   [
     'rv32i-03',
     'RV32I   /   03',
     'Five stages',
-    '#073044',
-    '#7cd9ff',
+    '#0b1b30',
+    palette.blue,
     each(
       5,
       (i) =>
-        box(21 + i * 93, 55, 82, 389, 13, '#102637') +
+        box(21 + i * 93, 55, 82, 389, 13, '#11263f') +
         text(62 + i * 93, 110, ['IF', 'ID', 'EX', 'M', 'WB'][i], 32) +
         each(5, (j) =>
           box(
@@ -71,7 +77,7 @@ const pages = [
             60,
             44,
             6,
-            i === j ? '#92f5fe' : i < j ? '#265278' : '#122c43',
+            i === j ? palette.blue : i < j ? '#273d58' : '#091426',
             'none',
           ),
         ),
@@ -81,43 +87,43 @@ const pages = [
     'rv32i-04',
     'RV32I   /   04',
     'Pipeline|hazards',
-    '#452032',
-    '#ff9e93',
+    '#0b1b30',
+    palette.award,
     wire('M80 47v116Q80 266 186 266H319Q418 266 418 365v83M80 162V453', 16) +
       dot(80, 47, 22) +
       dot(80, 162, 22) +
       dot(80, 450, 22) +
       dot(418, 450, 22) +
-      wire('M370 58l86 86m0-86-86 86', 18, '#ffde95') +
+      wire('M370 58l86 86m0-86-86 86', 18, palette.award) +
       text(199, 415, 'BEQ', 56),
   ],
   [
     'tcp-field-notes-01',
     'TCP FIELD NOTES   /   01',
     'Two clocks',
-    '#092456',
-    '#65cffa',
+    '#0b1b30',
+    palette.blue,
     clock(162, 170, 46) + clock(338, 332, 149),
   ],
   [
     'tcp-field-notes-02',
     'TCP FIELD NOTES   /   02',
     'TCP loss|or a stall?',
-    '#291c4e',
-    '#c7afff',
+    '#0b1b30',
+    palette.violet,
     wire('M74 26v448M427 26v448', 6) +
       each(
         5,
         (i) =>
-          `<g transform="translate(${i % 2 ? 501 : 0} ${50 + 80 * i}) scale(${i % 2 ? -1 : 1} 1)">${i === 2 ? wire('M74 0l154 24m21-18 38 38m0-38-38 38', 9, '#ff948d') : wire('M74 0l347 55-38-29m38 29-42 13')}</g>`,
+          `<g transform="translate(${i % 2 ? 501 : 0} ${50 + 80 * i}) scale(${i % 2 ? -1 : 1} 1)">${i === 2 ? wire('M74 0l154 24m21-18 38 38m0-38-38 38', 9, palette.award) : wire('M74 0l347 55-38-29m38 29-42 13')}</g>`,
       ),
   ],
   [
     'tcp-field-notes-03',
     'TCP FIELD NOTES   /   03',
     'Packet|identity',
-    '#0a3534',
-    '#69e0be',
+    '#0b1b30',
+    palette.accent,
     wire('M250 124v115H93v99m157-99h157v99M250 239v99') +
       box(55, 52, 390, 93) +
       text(250, 114, 'IPv4', 48) +
@@ -127,27 +133,27 @@ const pages = [
     'from-terraform',
     'DEVOPS',
     'Terraform|to GitOps',
-    '#251748',
-    '#c59cfb',
-    stack(348, '#8b5dea') +
-      stack(275, '#bd90ff') +
-      stack(202, '#d7baff') +
-      wire('M175 95v104l76 39 76-39V95m-76 143V135L175 95l76-39 76 39-76 40', 10, 'white'),
+    '#0b1b30',
+    palette.blue,
+    stack(348, '#91accd') +
+      stack(275, palette.accent) +
+      stack(202, palette.blue) +
+      wire('M175 95v104l76 39 76-39V95m-76 143V135L175 95l76-39 76 39-76 40', 10, '#dbefff'),
   ],
   [
     'building-a-unix',
     'SYSTEMS   /   C',
     'Unix shell',
-    '#06362c',
-    '#7aefb0',
+    '#0b1b30',
+    palette.accent,
     terminal('$ echo hi', 'hi'),
   ],
   [
     'from-mycat',
     'LINUX   /   C',
     'From mycat|to a shell',
-    '#123149',
-    '#78c2ff',
+    '#0b1b30',
+    palette.blue,
     box(64, 35, 228, 298) +
       each(5, (i) => wire('M105 ' + (86 + i * 46) + 'h139', 6)) +
       box(150, 196, 305, 245) +
@@ -157,58 +163,58 @@ const pages = [
     'my-first',
     'LINUX   /   C',
     'File I/O',
-    '#422e0e',
-    '#ffce78',
-    stack(346, '#d49a32') +
-      stack(285, '#ffda88') +
+    '#0b1b30',
+    palette.accent,
+    stack(346, '#91accd') +
+      stack(285, palette.accent) +
       box(147, 39, 206, 265) +
       each(4, (i) => wire('M187 ' + (90 + i * 46) + 'h124', 8)) +
-      wire('M250 310v121l-49-49m49 49 49-49', 10, 'white'),
+      wire('M250 310v121l-49-49m49 49 49-49', 10, '#dbefff'),
   ],
   [
     'my-journey',
     'LINUX   /   CLI',
     'Bash|scripting',
-    '#0d323b',
-    '#8aeacc',
+    '#0b1b30',
+    palette.accent,
     terminal('#!/bin/bash', '$ ./run.sh'),
   ],
   [
     'my-simple',
     'VERSION CONTROL',
     'Git &amp;|GitHub',
-    '#401e1a',
-    '#ff9975',
-    '<path d="M250 30 470 250 250 470 30 250Z" fill="currentColor"/>' +
-      wire('M151 132l184 184M238 219v137', 17, '#421c12') +
+    '#0b1b30',
+    palette.blue,
+    '<path d="M250 30 470 250 250 470 30 250Z" fill="#11263f" stroke="currentColor" stroke-width="6"/>' +
+      wire('M151 132l184 184M238 219v137', 17, palette.blue) +
       [
         [238, 219],
         [238, 353],
         [335, 316],
       ]
-        .map(([x, y]) => dot(x, y, 26, '#421c12'))
+        .map(([x, y]) => dot(x, y, 26, palette.accent))
         .join(''),
   ],
   [
     'rv32i-05',
     'RV32I   /   05',
     'Verilog',
-    '#102946',
-    '#77e1fa',
+    '#0b1b30',
+    palette.accent,
     each(4, (i) =>
       wire(
         'M30 ' + (100 + i * 95) + 'h70v-52h78v52h78v-52h78v52h120',
         6,
-        i === 2 ? '#fff' : 'currentColor',
+        i === 2 ? '#dbefff' : 'currentColor',
       ),
-    ) + box(238, 20, 114, 405, 12, '#76f5e422'),
+    ) + box(238, 20, 114, 405, 12, '#42f5c822'),
   ],
   [
     'rv32i-06',
     'C7 SOC   /   06',
     'Memory|& devices',
-    '#192846',
-    '#6effb9',
+    '#0b1b30',
+    palette.accent,
     box(135, 129, 230, 210, 22) +
       text(250, 254, 'SoC', 68) +
       each(
@@ -224,29 +230,29 @@ const pages = [
     'rv32i-07',
     'C7 SOC   /   07',
     'Kernel|boot',
-    '#102d38',
-    '#a6f781',
+    '#0b1b30',
+    palette.accent,
     terminal('C7> boot', 'PASS'),
   ],
   [
     'rv32i-08',
     'MINIOS   /   08',
     'Timer|interrupts',
-    '#351e42',
-    '#ffb491',
-    clock(237, 226, 114) + wire('M66 422H174L204 347L255 469L284 422H442'),
+    '#0b1b30',
+    palette.violet,
+    clock(237, 226, 114) + wire('M66 422H174L204 347L255 469L284 422H442', 8, palette.award),
   ],
   [
     'rv32i-10',
     'MINIOS   /   10',
     'System|tests',
-    '#172e47',
-    '#79e7ff',
+    '#0b1b30',
+    palette.blue,
     each(
       3,
       (i) =>
         box(50, 46 + i * 142, 400, 112, 18) +
-        wire('M83 ' + (102 + 142 * i) + 'l20 20 38-43', 10, '#64ffda') +
+        wire('M83 ' + (102 + 142 * i) + 'l20 20 38-43', 10, palette.accent) +
         text(295, 117 + 142 * i, ['IRQ', 'FIFO', 'UART'][i], 50),
     ),
   ],
@@ -254,22 +260,22 @@ const pages = [
     'scheduling',
     'MINIOS   /   09',
     'Scheduling',
-    '#361e4f',
-    '#dea6ff',
+    '#0b1b30',
+    palette.violet,
     clock(245, 179, 256) +
       each(
         4,
         (i) =>
-          box(48 + 101 * i, 340, 92, 89, 15, i === 0 ? '#dcaaff' : '#241333') +
-          text(94 + 101 * i, 399, 'P' + i, 38, i ? 'white' : '#231137'),
+          box(48 + 101 * i, 340, 92, 89, 15, i === 0 ? palette.violet : '#11263f') +
+          text(94 + 101 * i, 399, 'P' + i, 38, i ? '#dbefff' : '#091426'),
       ),
   ],
   [
     'warsha',
     'MACHINE LEARNING',
     'Warsha|search',
-    '#142c51',
-    '#9bbaff',
+    '#0b1b30',
+    palette.violet,
     wire('M203 80v63H91v75m112-75h112v75M91 218v76H49v78m42-78h64v78', 6) +
       [
         [203, 80],
@@ -280,37 +286,45 @@ const pages = [
       ]
         .map(([x, y]) => dot(x, y, 20))
         .join('') +
-      wire('M359 342l92 91', 27, 'white') +
-      '<circle cx="290" cy="273" r="103" stroke="white" stroke-width="13"/>',
+      wire('M359 342l92 91', 27, '#dbefff') +
+      '<circle cx="290" cy="273" r="103" stroke="#dbefff" stroke-width="13"/>',
   ],
   [
     'cityfix',
-    'SOLVETHE17   /   FIRST PLACE',
+    'SOLVETHE17   /   1ST PLACE',
     'CityFix',
-    '#48260e',
-    '#ffc476',
+    '#0b1b30',
+    palette.award,
     each(
       4,
       (i) =>
-        box(38 + 107 * i, [262, 181, 99, 220][i], 104, [180, 261, 343, 222][i], 5) +
+        box(
+          38 + 107 * i,
+          [262, 181, 99, 220][i],
+          104,
+          [180, 261, 343, 222][i],
+          5,
+          '#11263f',
+          '#273d58',
+        ) +
         each(i === 2 ? 6 : 3, (j) =>
           wire('M' + (69 + 107 * i) + ' ' + ([262, 181, 99, 220][i] + 45 + 42 * j) + 'h41', 9),
         ),
     ) +
       '<path d="M145 239Q48 145 48 118A97 97 0 1 1 242 118Q242 145 145 239Z" fill="currentColor"/>' +
-      dot(145, 113, 37, '#481e0a'),
+      dot(145, 113, 37, '#091426'),
   ],
   [
     'designing-a-real',
     'COMPUTER VISION',
     'Smart|attendance',
-    '#21264c',
-    '#98c4ff',
+    '#0b1b30',
+    palette.violet,
     wire('M56 168V56h112M332 56h112v112M56 332v112h112M444 332v112H332', 12) +
-      wire('M63 251Q250-25 437 251 250 527 63 251Z', 8) +
+      wire('M63 251Q250-25 437 251 250 527 63 251Z', 8, '#dbefff') +
       dot(250, 251, 85) +
-      dot(250, 251, 48, '#162541') +
-      dot(274, 223, 15, 'white'),
+      dot(250, 251, 48, '#091426') +
+      dot(274, 223, 15, '#dbefff'),
   ],
 ];
 const dir = 'public/blog/covers';
@@ -334,7 +348,7 @@ try {
     const id = matches[0].split('.')[0];
     await page.setContent(`<style>
  @font-face{font-family:cover;src:url(data:font/woff2;base64,${font})}
- body{margin:0;background:radial-gradient(ellipse at 81% 45%,${color}28,transparent 52%),linear-gradient(130deg,${bg},#090f20);color:${color};font:700 26px cover;display:flex;align-items:center;height:100vh}
+ body{margin:0;background:radial-gradient(ellipse at 81% 45%,${color}2e,transparent 55%),radial-gradient(rgba(145,172,205,.18) 1.5px,transparent 1.5px) 0 0/28px 28px,linear-gradient(130deg,${bg},#080f1e);color:${color};font:700 26px cover;display:flex;align-items:center;height:100vh}
  .copy{padding-left:65px;width:560px;z-index:1}
  .label{letter-spacing:3px;font-size:23px}
  h1{margin:24px 0 32px;color:white;font-size:104px;line-height:1;letter-spacing:-5px}

@@ -36,24 +36,61 @@ const categoryLabels: Record<string, string> = {
   description="Practical writing about ML systems, infrastructure, and systems programming."
 >
   <section class="blog page-shell">
-    <SectionHeader
-      eyebrow="Writing"
-      title="Abdelrahman’s blog"
-      description="Guides and field notes for students and engineers—from RISC-V processors and Linux shells to TCP and Kubernetes."
-    />
+    <header class="pub-header">
+      <div class="pub-header__top">
+        <div class="pub-brand">
+          <img class="pub-brand__mark" src="/favicon.svg" width="44" height="44" alt="" />
+          <div>
+            <p class="eyebrow">Engineering publication</p>
+            <h1>Abdelrahman’s blog</h1>
+            <p class="pub-brand__tagline">
+              Guides and field notes for students and engineers—from RISC-V processors and Linux
+              shells to TCP and Kubernetes.
+            </p>
+          </div>
+        </div>
+        <div class="pub-header__actions">
+          <a class="chip" href={siteConfig.social.github}>GitHub</a>
+          <a class="chip" href={siteConfig.social.linkedin}>LinkedIn</a>
+          <a class="chip" href="/rss.xml">RSS</a>
+        </div>
+      </div>
+
+      <nav class="pub-tabs" aria-label="Filter articles">
+        <ul>
+          <li>
+            <a aria-current="page" href="/blog/">All articles</a>
+          </li>
+          {
+            categories.map((category) => (
+              <li>
+                <a href={`/blog/category/${slugify(category)}/`}>
+                  {categoryLabels[category] ?? category}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
 
     <div class="features" aria-label="Guided series">
       <a class="entry-card course card card--interactive" href="/blog/rv32i/">
-        <div class="illustration"><ChipArt /></div>
-        <span class="entry-card__meta">
-          Course · {course.length} labs · {courseMinutes} min read
-        </span>
-        <h2>From RISC‑V to MiniOS</h2>
-        <p>
-          Build a processor in Logisim and Verilog. Connect the SoC, boot MiniOS and test
-          preemption.
-        </p>
-        <span class="entry-card__cta">Start the RISC-V course →</span>
+        <div class="illustration">
+          <ChipArt />
+          <span class="badge badge--accent entry-badge">Course · {course.length} labs</span>
+        </div>
+        <div class="entry-card__body">
+          <span class="entry-card__meta">
+            Computer Architecture &amp; OS · {courseMinutes} min total
+          </span>
+          <h2>From RISC‑V to MiniOS</h2>
+          <p>
+            Build a processor in Logisim and Verilog. Connect the SoC, boot MiniOS and test
+            preemption.
+          </p>
+          <span class="entry-card__cta">Start the RISC-V course →</span>
+        </div>
       </a>
 
       <a
@@ -61,44 +98,33 @@ const categoryLabels: Record<string, string> = {
         href="/blog/tcp-field-notes-01-two-clocks/"
       >
         <div class="illustration illustration--cover">
-          <ArticleCover id="tcp-field-notes-01-two-clocks" placement="side" />
+          <ArticleCover id="tcp-field-notes-01-two-clocks" placement="card" />
+          <span class="badge badge--accent entry-badge">Series · {tcpSeries.length} parts</span>
         </div>
-        <span class="entry-card__meta">
-          Field notes · {tcpSeries.length} parts · {tcpMinutes} min read
-        </span>
-        <h2>TCP Field Notes</h2>
-        <p>
-          Trace real packet captures to separate clocks, backpressure, loss and address rewriting.
-        </p>
-        <span class="entry-card__cta">Read part 1 →</span>
+        <div class="entry-card__body">
+          <span class="entry-card__meta">
+            Networking field notes · {tcpMinutes} min total
+          </span>
+          <h2>TCP Field Notes</h2>
+          <p>
+            Trace real packet captures to separate clocks, backpressure, loss and address rewriting.
+          </p>
+          <span class="entry-card__cta">Read part 1 →</span>
+        </div>
       </a>
     </div>
 
     <div id="library" class="library-head">
-      <SectionHeader level="h2" title="All posts" description={`${posts.length} published notes`} />
-    </div>
-
-    <div class="blog-filters">
-      <nav aria-label="Filter articles">
-        <ul>
-          <li>
-            <a class="chip" aria-current="page" href="/blog/">All articles</a>
-          </li>
-          {
-            categories.map((category) => (
-              <li>
-                <a class="chip" href={`/blog/category/${slugify(category)}/`}>
-                  {categoryLabels[category] ?? category}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-        <details class="disclosure">
-          <summary>Browse tags ({tags.length})</summary>
-          <TagList tags={tags} linked />
-        </details>
-      </nav>
+      <SectionHeader
+        level="h2"
+        eyebrow="Feed"
+        title="All posts"
+        description={`${posts.length} published notes`}
+      />
+      <details class="disclosure tags-disclosure">
+        <summary>Browse tags ({tags.length})</summary>
+        <TagList tags={tags} linked />
+      </details>
     </div>
 
     <BlogControls total={posts.length}>
@@ -124,12 +150,15 @@ const categoryLabels: Record<string, string> = {
     </BlogControls>
 
     <section class="bio card" aria-label="About the author">
-      <div>
-        <h2><a href="/about/">Abdelrahman Gomaa</a> <span>{posts.length} posts</span></h2>
-        <p>
-          I write about the systems I build and debug, from Linux shells and RISC-V processors to
-          Kubernetes deployments.
-        </p>
+      <div class="bio__author">
+        <img src="/favicon.svg" width="40" height="40" alt="" />
+        <div>
+          <h2><a href="/about/">Abdelrahman Gomaa</a> <span>{posts.length} posts</span></h2>
+          <p>
+            I write about the systems I build and debug, from Linux shells and RISC-V processors to
+            Kubernetes deployments.
+          </p>
+        </div>
       </div>
       <nav class="cluster" aria-label="Author and feed">
         <a class="chip" href={siteConfig.social.github}>GitHub</a>
@@ -149,6 +178,96 @@ const categoryLabels: Record<string, string> = {
     padding-block: var(--space-5) var(--space-6);
   }
 
+  /* Hashnode-style publication header */
+  .pub-header {
+    display: grid;
+    gap: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .pub-header__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .pub-brand {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .pub-brand__mark {
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-accent);
+    background: var(--color-accent-soft);
+    padding: 0.3rem;
+  }
+
+  .pub-brand h1 {
+    margin: 0.15rem 0 0.35rem;
+    font-size: var(--text-3xl);
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+
+  .pub-brand__tagline {
+    margin: 0;
+    max-width: 44rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+
+  .pub-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .pub-tabs ul {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    scrollbar-width: thin;
+  }
+
+  .pub-tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    border-bottom: 2px solid transparent;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .pub-tabs a:hover {
+    color: var(--color-text-strong);
+  }
+
+  .pub-tabs a[aria-current='page'] {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+  }
+
+  /* Spotlight series grid */
   .features {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -158,7 +277,8 @@ const categoryLabels: Record<string, string> = {
   .entry-card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    padding: 0;
+    overflow: hidden;
     text-decoration: none;
     color: var(--color-text);
   }
@@ -168,7 +288,8 @@ const categoryLabels: Record<string, string> = {
   }
 
   .illustration {
-    aspect-ratio: 16 / 9;
+    position: relative;
+    aspect-ratio: 1200 / 630;
     display: grid;
     place-items: center;
     background: radial-gradient(
@@ -176,29 +297,38 @@ const categoryLabels: Record<string, string> = {
       var(--color-console-glow),
       var(--color-console-bg-deep) 76%
     );
-    border: 1px solid var(--color-console-border);
-    border-radius: var(--radius-md);
+    border-bottom: 1px solid var(--color-border);
     overflow: hidden;
   }
 
   .illustration--cover {
     display: block;
-    background: var(--color-media-bg);
-    border-color: var(--color-border);
+    background: var(--color-console-bg-deep);
   }
 
-  .illustration--cover :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .illustration :global(> svg) {
+    width: 68%;
   }
 
-  .illustration :global(svg) {
-    width: 72%;
+  .entry-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    background: var(--color-media-scrim);
+    backdrop-filter: blur(0.35rem);
+  }
+
+  .entry-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.55rem;
+    padding: var(--space-4);
   }
 
   .entry-card__meta {
-    color: var(--color-text-muted);
+    color: var(--color-accent);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     text-transform: uppercase;
@@ -221,29 +351,28 @@ const categoryLabels: Record<string, string> = {
 
   .entry-card__cta {
     margin-top: auto;
-    padding-top: var(--space-1);
+    padding-top: var(--space-2);
     color: var(--color-accent);
     font-size: var(--text-sm);
     font-weight: 600;
   }
 
   .library-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
     scroll-margin-top: calc(var(--site-header-height) + 1rem);
   }
 
-  .blog-filters nav {
-    display: grid;
-    gap: var(--space-3);
-    align-items: start;
+  .tags-disclosure {
+    width: fit-content;
+    max-width: 100%;
   }
 
-  .blog-filters ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .tags-disclosure[open] {
+    width: 100%;
   }
 
   .bio {
@@ -252,6 +381,20 @@ const categoryLabels: Record<string, string> = {
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+  }
+
+  .bio__author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .bio__author img {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-strong);
+    padding: 0.25rem;
   }
 
   .bio h2 {
@@ -271,7 +414,7 @@ const categoryLabels: Record<string, string> = {
   }
 
   .bio p {
-    margin: 0.4rem 0 0;
+    margin: 0.35rem 0 0;
     color: var(--color-text-muted);
     font-size: var(--text-sm);
     max-width: 58ch;
@@ -285,6 +428,15 @@ const categoryLabels: Record<string, string> = {
 
     .features {
       grid-template-columns: 1fr;
+    }
+
+    .pub-brand {
+      gap: var(--space-2);
+    }
+
+    .pub-brand__mark {
+      width: 2.25rem;
+      height: 2.25rem;
     }
   }
 </style>

@@ -13,6 +13,14 @@ interface Props {
   showCopy?: boolean;
 }
 
+const categoryLabels: Record<string, string> = {
+  devops: 'DevOps',
+  'ml-systems': 'ML Systems',
+  'systems-programming': 'Systems',
+  networking: 'Networking',
+  'project-stories': 'Project Story',
+};
+
 const { post, headingLevel = 'h2', featured = false, showCopy = false } = Astro.props;
 const cpu = isCoursePost(post.id);
 const Heading = headingLevel;
@@ -24,27 +32,54 @@ const published = post.data.published.toLocaleDateString('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 });
+const badgeLabel = cpu
+  ? `RV32I · Lab ${post.id.startsWith('scheduling') ? 9 : Number(post.id.split('-')[1])}`
+  : post.id.startsWith('tcp-field-notes-')
+    ? `TCP · Part ${Number(post.id.split('-')[3])}`
+    : (categoryLabels[post.data.category] ?? post.data.category);
+const cardTags = post.data.tags.slice(0, 2);
 ---
 
-<article class:list={['post-card', { 'post-card--featured': featured }]}>
-  <a class="cover" href={`/blog/${post.id}/`} tabindex="-1" aria-hidden="true"
-    ><ArticleCover id={post.id} /></a
-  >
-  <Heading
-    ><a href={`/blog/${post.id}/`}>{cpu ? post.data.title.split(' — ').at(-1) : post.data.title}</a
-    ></Heading
-  >
-  <p>{post.data.description}</p>
-  <div class="post-card__meta">
-    {
-      cpu ? (
-        <span>RV32I · Lesson {Number(post.id.split('-')[1])}</span>
-      ) : (
-        <time datetime={post.data.published.toISOString()}>{published}</time>
-      )
-    }
-    <span>· {readingTime} min read</span>
-    {showCopy && <CopyLinkButton value={articleUrl} label="Copy article link" />}
+<article
+  class:list={['post-card', 'card', 'card--interactive', { 'post-card--featured': featured }]}
+>
+  <a class="cover" href={`/blog/${post.id}/`} tabindex="-1" aria-hidden="true">
+    <ArticleCover id={post.id} />
+    <span
+      class:list={[
+        'badge',
+        'cover-badge',
+        post.id === 'cityfix-solvethe17-hackathon-journey' ? 'badge--award' : 'badge--accent',
+      ]}
+    >
+      {badgeLabel}
+    </span>
+  </a>
+
+  <div class="post-card__body">
+    <div class="post-card__byline">
+      <span class="avatar" aria-hidden="true">AG</span>
+      <span class="author">Abdelrahman Gomaa</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <time datetime={post.data.published.toISOString()}>{published}</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>{readingTime} min read</span>
+    </div>
+
+    <Heading
+      ><a href={`/blog/${post.id}/`}
+        >{cpu ? post.data.title.split(' — ').at(-1) : post.data.title}</a
+      ></Heading
+    >
+
+    <p class="post-card__excerpt">{post.data.description}</p>
+
+    <div class="post-card__footer">
+      <ul class="post-card__tags" aria-label="Article tags">
+        {cardTags.map((tag) => <li class="chip post-card__tag">{tag}</li>)}
+      </ul>
+      {showCopy && <CopyLinkButton value={articleUrl} label="Copy article link" />}
+    </div>
   </div>
 </article>
 
@@ -52,91 +87,204 @@ const published = post.data.published.toLocaleDateString('en-US', {
   .post-card {
     display: flex;
     flex-direction: column;
-    gap: 0.62rem;
+    height: 100%;
     min-width: 0;
+    padding: 0;
+    overflow: hidden;
   }
+
   .cover {
+    position: relative;
     display: block;
     overflow: hidden;
-    border-radius: 1rem;
-    margin-bottom: 0.45rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-console-bg-deep);
+    text-decoration: none;
   }
+
+  .cover-badge {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    z-index: 2;
+    background: var(--color-media-scrim);
+    backdrop-filter: blur(0.35rem);
+  }
+
+  .post-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.65rem;
+    padding: var(--space-3);
+  }
+
+  .post-card__byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.4rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.3;
+  }
+
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    flex: 0 0 auto;
+  }
+
+  .author {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .sep {
+    opacity: 0.55;
+  }
+
   .post-card :is(h2, h3) {
     margin: 0;
-    letter-spacing: -0.025em;
-    font-size: 1.32rem;
-    line-height: 1.34;
+    letter-spacing: -0.028em;
+    font-size: 1.2rem;
+    line-height: 1.3;
   }
-  .post-card a {
+
+  .post-card :is(h2, h3) a {
     text-decoration: none;
     color: var(--color-text-strong);
   }
-  .post-card:is(:hover, :focus-within) a {
+
+  .post-card:is(:hover, :focus-within) :is(h2, h3) a {
     color: var(--color-accent);
   }
-  .post-card p {
+
+  .post-card__excerpt {
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    line-height: 1.5;
+    line-height: 1.55;
+    font-size: var(--text-sm);
     color: var(--color-text-muted);
     margin: 0;
   }
-  .post-card__meta {
+
+  .post-card__footer {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .post-card__tags {
+    display: flex;
     flex-wrap: wrap;
-    gap: 0.36rem;
-    font-size: 0.88rem;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+  }
+
+  .post-card__tag {
+    min-height: 1.6rem;
+    padding: 0.15rem 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    border-color: var(--color-border-strong);
     color: var(--color-text-muted);
   }
-  .post-card__meta :global(copy-link) {
+
+  .post-card__footer :global(copy-link) {
+    flex: 0 0 auto;
     margin-left: auto;
   }
-  .post-card__meta :global(copy-link button) {
-    font: inherit;
+
+  .post-card__footer :global(copy-link button) {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
     color: var(--color-text-muted);
     border: 0;
     background: none;
-    padding: 0;
+    padding: 0.25rem 0.35rem;
     min-height: 2rem;
+    cursor: pointer;
   }
-  .post-card__meta :global(copy-link button:hover) {
+
+  .post-card__footer :global(copy-link button:hover) {
     color: var(--color-accent);
   }
+
+  /* Hashnode-style horizontal feed view */
   :global(blog-discovery[data-view='list']) .post-card {
-    border-bottom: 1px solid var(--color-border);
-    padding-block: 1rem;
-    display: grid;
-    grid-template-columns: minmax(6rem, 17%) 1fr;
+    flex-direction: row-reverse;
     align-items: center;
-    column-gap: 1.2rem;
+    gap: var(--space-4);
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding-block: var(--space-4);
   }
+
+  :global(blog-discovery[data-view='list']) .post-card:is(:hover, :focus-within) {
+    transform: none;
+    box-shadow: none;
+    border-bottom-color: var(--color-accent);
+  }
+
   :global(blog-discovery[data-view='list']) .cover {
-    grid-row: 1/3;
-    margin: 0;
+    flex: 0 0 clamp(10rem, 26%, 15rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
   }
-  :global(blog-discovery[data-view='list']) .post-card h2 {
-    font-size: 1.12rem;
-  }
-  :global(blog-discovery[data-view='list']) .post-card p {
+
+  :global(blog-discovery[data-view='list']) .cover-badge {
     display: none;
   }
+
+  :global(blog-discovery[data-view='list']) .post-card__body {
+    padding: 0;
+  }
+
+  :global(blog-discovery[data-view='list']) .post-card :is(h2, h3) {
+    font-size: 1.32rem;
+  }
+
+  :global(blog-discovery[data-view='list']) .post-card__footer {
+    border-top: 0;
+    padding-top: 0.2rem;
+  }
+
   @media (max-width: 36rem) {
     :global(blog-discovery[data-view='list']) .post-card {
-      grid-template-columns: 1fr;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-2);
     }
+
     :global(blog-discovery[data-view='list']) .cover {
+      flex: none;
+      width: 100%;
+    }
+
+    :global(blog-discovery[data-view='list']) .post-card__excerpt {
       display: none;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .cover :global(img) {
-      transition: transform 0.25s ease;
-    }
-    .post-card:is(:hover, :focus-within) .cover :global(img) {
-      transform: scale(1.035);
     }
   }
 </style>

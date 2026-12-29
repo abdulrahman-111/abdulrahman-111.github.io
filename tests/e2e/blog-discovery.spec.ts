@@ -40,3 +40,34 @@ test('writing index leads with course and series entry cards', async ({ page }) 
   await expect(entries.nth(1)).toHaveAttribute('href', '/blog/tcp-field-notes-01-two-clocks/');
   await expect(entries.nth(1)).toContainText('TCP Field Notes');
 });
+
+test('article covers render animated identity artwork and respect reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/blog/');
+  const stages = page.locator('.blog__grid .cover .cover-stage svg');
+  await expect(stages).toHaveCount(22);
+  const animatedCount = await page
+    .locator('.blog__grid .cover .cover-stage [class*="anim-"]')
+    .evaluateAll((els) => els.filter((el) => getComputedStyle(el).animationName !== 'none').length);
+  expect(animatedCount).toBeGreaterThan(20);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const stillRunning = await page
+    .locator('.blog__grid .cover .cover-stage [class*="anim-"]')
+    .evaluateAll((els) => els.filter((el) => getComputedStyle(el).animationName !== 'none').length);
+  expect(stillRunning).toBe(0);
+});
+
+test('post cards expose Hashnode-style metadata and tag pills', async ({ page }) => {
+  await page.goto('/blog/');
+  const cards = page.locator('.blog__grid .post-card');
+  await expect(cards).toHaveCount(22);
+  for (const card of await cards.all()) {
+    await expect(card.locator('.post-card__byline')).toContainText('Abdelrahman Gomaa');
+    await expect(card.locator('.post-card__byline')).toContainText('min read');
+    await expect(card.locator('.cover-badge')).toBeVisible();
+    expect(await card.locator('.post-card__tags li').count()).toBeLessThanOrEqual(2);
+  }
+});
