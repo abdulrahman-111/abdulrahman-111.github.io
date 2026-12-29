@@ -18,6 +18,12 @@
   --color-media-bg: #0d2038;
   --color-media-scrim: rgb(8 19 33 / 94%);
   --color-diagram-bg: #ffffff;
+  --color-console-bg: #0d2138;
+  --color-console-bg-deep: #091426;
+  --color-console-border: #273d58;
+  --color-console-text: #dbefff;
+  --color-console-muted: #bdd0ec;
+  --color-console-accent: #42f5c8;
   --color-warning: #ffce73;
   --color-warning-soft: rgb(255 206 115 / 12%);
   --color-note: #84caff;

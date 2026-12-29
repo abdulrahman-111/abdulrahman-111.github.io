@@ -207,10 +207,10 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
       text-align: center;
       padding: 0.35rem 0.7rem;
       font: 500 0.79rem var(--font-mono);
-      color: #d2faff;
-      background: #08182e;
-      border: 1px solid #30506c;
-      border-radius: 6px;
+      color: var(--color-console-text);
+      background: var(--color-console-bg-deep);
+      border: 1px solid var(--color-console-border);
+      border-radius: var(--radius-sm);
       pointer-events: none;
     }
   }
@@ -219,7 +219,9 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
     .systems-status[data-layer='1'] svg > g[data-layer='1'][transform],
     .systems-status[data-layer='2'] svg > g[data-layer='2'][transform] {
       translate: 0 -7px;
-      filter: drop-shadow(0 3px 7px #52d9f340);
+      filter: drop-shadow(
+        0 3px 7px color-mix(in srgb, var(--color-console-accent) 25%, transparent)
+      );
     }
     .systems-status svg > g[data-layer][transform] {
       transition:
@@ -230,11 +232,11 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
 
   .systems-status {
     min-width: 0;
-    border: 1px solid #2c4666;
-    border-radius: 1.2rem;
-    background: linear-gradient(130deg, #0d2138, #091426);
-    color: #dbefff;
-    box-shadow: 0 1rem 4rem #02071820;
+    border: 1px solid var(--color-console-border);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(130deg, var(--color-console-bg), var(--color-console-bg-deep));
+    color: var(--color-console-text);
+    box-shadow: var(--shadow-1);
     overflow: hidden;
   }
   svg {
@@ -252,29 +254,29 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
     flex-wrap: wrap;
   }
   .top {
-    border-bottom: 1px solid #273d58;
+    border-bottom: 1px solid var(--color-console-border);
   }
   .top span:before {
     content: '';
     display: inline-block;
     width: 0.5rem;
     height: 0.5rem;
-    background: #42f5c8;
+    background: var(--color-console-accent);
     border-radius: 50%;
     margin-right: 0.6rem;
-    box-shadow: 0 0 0.8rem #42f5c880;
+    box-shadow: 0 0 0.8rem color-mix(in srgb, var(--color-console-accent) 50%, transparent);
   }
   .bottom {
-    border-top: 1px solid #273d58;
+    border-top: 1px solid var(--color-console-border);
     padding-block: 0.4rem;
   }
   .bottom a {
-    color: #70ffdf;
+    color: var(--color-console-accent);
     text-decoration: none;
     line-height: 2.7;
   }
   .bottom button {
-    color: #bdd0ec;
+    color: var(--color-console-muted);
     font: inherit;
     font-size: 0.7rem;
     background: none;
@@ -348,7 +350,7 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
   .stack {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    border-top: 1px solid #273d58;
+    border-top: 1px solid var(--color-console-border);
   }
   .stack a {
     display: grid;
@@ -356,17 +358,12 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
     min-height: 43px;
     font: 500 clamp(0.65rem, 2.8vw, 0.8rem) var(--font-mono);
     text-decoration: none;
-    color: #d2c4ff;
+    color: var(--color-console-text);
     outline-offset: -4px;
   }
-  .stack a:nth-child(2) {
-    color: #91d4ff;
-  }
-  .stack a:last-child {
-    color: #76ffe0;
-  }
   .stack a:is(:hover, :focus-visible) {
-    background: #193451;
+    background: color-mix(in srgb, var(--color-console-accent) 12%, var(--color-console-bg));
+    color: var(--color-console-accent);
     text-decoration: underline;
   }
   @media (prefers-reduced-motion: no-preference) {

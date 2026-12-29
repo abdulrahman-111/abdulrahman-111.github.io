@@ -29,7 +29,12 @@ const lightThemeTokens = ['--color-award', '--color-media-bg', '--color-diagram-
 const hexCheckFiles = [
   'src/components/SectionHeader.astro',
   'src/components/RedirectPage.astro',
+  'src/components/Activity.astro',
+  'src/components/CpuSeries.astro',
+  'src/components/SystemsStatus.astro',
+  'src/components/ContactCta.astro',
   'src/pages/about.astro',
+  'src/pages/index.astro',
   'src/styles/components.css',
 ];
 
