@@ -299,7 +299,7 @@ const entries = [
     border-radius: var(--radius);
     background: var(--color-surface);
     color: var(--color-text);
-    box-shadow: 0 1rem 4rem #0008;
+    box-shadow: var(--shadow-1);
   }
   .command-search[open] {
     display: flex;
@@ -326,7 +326,7 @@ const entries = [
     }
   }
   .command-search::backdrop {
-    background: #020c1bcc;
+    background: var(--color-backdrop);
   }
   .command-search__head {
     display: flex;

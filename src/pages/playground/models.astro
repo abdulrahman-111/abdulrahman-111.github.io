@@ -185,9 +185,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 </script>
 <style>
   .lab {
-    --plot-bg: #121d25;
-    --plot-ink: #edf7f4;
-    --edge: #8da7aa;
+    --plot-bg: var(--color-plot-bg);
+    --plot-ink: var(--color-plot-ink);
+    --edge: var(--color-plot-edge);
     max-width: var(--content-width);
     padding-block: 2rem 6rem;
   }
@@ -252,8 +252,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     align-items: start;
   }
   .badge {
-    border: 1px solid #49b9b3;
-    border-radius: 100px;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-pill);
     padding: 0.35rem 0.6rem;
     color: var(--color-accent);
     font-size: 0.6rem;
@@ -279,10 +279,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     display: inline-block;
   }
   .coral {
-    background: #fb947d;
+    background: var(--color-plot-a);
   }
   .cyan {
-    background: #49c7d2;
+    background: var(--color-plot-b);
   }
   .query-icon {
     border: 1px solid currentColor;
@@ -293,13 +293,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     height: auto;
     aspect-ratio: 1;
     background: var(--plot-bg);
-    color: #597078;
+    color: var(--color-plot-grid);
     border-radius: 10px;
     cursor: crosshair;
     touch-action: none;
   }
   .plot-panel svg:focus-visible {
-    outline: 3px solid #49c7d2;
+    outline: 3px solid var(--color-plot-b);
     outline-offset: 3px;
   }
   .plot-caption,
@@ -322,7 +322,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   }
   .controls input {
     width: 100%;
-    accent-color: #49bfb9;
+    accent-color: var(--color-accent);
     margin: 1rem 0 0;
   }
   .prediction {
@@ -371,7 +371,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     font-size: 0.75rem;
   }
   .matrix div:not(:first-child) {
-    background: color-mix(in srgb, #49bfb9 12%, transparent);
+    background: var(--color-accent-soft);
     border-radius: 8px;
     padding: 0.8rem;
   }

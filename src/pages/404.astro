@@ -1,4 +1,5 @@
 ---
+import SectionHeader from '../components/SectionHeader.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -7,16 +8,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="The requested portfolio page could not be found."
 >
   <section class="not-found page-shell" data-reveal>
-    <p class="eyebrow">Error 404</p>
-    <h1>Page not found.</h1>
-    <p>
-      The requested page is not part of this site. Return home or browse the project case studies.
-    </p>
-    <div>
-      <a class="button-link" href="/">Return home</a><a
-        class="button-link button-link--secondary"
-        href="/projects/">View projects</a
-      >
+    <SectionHeader
+      eyebrow="Error 404"
+      title="Page not found."
+      description="The requested page is not part of this site. Return home or browse the project case studies."
+    />
+    <div class="cluster not-found__actions">
+      <a class="button-link button-link--primary" href="/">Return home</a>
+      <a class="button-link button-link--secondary" href="/projects/">View projects</a>
     </div>
   </section>
 </BaseLayout>
@@ -25,24 +24,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .not-found {
     display: grid;
     align-content: center;
+    gap: var(--space-4);
     min-height: 70vh;
     padding-block: var(--space-6);
-  }
-  .not-found h1 {
-    max-width: 12ch;
-    margin: var(--space-2) 0 var(--space-3);
-    font-size: clamp(3rem, 10vw, 7rem);
-    letter-spacing: -0.05em;
-    line-height: 0.95;
-  }
-  .not-found > p:not(.eyebrow) {
-    max-width: 38rem;
-    color: var(--color-text-muted);
-  }
-  .not-found div {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-3);
   }
 </style>

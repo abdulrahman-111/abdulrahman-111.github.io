@@ -31,6 +31,15 @@
   --color-console-gold: #ffcc87;
   --color-console-glow: #12465a;
   --color-console-backdrop: rgb(3 11 22 / 85%);
+  --color-backdrop: rgb(2 12 27 / 88%);
+  --color-chip-tile: #20526a;
+  --color-rose: #ff99ac;
+  --color-plot-bg: #121d25;
+  --color-plot-ink: #edf7f4;
+  --color-plot-edge: #8da7aa;
+  --color-plot-grid: #597078;
+  --color-plot-a: #fb947d;
+  --color-plot-b: #49c7d2;
   --color-warning: #ffce73;
   --color-warning-soft: rgb(255 206 115 / 12%);
   --color-note: #84caff;
@@ -103,6 +112,7 @@
   --color-diagram-bg: #ffffff;
   --color-warning: #885000;
   --color-warning-soft: rgb(136 80 0 / 10%);
+  --color-rose: #b42349;
   --color-note: #125a9c;
   --color-note-soft: rgb(18 90 156 / 10%);
   --shadow-1: 0 0.5rem 1.5rem rgb(12 25 50 / 10%);

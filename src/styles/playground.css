@@ -4,7 +4,7 @@
   --ink: var(--color-text-strong);
   --muted: var(--color-text-muted);
   --mint: var(--color-accent);
-  --rose: #ff99ac;
+  --rose: var(--color-rose);
   scroll-margin-top: 6rem;
   min-width: 0;
   & * {
@@ -567,20 +567,20 @@
   }
   & .console {
     font-family: var(--font-mono);
-    background: #060e1a;
-    border: 1px solid #304564;
+    background: var(--color-console-bg-deep);
+    border: 1px solid var(--color-console-border);
     border-radius: 0.85rem;
     overflow: hidden;
-    color: #e2edff;
+    color: var(--color-console-text);
   }
   & .console-top {
     padding: 0.7rem 1rem;
-    background: #172942;
+    background: var(--color-console-panel);
     font-size: 0.8rem;
   }
   & .console-top span {
     letter-spacing: 0.18rem;
-    color: #7fbaff;
+    color: var(--color-console-blue);
     margin-right: 0.7rem;
   }
   & .console pre {
@@ -591,19 +591,19 @@
     overflow-wrap: anywhere;
     padding: 1rem;
     font: 0.92rem/1.8 var(--font-mono);
-    color: #dceaff;
+    color: var(--color-console-text);
     background: none;
   }
   & .console a,
   & .console label {
-    color: #42f5c8;
+    color: var(--color-console-accent);
   }
   & .console form {
     display: flex;
     align-items: center;
     gap: 0.65rem;
     padding: 0.7rem 1rem;
-    border-top: 1px solid #304564;
+    border-top: 1px solid var(--color-console-border);
   }
   & .console input {
     flex: 1;
@@ -612,8 +612,8 @@
     padding: 0.45rem;
   }
   & .console button {
-    color: #42f5c8;
-    border-color: #567397;
+    color: var(--color-console-accent);
+    border-color: var(--color-console-line);
   }
   & .terminal-suggestions {
     display: flex;
@@ -666,7 +666,7 @@
   }
 }
 :root[data-theme='light'] .project-lab {
-  --rose: #b42349;
+  --rose: var(--color-rose);
 }
 @media (max-width: 62rem) {
   .project-lab .lab-controls button {

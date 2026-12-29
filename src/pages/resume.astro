@@ -26,7 +26,7 @@ const documentDetails = [
     <div class="resume__grid" data-reveal>
       {
         siteConfig.resumes.map((resume, index) => (
-          <article id={slugify(resume.label)} tabindex="-1">
+          <article class="card card--interactive" id={slugify(resume.label)} tabindex="-1">
             <p class="eyebrow">{index === 0 ? 'Full background' : 'Role focus'}</p>
             <h2>{resume.label}</h2>
             <p>{resume.focus}</p>
@@ -88,26 +88,13 @@ const documentDetails = [
     gap: var(--space-3);
     min-height: 20rem;
     padding: var(--space-5);
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    box-shadow: 0 0.625rem 1.875rem rgb(2 12 27 / 35%);
-    transition:
-      transform var(--transition-fast),
-      border-color var(--transition-fast),
-      box-shadow var(--transition-fast);
-  }
-  .resume__grid article:is(:hover, :focus-within) {
-    transform: translateY(-0.25rem);
-    border-color: var(--color-accent);
-    box-shadow: 0 0.875rem 2.25rem rgb(2 12 27 / 45%);
   }
   .resume__grid h2,
   .resume__grid p {
     margin: 0;
   }
   .resume__grid h2 {
-    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    font-size: var(--text-2xl);
     line-height: 1.1;
   }
   .resume__grid p:not(.eyebrow),
@@ -116,7 +103,7 @@ const documentDetails = [
   }
   .resume__details {
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: var(--text-xs);
   }
   .resume__grid details {
     border-top: 1px solid var(--color-border);
@@ -132,11 +119,12 @@ const documentDetails = [
     height: 25rem;
     margin-top: var(--space-2);
     border: 1px solid var(--color-border);
-    background: white;
+    border-radius: var(--radius-sm);
+    background: var(--color-diagram-bg);
   }
   .resume__grid details p {
     margin-top: var(--space-2);
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
   }
   .resume__grid .button-link {
     align-self: end;
@@ -145,10 +133,5 @@ const documentDetails = [
   }
   .resume__note {
     margin: calc(var(--space-4) * -1) 0 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .resume__grid article:is(:hover, :focus-within) {
-      transform: none;
-    }
   }
 </style>
