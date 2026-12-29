@@ -190,8 +190,12 @@ main:focus {
 /* Keep long technical titles readable and safe at narrow widths and text zoom. */
 h1,
 h2,
-h3 {
+h3,
+h4 {
+  font-family: var(--font-display);
   color: var(--color-text-strong);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -212,20 +216,9 @@ button {
 }
 @media (prefers-contrast: more) {
   :root {
-    --color-text-muted: #ccd6f6;
-    --color-border: #7b91b5;
-    --color-border-strong: #a7b4cf;
+    --color-text-muted: var(--color-text);
+    --color-border: var(--color-border-strong);
   }
-}
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-display);
-  color: var(--color-text-strong);
-  line-height: 1.2;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
 }
 .button-link {
   font: 600 0.93rem var(--font-sans);

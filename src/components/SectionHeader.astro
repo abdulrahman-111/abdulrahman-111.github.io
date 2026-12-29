@@ -1,35 +1,82 @@
 ---
 interface Props {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description?: string;
+  level?: 'h1' | 'h2';
+  id?: string;
+  action?: { href: string; label: string };
 }
 
-const { eyebrow, title, description } = Astro.props;
+const { eyebrow, title, description, level = 'h1', id, action } = Astro.props;
+const Heading = level;
 ---
 
-<header class="section-header" data-reveal>
-  <p class="eyebrow">{eyebrow}</p>
-  <h1>{title}</h1>
-  {description && <p>{description}</p>}
+<header class:list={['section-header', { 'section-header--h2': level === 'h2' }]} data-reveal>
+  <div class="section-header__copy">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <Heading id={id}>{title}</Heading>
+    {description && <p class="section-header__description">{description}</p>}
+  </div>
+  {
+    action && (
+      <a class="section-header__action" href={action.href}>
+        {action.label}
+      </a>
+    )
+  }
 </header>
 
 <style>
   .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .section-header__copy {
     max-width: 52rem;
+    min-width: 0;
   }
 
   .section-header h1 {
     margin: var(--space-2) 0 var(--space-3);
-    font-size: clamp(2.35rem, 7vw, 4.8rem);
+    font-size: var(--text-4xl);
     letter-spacing: -0.045em;
     line-height: 1;
   }
 
-  .section-header > p:last-child:not(.eyebrow) {
+  .section-header--h2 h2 {
+    margin: 0.4rem 0 0;
+    font-size: var(--text-2xl);
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+  }
+
+  .section-header__description {
     max-width: 46rem;
     margin: 0;
     color: var(--color-text-muted);
-    font-size: 1.08rem;
+    font-size: var(--text-lg);
+  }
+
+  .section-header--h2 .section-header__description {
+    margin-top: var(--space-1);
+    font-size: var(--text-base);
+  }
+
+  .section-header__action {
+    flex: 0 0 auto;
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .section-header__action:hover {
+    text-decoration: underline;
   }
 </style>

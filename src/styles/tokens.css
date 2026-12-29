@@ -13,11 +13,37 @@
   --color-accent-soft: rgb(100 255 218 / 10%);
   --color-focus: #42f5c8;
 
+  /* Semantic roles */
+  --color-award: #ffce73;
+  --color-media-bg: #0d2038;
+  --color-media-scrim: rgb(8 19 33 / 94%);
+  --color-diagram-bg: #ffffff;
+  --color-warning: #ffce73;
+  --color-warning-soft: rgb(255 206 115 / 12%);
+  --color-note: #84caff;
+  --color-note-soft: rgb(132 202 255 / 12%);
+
+  /* Data / diagram tokens only — do not use for page decoration */
+  --blue: #84caff;
+  --violet: #c6adff;
+  --gold: var(--color-award);
+
   --font-sans:
     'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk Variable', var(--font-sans);
   --font-mono:
     'JetBrains Mono Variable', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  /* Type scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.6rem, 3vw, 2.25rem);
+  --text-3xl: clamp(2rem, 4.5vw, 3rem);
+  --text-4xl: clamp(2.5rem, 6vw, 4.5rem);
 
   --space-1: 0.5rem;
   --space-2: 0.75rem;
@@ -26,25 +52,28 @@
   --space-5: 2rem;
   --space-6: 3rem;
   --space-7: 4.5rem;
+  --section-gap: clamp(2.5rem, 5vw, 4.5rem);
 
   --content-width: 70rem;
   --reading-width: 43rem;
   --site-header-height: 4.5rem;
-  --radius: 0.75rem;
+
+  /* Shape & elevation */
+  --radius-sm: 0.45rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius: var(--radius-md);
   --radius-pill: 999px;
+  --shadow-1: 0 0.6rem 1.8rem rgb(2 12 27 / 28%);
+
   --transition-fast: 180ms ease;
   --transition-medium: 320ms ease;
 }
-:root {
-  --blue: #84caff;
-  --violet: #c6adff;
-  --gold: #ffce73;
-  --font-display: 'Space Grotesk Variable', var(--font-sans);
-}
+
 :root[data-theme='light'] {
   color-scheme: light;
   --color-canvas: #f7f9fd;
-  --color-surface: white;
+  --color-surface: #ffffff;
   --color-surface-raised: #eaf1fa;
   --color-border: #cedae9;
   --color-border-strong: #95aac3;
@@ -52,9 +81,20 @@
   --color-text-strong: #0c1932;
   --color-text-muted: #465a73;
   --color-accent: #006d59;
-  --color-accent-soft: #00785a10;
+  --color-accent-soft: rgb(0 120 90 / 8%);
   --color-focus: #006653;
-  --gold: #885000;
+
+  --color-award: #885000;
+  --color-media-bg: #eaf1fa;
+  --color-media-scrim: rgb(12 25 50 / 88%);
+  --color-diagram-bg: #ffffff;
+  --color-warning: #885000;
+  --color-warning-soft: rgb(136 80 0 / 10%);
+  --color-note: #125a9c;
+  --color-note-soft: rgb(18 90 156 / 10%);
+  --shadow-1: 0 0.5rem 1.5rem rgb(12 25 50 / 10%);
+
+  --gold: var(--color-award);
   --violet: #7042b8;
   --blue: #125a9c;
 }
