@@ -1,6 +1,6 @@
 ---
 title: C7 computer and MiniOS
-summary: A five-stage RISC-V processor, a simulated SoC with 128 KiB of RAM and a preemptive kernel that boots to an interactive UART shell.
+summary: We built a simulated RISC-V computer with 128 KiB of RAM. It boots MiniOS, runs a shell and uses timer interrupts to switch tasks.
 rank: 11
 featured: false
 period: '2026'
@@ -35,7 +35,7 @@ C7 was our joint Computer Architecture and Operating Systems project. Our [RV32I
 
 ## Boot and preemption
 
-The first instruction lives at `0x80000000`. Startup installs the stack and trap vector, clears BSS and calls the kernel. MiniOS allocates task stacks statically. A timer can interrupt one task and return through a different 144-byte frame. A FIFO ready queue gives runnable tasks rotating turns. Semaphores and a mutex coordinate a producer and consumer.
+The first instruction lives at `0x80000000`. Startup installs the stack and trap vector, clears BSS and calls the kernel. MiniOS is a preemptive kernel that allocates task stacks statically. A timer can interrupt one task and return through a different 144-byte frame. A FIFO ready queue gives runnable tasks rotating turns. Semaphores and a mutex coordinate a producer and consumer.
 
 Open **MiniOS boot** in [riscVisualizer](https://abdulrahman-111.github.io/riscVisualizer/). Wait for `C7>`, select the UART terminal and enter `demo`. Then try `load on`, `ps`, `soak`, `sync` and `load off`. The [scheduling walkthrough](/blog/scheduling-toward-a-minios/) explains how to read the counters. The browser scheduling lab above illustrates simplified policies separately.
 
@@ -49,7 +49,7 @@ This is a simulated machine with trusted machine-mode tasks. The tests cover fin
 
 ## Documentation and evidence
 
-[C7 source repository](https://github.com/Ziad-7/C7) · Public release planned. The manuals and recorded runs below are available now.
+**Source availability:** Public release of the full C7 repository is planned. The manuals, SoC guide and recorded runs below are available now.
 
 - [Full C7 manual](/course/C7.pdf) and [architecture sheets](/course/C7-Architecture.pdf)
 - [Public SoC hardware and simulation guide](https://github.com/abdulrahman-111/riscVisualizer/tree/main/Hardware/SoC)

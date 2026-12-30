@@ -32,11 +32,22 @@ const published = post.data.published.toLocaleDateString('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 });
-const badgeLabel = cpu
-  ? `RV32I · Lab ${post.id.startsWith('scheduling') ? 9 : Number(post.id.split('-')[1])}`
-  : post.id.startsWith('tcp-field-notes-')
-    ? `TCP · Part ${Number(post.id.split('-')[3])}`
+const courseLabNum = cpu
+  ? post.id.startsWith('scheduling')
+    ? 9
+    : Number(post.id.split('-')[1])
+  : null;
+const tcpPartNum = post.id.startsWith('tcp-field-notes-') ? Number(post.id.split('-')[3]) : null;
+const badgeLabel = courseLabNum
+  ? `RV32I · Lab ${courseLabNum}`
+  : tcpPartNum
+    ? `TCP · Part ${tcpPartNum}`
     : (categoryLabels[post.data.category] ?? post.data.category);
+const sequenceLabel = courseLabNum
+  ? `Lab ${courseLabNum} of 10`
+  : tcpPartNum
+    ? `Part ${tcpPartNum} of 3`
+    : null;
 const cardTags = post.data.tags.slice(0, 2);
 ---
 
@@ -60,6 +71,16 @@ const cardTags = post.data.tags.slice(0, 2);
     <div class="post-card__byline">
       <span class="avatar" aria-hidden="true">AG</span>
       <span class="author">Abdelrahman Gomaa</span>
+      {
+        sequenceLabel && (
+          <>
+            <span class="sep" aria-hidden="true">
+              ·
+            </span>
+            <span class="post-card__sequence">{sequenceLabel}</span>
+          </>
+        )
+      }
       <span class="sep" aria-hidden="true">·</span>
       <time datetime={post.data.published.toISOString()}>{published}</time>
       <span class="sep" aria-hidden="true">·</span>
@@ -102,13 +123,26 @@ const cardTags = post.data.tags.slice(0, 2);
     text-decoration: none;
   }
 
+  /* Console palette ensures high contrast against dark covers in both dark and light themes */
   .cover-badge {
     position: absolute;
     top: 0.65rem;
     right: 0.65rem;
     z-index: 2;
-    background: var(--color-media-scrim);
-    backdrop-filter: blur(0.35rem);
+    background: var(--color-console-bg-deep);
+    border-color: color-mix(in srgb, var(--color-console-accent) 65%, transparent);
+    color: var(--color-console-accent);
+  }
+
+  .cover-badge.badge--award {
+    border-color: color-mix(in srgb, var(--color-console-gold) 70%, transparent);
+    color: var(--color-console-gold);
+  }
+
+  .post-card__sequence {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-weight: 600;
   }
 
   .post-card__body {

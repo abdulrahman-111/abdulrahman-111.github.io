@@ -15,6 +15,11 @@ const year = Math.max(0, ...(project.data.period.match(/20[0-9][0-9]/g) ?? []).m
 const hasDemo = Boolean(project.data.demoUrl);
 const hasSource = Boolean(project.data.repoUrl) && project.id !== 'taxiflow';
 const hasLab = ['warsha-hub', 'rv32i-minios', 'end-to-end-devops-pipeline'].includes(project.id);
+const disciplineLabels: Record<string, string> = {
+  'rv32i-cpu': 'Processor design',
+  'rv32i-minios': 'Computer architecture & OS',
+};
+const disciplineCue = disciplineLabels[project.id];
 ---
 
 <article
@@ -30,7 +35,7 @@ const hasLab = ['warsha-hub', 'rv32i-minios', 'end-to-end-devops-pipeline'].incl
       >
         <img
           src={media.thumbnail}
-          alt={media.alt}
+          alt={'thumbnailAlt' in media ? media.thumbnailAlt : media.alt}
           width={media.width}
           height={media.height}
           loading="lazy"
@@ -43,7 +48,8 @@ const hasLab = ['warsha-hub', 'rv32i-minios', 'end-to-end-devops-pipeline'].incl
 
   <div class="project-card__body">
     <div class="meta">
-      {variant === 'featured' && <span>{project.data.domain}</span>}
+      {disciplineCue && <span class="project-card__discipline">{disciplineCue}</span>}
+      {variant === 'featured' && !disciplineCue && <span>{project.data.domain}</span>}
       {year > 0 && <span>{year}</span>}
       <span>{project.data.collaborative ? 'Collaborative' : 'Solo'}</span>
       {project.id === 'cityfix' && <span class="badge badge--award">1st place</span>}
@@ -114,6 +120,11 @@ const hasLab = ['warsha-hub', 'rv32i-minios', 'end-to-end-devops-pipeline'].incl
     transition: transform var(--transition-medium);
   }
 
+  .project-card__image img[src*='pipe-main'] {
+    background: var(--color-diagram-bg);
+    padding: 0.35rem;
+  }
+
   .project-card:hover .project-card__image img {
     transform: scale(1.03);
   }
@@ -156,6 +167,11 @@ const hasLab = ['warsha-hub', 'rv32i-minios', 'end-to-end-devops-pipeline'].incl
 
   .project-card :is(h2, h3) a:hover {
     color: var(--color-accent);
+  }
+
+  .project-card__discipline {
+    color: var(--color-accent);
+    font-weight: 600;
   }
 
   .project-card__summary {

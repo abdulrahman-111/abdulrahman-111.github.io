@@ -64,13 +64,12 @@ test('desktop social rail stays outside the content shell at its display thresho
   expect(rail!.x + rail!.width).toBeLessThanOrEqual(shell!.x);
 });
 
-test('opening sequence plays once per session', async ({ page }) => {
+test('opening sequence does not block initial homepage content', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.opening-sequence')).toHaveCount(0, { timeout: 3000 });
-  await page.goto('/');
-  const seq = page.locator('.opening-sequence');
-  await expect(seq).toHaveAttribute('data-skipped', 'true');
-  await expect(seq).toBeHidden();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Abdelrahman Gomaa Hassaan' }),
+  ).toBeVisible();
 });
 
 test('3D icons render across core pages and respect reduced motion', async ({ page }) => {

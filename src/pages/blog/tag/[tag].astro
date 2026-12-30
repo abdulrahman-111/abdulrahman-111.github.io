@@ -48,6 +48,28 @@ const { tag, posts } = Astro.props;
   </section>
 </BaseLayout>
 
+<script>
+  document.querySelector('.filtered__grid')?.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest('a[href^="/blog/"]');
+    if (!link) return;
+    const href = link.getAttribute('href') ?? '';
+    if (
+      href.startsWith('/blog/category/') ||
+      href.startsWith('/blog/tag/') ||
+      href === '/blog/rv32i/'
+    ) {
+      return;
+    }
+    try {
+      sessionStorage.setItem('writing-return-url', location.pathname + location.search);
+    } catch {
+      /* Storage optional */
+    }
+  });
+</script>
+
 <style>
   .filtered {
     display: grid;

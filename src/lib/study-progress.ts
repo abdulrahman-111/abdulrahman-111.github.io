@@ -22,7 +22,7 @@ export function writeStudy(key: string, value: string | null) {
   }
 }
 export function storageStatus() {
-  return persistent ? 'Saved on this device' : 'Storage unavailable · This page only';
+  return persistent ? 'Saved in this browser' : 'Storage unavailable · This page only';
 }
 export function bindCompletion(box: HTMLInputElement, refresh: () => void) {
   const sync = () => {

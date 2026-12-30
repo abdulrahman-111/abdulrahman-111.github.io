@@ -131,19 +131,25 @@ const featuredProjects = projects.filter((project) => project.data.featured).sli
         eyebrow="2023–2025 · GitHub archive"
         title="Earlier engineering work"
       />
-      <div class="earlier__list">
-        {
-          earlierProjects.map((item) => (
-            <div class="archive-line" id={item.repo}>
-              <span>{item.year}</span>
-              <h3>
-                <a href={'https://github.com/abdulrahman-111/' + item.repo}>{item.name} ↗</a>
-              </h3>
-              <p>{item.detail}</p>
-            </div>
-          ))
-        }
-      </div>
+      <p class="earlier-scope" data-earlier-scope hidden>
+        Showing archive entries outside the project filters above.
+      </p>
+      <details class="earlier-disclosure" data-earlier-details open>
+        <summary>Browse {earlierProjects.length} earlier GitHub projects</summary>
+        <div class="earlier__list">
+          {
+            earlierProjects.map((item) => (
+              <div class="archive-line" id={item.repo}>
+                <span>{item.year}</span>
+                <h3>
+                  <a href={'https://github.com/abdulrahman-111/' + item.repo}>{item.name} ↗</a>
+                </h3>
+                <p>{item.detail}</p>
+              </div>
+            ))
+          }
+        </div>
+      </details>
       <p class="diagrams-download">
         <a href="/architecture/portfolio.drawio" download>
           Download all {projects.length} architecture diagrams (.drawio) ↓
@@ -159,8 +165,8 @@ const featuredProjects = projects.filter((project) => project.data.featured).sli
   .projects {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--section-gap);
-    padding-block: var(--space-5) var(--space-6);
+    gap: var(--space-4);
+    padding-block: var(--space-4) var(--space-6);
   }
 
   .projects > * {
@@ -169,16 +175,32 @@ const featuredProjects = projects.filter((project) => project.data.featured).sli
 
   .project-domains {
     display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: var(--space-1);
-    gap: var(--space-1);
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .project-domains :global(.is-empty) {
+    opacity: 0.55;
   }
 
   .project-domains span {
     color: var(--color-accent);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
+  }
+
+  .earlier-scope {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .earlier-disclosure summary {
+    cursor: pointer;
+    color: var(--color-accent);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    padding-block: 0.35rem;
   }
 
   .featured-row {

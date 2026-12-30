@@ -25,24 +25,10 @@
 </div>
 <script>
   const intro = document.querySelector<HTMLElement>('.opening-sequence');
-  if (intro && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    try {
-      if (!sessionStorage.getItem('portfolio-intro-seen')) {
-        sessionStorage.setItem('portfolio-intro-seen', '1');
-        intro.classList.add('is-playing');
-        const finish = () => intro.remove();
-        intro.addEventListener('animationend', (event) => {
-          if (event.target === intro) finish();
-        });
-        window.addEventListener('keydown', finish, { once: true });
-        window.addEventListener('pointerdown', finish, { once: true });
-        setTimeout(finish, 1500);
-      } else {
-        intro.dataset.skipped = 'true';
-      }
-    } catch {
-      /* The portfolio remains usable if browser storage is disabled. */
-    }
+  if (intro) {
+    // Keep the homepage name and primary actions immediately visible and interactive.
+    intro.dataset.skipped = 'true';
+    intro.remove();
   }
 </script>
 <style>

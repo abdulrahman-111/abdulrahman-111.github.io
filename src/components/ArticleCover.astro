@@ -31,8 +31,8 @@ const sizes = {
     width="1200"
     height="630"
     alt=""
-    loading={placement === 'card' ? 'lazy' : 'eager'}
-    fetchpriority={placement === 'article' ? 'high' : 'auto'}
+    loading={spec || placement === 'card' ? 'lazy' : 'eager'}
+    fetchpriority={spec ? 'low' : placement === 'article' ? 'high' : 'auto'}
     decoding="async"
   />
   {
@@ -183,7 +183,7 @@ const sizes = {
     width: 11cqi;
   }
 
-  /* Pure-CSS artwork animations */
+  /* Pure-CSS artwork animations: calm still frame at rest; animate on intentional hover or focus. */
   .cover-stage :global(.anim-flow) {
     stroke-dasharray: 28 96;
     animation: cover-flow 2.8s linear infinite;
@@ -230,6 +230,16 @@ const sizes = {
   }
   .cover-stage :global(.anim-delay-2) {
     animation-delay: 0.9s;
+  }
+
+  .article-cover-frame :global([class*='anim-']) {
+    animation-play-state: paused;
+  }
+
+  :global(a:hover) .cover-stage :global([class*='anim-']),
+  :global(a:focus-visible) .cover-stage :global([class*='anim-']),
+  :global(.post-card:is(:hover, :focus-within)) .cover-stage :global([class*='anim-']) {
+    animation-play-state: running;
   }
 
   @keyframes cover-flow {

@@ -25,9 +25,9 @@ test('guided experiment can expand, share and exit from the keyboard', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.locator('[data-share-lab]').click();
   await expect(page.locator('[data-share-status]')).toContainText('copied');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    '/playground/?lab=scheduler#sandbox',
-  );
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('/playground/?lab=scheduler');
+  expect(copied).toContain('#sandbox');
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-focus-workspace]')).toHaveAttribute('aria-pressed', 'false');
 });

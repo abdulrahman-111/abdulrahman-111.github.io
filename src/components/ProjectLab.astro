@@ -56,11 +56,14 @@ const icons = [
       ></a
     >
   </nav>
-  <div class="workspace-toolbar">
-    <div><strong>Experiment workspace</strong><span>Five quick experiments</span></div>
+  <div class="workspace-toolbar" id="workspace">
+    <div>
+      <strong>Experiment workspace</strong><span>Five quick experiments</span>
+      <a class="workspace-return" data-from-return hidden href="/projects/">← Back</a>
+    </div>
     <div class="workspace-actions">
       <button type="button" data-focus-workspace aria-pressed="false">Expand workspace</button
-      ><button type="button" data-share-lab>Copy lab link</button><span
+      ><button type="button" data-share-lab>Copy link to this lab</button><span
         data-share-status
         role="status"></span>
     </div>
@@ -235,7 +238,10 @@ const icons = [
         >
         </div><p data-schedule-summary role="status">
           Enable JavaScript to explore the schedule.
-        </p><div data-schedule-metrics></div>
+        </p><p class="schedule-delta" data-schedule-delta aria-live="polite"></p><div
+          data-schedule-metrics
+        >
+        </div>
       </div>
     </div>
   </div>
@@ -369,21 +375,57 @@ const icons = [
       const status = lab.querySelector<HTMLElement>('[data-share-status]')!;
       try {
         const link = new URL('/playground/', location.origin);
-        const active = buttons.find((button) => button.getAttribute('aria-pressed') === 'true')
-          ?.dataset.labSelect;
-        link.searchParams.set('lab', active ?? 'pipeline');
+        const active =
+          buttons.find((button) => button.getAttribute('aria-pressed') === 'true')?.dataset
+            .labSelect ?? 'pipeline';
+        link.searchParams.set('lab', active);
+        let note = 'Lab link copied (opens with default settings)';
+        if (active === 'scheduler') {
+          const algo = lab.querySelector<HTMLSelectElement>('#algorithm')?.value;
+          const q = lab.querySelector<HTMLInputElement>('#quantum')?.value;
+          if (algo && ['rr', 'fcfs', 'sjf'].includes(algo)) link.searchParams.set('algo', algo);
+          if (q && /^\d+$/.test(q) && Number(q) >= 1 && Number(q) <= 8)
+            link.searchParams.set('q', q);
+          note = 'Lab link copied with scheduler settings';
+        }
         link.hash = 'sandbox';
         await navigator.clipboard.writeText(link.href);
-        status.textContent = 'Lab link copied';
+        status.textContent = note;
       } catch {
         status.textContent = 'Copy the link from your address bar';
       }
     });
+    const returnMap: Record<string, [string, string]> = {
+      'rv32i-minios': ['C7 computer and MiniOS', '/projects/rv32i-minios/'],
+      'end-to-end-devops-pipeline': [
+        'End-to-End DevOps Pipeline',
+        '/projects/end-to-end-devops-pipeline/',
+      ],
+      'warsha-hub': ['Warsha Hub', '/projects/warsha-hub/'],
+      rv32i: ['From RISC-V to MiniOS course', '/blog/rv32i/'],
+    };
+    const initialParams = new URL(location.href).searchParams;
+    const fromKey = initialParams.get('from');
+    const returnEl = lab.querySelector<HTMLAnchorElement>('[data-from-return]');
+    if (fromKey && returnEl && returnMap[fromKey]) {
+      const [label, href] = returnMap[fromKey]!;
+      returnEl.textContent = `← Back to ${label}`;
+      returnEl.href = href;
+      returnEl.hidden = false;
+    }
     lab.dataset.ready = '';
-    const requested = new URL(location.href).searchParams.get('lab');
+    const requested = initialParams.get('lab');
     select(
       buttons.some((button) => button.dataset.labSelect === requested) ? requested! : 'pipeline',
     );
+    const initAlgo = initialParams.get('algo');
+    const initQ = initialParams.get('q');
+    if (initAlgo && ['rr', 'fcfs', 'sjf'].includes(initAlgo)) {
+      lab.querySelector<HTMLSelectElement>('#algorithm')!.value = initAlgo;
+    }
+    if (initQ && /^\d+$/.test(initQ) && Number(initQ) >= 1 && Number(initQ) <= 8) {
+      lab.querySelector<HTMLInputElement>('#quantum')!.value = initQ;
+    }
     window.addEventListener('popstate', () => {
       const name = new URL(location.href).searchParams.get('lab');
       select(buttons.some((button) => button.dataset.labSelect === name) ? name! : 'pipeline');
@@ -507,6 +549,8 @@ const icons = [
     skills.forEach((input) => input.addEventListener('change', updatePeers));
     updatePeers();
     const quantum = lab.querySelector<HTMLInputElement>('#quantum')!;
+    let prevSchedule: { slices: number; switches: number; total: number } | null = null;
+    const deltaEl = lab.querySelector<HTMLElement>('[data-schedule-delta]');
     const updateSchedule = () => {
       const value = Number(quantum.value);
       lab.querySelector('[data-quantum-value]')!.textContent = String(value);
@@ -556,9 +600,38 @@ const icons = [
           return block;
         }),
       );
+      const sliceCount = slices.filter((s) => s.process >= 0).length;
+      const switchCount = Math.max(
+        0,
+        slices.filter(
+          (slice, index) =>
+            index > 0 &&
+            slice.process >= 0 &&
+            slices[index - 1]!.process >= 0 &&
+            slice.process !== slices[index - 1]?.process,
+        ).length,
+      );
+      const totalUnits = slices.length ? slices.at(-1)!.end : 0;
       lab.querySelector('[data-schedule-summary]')!.textContent = slices.length
-        ? `${slices.filter((s) => s.process >= 0).length} CPU slices · ${Math.max(0, slices.filter((slice, index) => index > 0 && slice.process >= 0 && slices[index - 1]!.process >= 0 && slice.process !== slices[index - 1]?.process).length)} process switches · ${slices.at(-1)!.end} total time units.`
+        ? `${sliceCount} CPU slices · ${switchCount} process switches · ${totalUnits} total time units.`
         : 'Enter whole-number arrivals from 0–20 and bursts from 1–20.';
+      if (deltaEl) {
+        if (slices.length && prevSchedule) {
+          const diff = switchCount - prevSchedule.switches;
+          if (diff !== 0 && totalUnits === prevSchedule.total) {
+            deltaEl.textContent = `${Math.abs(diff)} ${diff < 0 ? 'fewer' : 'more'} ${Math.abs(diff) === 1 ? 'switch' : 'switches'}. Total work is unchanged because this model assumes zero switching cost.`;
+          } else if (diff !== 0) {
+            deltaEl.textContent = `${Math.abs(diff)} ${diff < 0 ? 'fewer' : 'more'} ${Math.abs(diff) === 1 ? 'switch' : 'switches'}; total time changed from ${prevSchedule.total} to ${totalUnits}.`;
+          } else {
+            deltaEl.textContent = '';
+          }
+        } else {
+          deltaEl.textContent = '';
+        }
+      }
+      prevSchedule = slices.length
+        ? { slices: sliceCount, switches: switchCount, total: totalUnits }
+        : null;
     };
     quantum.addEventListener('input', updateSchedule);
     lab

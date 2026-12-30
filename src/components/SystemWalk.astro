@@ -15,25 +15,51 @@ const events = [
 
 <system-walk aria-label="Illustrated execution sequence" role="group" data-frame="0">
   <div class="scene">
-    <div class="heading"><span>RV32I {cpuOnly ? '· Pipeline' : '· C7 SoC'}</span><b>Task A</b></div>
+    <div class="heading">
+      <span>RV32I {cpuOnly ? '· Pipeline' : '· C7 SoC'} · Illustrated sequence</span>
+      <b>Task A</b>
+    </div>
     <div class="core"><ChipArt /></div>
     <div class="states" aria-hidden="true">
-      {events.map(([code], i) => <span class:list={{ active: i === 0, os: i >= 5 }}>{code}</span>)}
+      {
+        events.map(([code], i) => (
+          <span
+            class:list={{
+              active: i === 0,
+              os: i >= 5,
+              'boundary-start': !cpuOnly && i === 5,
+            }}
+          >
+            {code}
+          </span>
+        ))
+      }
     </div>
+    {
+      !cpuOnly && (
+        <p class="boundary-note">
+          One instruction, then a timer interrupt. Steps do not represent equal clock cycles.
+        </p>
+      )
+    }
   </div>
   <div class="caption">
     {
       events.map(([, label, description], i) => (
         <div hidden={i !== 0} class="frame">
-          <>
-            <strong>{label}</strong>
-            <p>{description}</p>
-          </>
+          <small class="step-num">
+            Step {i + 1} of {events.length}
+            {!cpuOnly && (i < 5 ? ' · Hardware pipeline' : ' · Trap & MiniOS')}
+          </small>
+          <strong>{label}</strong>
+          <p>{description}</p>
         </div>
       ))
     }
     <div class="controls" hidden>
-      <button type="button" data-play>Play</button><button type="button" data-next>Step →</button>
+      <button type="button" data-prev aria-label="Previous step">← Prev</button>
+      <button type="button" data-play>Play</button>
+      <button type="button" data-next>Step →</button>
     </div>
   </div>
 </system-walk>
@@ -42,6 +68,7 @@ const events = [
     connectedCallback() {
       const frames = [...this.querySelectorAll<HTMLElement>('.frame')];
       const phases = [...this.querySelectorAll<HTMLElement>('.states span')];
+      const prev = this.querySelector<HTMLButtonElement>('[data-prev]')!;
       const play = this.querySelector<HTMLButtonElement>('[data-play]')!;
       const next = this.querySelector<HTMLButtonElement>('[data-next]')!;
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,6 +96,11 @@ const events = [
             else show(step + 1);
             sync();
           }, 1900);
+      };
+      prev.onclick = () => {
+        running = false;
+        show((step - 1 + frames.length) % frames.length);
+        sync();
       };
       play.onclick = () => {
         if (!running && step === frames.length - 1) show(0);
@@ -108,7 +140,7 @@ const events = [
       this.stop();
     }
   }
-  customElements.define('system-walk', SystemWalk);
+  if (!customElements.get('system-walk')) customElements.define('system-walk', SystemWalk);
 </script>
 <style>
   system-walk {
@@ -145,12 +177,13 @@ const events = [
   }
   .heading,
   .states {
-    font: 600 0.74rem var(--font-mono);
+    font: 600 0.72rem var(--font-mono);
     color: var(--color-console-muted);
-    padding: 0.9rem 1rem;
+    padding: 0.85rem 1rem;
   }
   .heading b {
     color: var(--signal);
+    white-space: nowrap;
   }
   .heading b:before {
     content: '';
@@ -159,55 +192,75 @@ const events = [
     height: 0.5rem;
     background: currentColor;
     border-radius: 50%;
-    margin-right: 0.5rem;
+    margin-right: 0.45rem;
     box-shadow: 0 0 0.65rem currentColor;
   }
   .core {
     overflow: hidden;
     display: grid;
     place-content: center;
-    height: clamp(9rem, 16vw, 14rem);
+    height: clamp(8.5rem, 15vw, 13rem);
   }
   .core :global(svg) {
-    width: clamp(16rem, 30vw, 28rem);
+    width: clamp(15rem, 28vw, 26rem);
     color: var(--signal);
     transition: color 0.35s;
   }
   .states {
-    gap: 0.28rem;
-    padding: 0.7rem 0.8rem 1rem;
+    gap: 0.25rem;
+    padding: 0.65rem 0.8rem 0.4rem;
   }
   .states span {
     flex: 1;
     text-align: center;
     border-top: 3px solid var(--color-console-border);
-    padding-top: 0.4rem;
-    font-size: clamp(0.61rem, 1vw, 0.76rem);
+    padding-top: 0.35rem;
+    font-size: clamp(0.6rem, 1vw, 0.74rem);
   }
   .states .os {
     border-color: color-mix(in srgb, var(--color-console-gold) 45%, var(--color-console-bg));
   }
+  .states .boundary-start {
+    margin-left: 0.35rem;
+    padding-left: 0.2rem;
+    border-left: 1px dashed var(--color-console-border);
+  }
   .states .active {
-    border-color: var(--signal);
+    border-top-color: var(--signal);
     color: var(--signal);
     background: linear-gradient(
       color-mix(in srgb, var(--color-console-accent) 12%, transparent),
       transparent
     );
   }
+  .boundary-note {
+    margin: 0;
+    padding: 0 1rem 0.75rem;
+    font-size: 0.72rem;
+    color: var(--color-console-muted);
+  }
   .caption {
-    padding: 1rem;
-    min-height: 8rem;
+    padding: 0.9rem 1rem;
+    min-height: 8.5rem;
     border-top: 1px solid var(--color-console-border);
     align-items: flex-start;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .step-num {
+    display: block;
+    font: 600 0.7rem var(--font-mono);
+    color: var(--color-console-muted);
+    margin-bottom: 0.2rem;
   }
   .caption strong {
+    display: block;
     color: var(--signal);
-    font-size: 1.06rem;
+    font-size: 1.05rem;
     line-height: 1.3;
   }
   .caption p {
-    margin: 0.35rem 0 0;
+    margin: 0.25rem 0 0;
     font-size: 0.9rem;
     line-height: 1.45;
     color: var(--color-console-text);
@@ -215,36 +268,22 @@ const events = [
   .controls:not([hidden]) {
     display: flex;
     gap: 0.4rem;
-    flex-shrink: 0;
+    width: 100%;
   }
   button {
+    flex: 1;
     background: var(--color-console-panel);
     color: var(--color-console-text);
     border: 1px solid var(--color-console-border);
     border-radius: 0.55rem;
     font-size: 0.82rem;
-    min-height: 2.5rem;
-    width: 4.25rem;
+    min-height: 2.6rem;
     cursor: pointer;
   }
   button:hover,
   button:focus-visible {
     color: var(--color-console-bg-deep);
     background: var(--signal);
-  }
-  @media (max-width: 62rem) {
-    .caption {
-      flex-direction: column;
-    }
-    .frame {
-      min-height: 5rem;
-    }
-    .controls:not([hidden]) {
-      width: 100%;
-    }
-    button {
-      flex: 1;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .core :global(svg) {

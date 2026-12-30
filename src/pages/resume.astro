@@ -89,20 +89,21 @@ const documentDetails = [
 
   .resume {
     display: grid;
-    gap: var(--space-6);
-    padding-block: var(--space-6);
+    gap: var(--space-4);
+    padding-block: var(--space-4) var(--space-6);
   }
   .resume__grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     gap: var(--space-3);
+    align-items: stretch;
   }
   .resume__grid article {
-    display: grid;
-    align-content: start;
-    gap: var(--space-3);
-    min-height: 20rem;
-    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-height: 19rem;
+    padding: var(--space-4);
   }
   .resume-card__head {
     display: flex;
@@ -114,14 +115,16 @@ const documentDetails = [
     margin: 0;
   }
   .resume__grid h2 {
-    font-size: var(--text-2xl);
-    line-height: 1.1;
+    font-size: var(--text-xl);
+    line-height: 1.15;
   }
   .resume__grid p:not(.eyebrow),
   .resume__note {
     color: var(--color-text-muted);
   }
   .resume__details {
+    margin-top: auto;
+    padding-top: var(--space-1);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
   }
@@ -133,6 +136,7 @@ const documentDetails = [
     cursor: pointer;
     color: var(--color-accent);
     font-weight: 600;
+    font-size: var(--text-sm);
   }
   .resume__grid iframe {
     width: 100%;
@@ -147,11 +151,10 @@ const documentDetails = [
     font-size: var(--text-sm);
   }
   .resume__grid .button-link {
-    align-self: end;
-    justify-self: start;
-    margin-top: auto;
+    align-self: flex-start;
   }
   .resume__note {
-    margin: calc(var(--space-4) * -1) 0 0;
+    margin: 0;
+    font-size: var(--text-sm);
   }
 </style>

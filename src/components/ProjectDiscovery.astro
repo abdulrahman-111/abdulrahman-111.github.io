@@ -5,7 +5,7 @@ interface Props {
 const { total } = Astro.props;
 ---
 
-<project-discovery>
+<project-discovery data-total={total}>
   <form
     class="project-search"
     role="search"
@@ -13,20 +13,23 @@ const { total } = Astro.props;
     data-project-controls
     hidden
   >
-    <label for="project-query">Find a project</label>
-    <div class="project-search__field">
-      <input
-        id="project-query"
-        name="q"
-        type="search"
-        placeholder="Try Docker or Python"
-        autocomplete="off"
-        aria-controls="project-results"
-      />
-      <button type="button" data-project-reset>Reset filters</button>
+    <label class="sr-only" for="project-query">Find a project</label>
+    <div class="project-search__row">
+      <div class="project-search__field">
+        <input
+          id="project-query"
+          name="q"
+          type="search"
+          placeholder="Search projects (e.g. Docker, Python, RISC-V)"
+          autocomplete="off"
+          aria-controls="project-results"
+        />
+        <button type="button" data-project-reset>Reset filters</button>
+      </div>
+      <p data-project-count role="status" aria-live="polite">{total} projects</p>
     </div>
     <details class="project-search__more">
-      <summary>Filters, sort & view</summary>
+      <summary>Filters, sort &amp; view</summary>
       <div class="project-search__options">
         <label
           >Ownership <select name="ownership"
@@ -59,7 +62,6 @@ const { total } = Astro.props;
         </div>
       </div>
     </details>
-    <p data-project-count role="status" aria-live="polite">{total} projects</p>
   </form>
   <slot />
   <div class="project-empty" data-project-empty hidden>
@@ -71,6 +73,8 @@ const { total } = Astro.props;
 </project-discovery>
 
 <script>
+  import { matchesTechnicalQuery } from '../lib/search';
+
   class ProjectDiscovery extends HTMLElement {
     connectedCallback() {
       const form = this.querySelector<HTMLFormElement>('[data-project-controls]');
@@ -86,27 +90,41 @@ const { total } = Astro.props;
       const links = [...this.querySelectorAll<HTMLAnchorElement>('[data-project-area]')];
       const items = [...this.querySelectorAll<HTMLElement>('[data-project-item]')];
       const featured = this.querySelector<HTMLElement>('[data-featured-row]');
+      const earlierScope = document.querySelector<HTMLElement>('[data-earlier-scope]');
+      const earlierDetails = document.querySelector<HTMLDetailsElement>('[data-earlier-details]');
+      const total = Number(this.dataset.total ?? items.length);
       if (!form || !input || !count || !empty || !reset || !ownership || !availability || !sort)
         return;
-      const normalize = (value: string) => value.toLocaleLowerCase('en-US').trim();
       const index = items.map((element) => ({
         element,
-        text: normalize(element.dataset.search ?? ''),
-        area: element.dataset.area,
+        text: element.dataset.search ?? '',
+        area: element.dataset.area ?? '',
       }));
       const apply = () => {
         const requestedArea = window.location.hash.slice(1);
         const area = groups.some((group) => group.id === requestedArea) ? requestedArea : '';
-        const tokens = normalize(input.value).split(/\s+/).filter(Boolean);
+        const query = input.value.trim();
+
+        // First compute matches ignoring area so per-area counts reflect the active search/filters.
+        const areaCounts = new Map<string, number>();
+        let allMatchingCount = 0;
         let visible = 0;
+
         for (const item of index) {
-          item.element.hidden =
-            Boolean(area && item.area !== area) ||
-            Boolean(ownership.value && item.element.dataset.ownership !== ownership.value) ||
-            Boolean(availability.value && item.element.dataset[availability.value] !== 'true') ||
-            !tokens.every((token) => item.text.includes(token));
+          const matchesNonArea =
+            (!ownership.value || item.element.dataset.ownership === ownership.value) &&
+            (!availability.value || item.element.dataset[availability.value] === 'true') &&
+            matchesTechnicalQuery(item.text, query);
+
+          if (matchesNonArea) {
+            allMatchingCount += 1;
+            areaCounts.set(item.area, (areaCounts.get(item.area) ?? 0) + 1);
+          }
+
+          item.element.hidden = !matchesNonArea || Boolean(area && item.area !== area);
           if (!item.element.hidden) visible += 1;
         }
+
         for (const group of groups) {
           const grid = group.querySelector<HTMLElement>('.projects__grid');
           const children = [...(grid?.querySelectorAll<HTMLElement>('[data-project-item]') ?? [])];
@@ -125,21 +143,40 @@ const { total } = Astro.props;
           children.forEach((child) => grid?.append(child));
           group.hidden = !group.querySelector('[data-project-item]:not([hidden])');
         }
+
         for (const link of links) {
-          const selected = link.hash === `#${area || 'all-projects'}`;
+          const linkArea = link.hash.slice(1);
+          const isAll = linkArea === 'all-projects';
+          const selected = isAll ? !area : linkArea === area;
+          const badge = link.querySelector('span');
+          const n = isAll ? allMatchingCount : (areaCounts.get(linkArea) ?? 0);
+          if (badge) badge.textContent = String(n);
+          link.classList.toggle('is-empty', !isAll && n === 0);
           if (selected) link.setAttribute('aria-current', 'location');
           else link.removeAttribute('aria-current');
         }
-        count.textContent = `${visible} ${visible === 1 ? 'project' : 'projects'}${area ? ` in ${groups.find((group) => group.id === area)?.dataset.projectGroup}` : ''}`;
-        empty.hidden = visible > 0;
+
         const isFiltered = Boolean(
-          input.value.trim() ||
-          area ||
-          ownership.value ||
-          availability.value ||
-          sort.value !== 'rank',
+          query || area || ownership.value || availability.value || sort.value !== 'rank',
         );
+        const areaName = area
+          ? groups.find((group) => group.id === area)?.dataset.projectGroup
+          : '';
+        count.textContent =
+          isFiltered && !area
+            ? `${visible} of ${total} ${total === 1 ? 'project' : 'projects'}`
+            : `${visible} ${visible === 1 ? 'project' : 'projects'}${areaName ? ` in ${areaName}` : ''}`;
+
+        empty.hidden = visible > 0;
         if (featured) featured.hidden = isFiltered;
+        if (earlierScope) earlierScope.hidden = !isFiltered;
+        if (earlierDetails && isFiltered && earlierDetails.dataset.autoCollapsed !== 'true') {
+          earlierDetails.open = false;
+          earlierDetails.dataset.autoCollapsed = 'true';
+        } else if (earlierDetails && !isFiltered) {
+          earlierDetails.open = true;
+          delete earlierDetails.dataset.autoCollapsed;
+        }
         reset.disabled =
           !input.value &&
           !area &&
@@ -199,28 +236,42 @@ const { total } = Astro.props;
     display: grid;
     min-width: 0;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
+    gap: var(--space-4);
   }
   .project-search {
-    padding: var(--space-4);
+    padding: var(--space-3);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius);
     background: var(--color-surface);
   }
-  .project-search label {
-    display: block;
-    font-weight: 700;
-    margin-bottom: var(--space-2);
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .project-search__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
   }
   .project-search__field {
     display: flex;
+    flex: 1 1 20rem;
     gap: var(--space-2);
-    flex-wrap: wrap;
+    min-width: 0;
   }
   .project-search input {
-    flex: 1 1 20rem;
+    flex: 1 1 auto;
     min-width: 0;
-    padding: 0.85rem 1rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 0.9rem;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius);
     background: var(--color-canvas);
@@ -230,12 +281,14 @@ const { total } = Astro.props;
     color: var(--color-text-muted);
   }
   .project-search button {
-    padding: 0.75rem 1rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius);
     background: transparent;
     color: var(--color-text);
     cursor: pointer;
+    white-space: nowrap;
   }
   .project-search button:disabled {
     color: var(--color-text-muted);
@@ -255,7 +308,7 @@ const { total } = Astro.props;
     flex-wrap: wrap;
     gap: var(--space-2);
     align-items: end;
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
   }
   .project-search__options label {
     display: grid;
@@ -263,6 +316,7 @@ const { total } = Astro.props;
     margin: 0;
     color: var(--color-text-muted);
     font-size: 0.75rem;
+    font-weight: 700;
   }
   .project-search select {
     min-height: 2.5rem;
@@ -277,16 +331,19 @@ const { total } = Astro.props;
     gap: 0.3rem;
   }
   .project-search__views button {
-    padding: 0.55rem 0.7rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.75rem;
   }
   .project-search__views button[aria-pressed='true'] {
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
   .project-search p {
-    margin: var(--space-2) 0 0;
+    margin: 0;
     color: var(--color-text-muted);
-    font-size: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    white-space: nowrap;
   }
   .project-empty {
     padding: var(--space-5);
@@ -304,30 +361,21 @@ const { total } = Astro.props;
       gap: 1rem;
     }
     .project-search {
-      padding: 0.85rem;
+      padding: 0.75rem;
     }
     .project-search__field {
-      flex-wrap: nowrap;
+      flex-basis: 100%;
       gap: 0.45rem;
     }
     .project-search input {
-      padding: 0.65rem;
       font-size: 0.9rem;
     }
     .project-search button {
-      padding: 0.5rem;
-      white-space: nowrap;
+      padding: 0.5rem 0.65rem;
       font-size: 0.8rem;
-    }
-    .project-search__more {
-      float: left;
-    }
-    .project-search__more[open] {
-      float: none;
     }
     .project-search p {
-      text-align: right;
-      font-size: 0.8rem;
+      margin-left: auto;
     }
   }
 </style>

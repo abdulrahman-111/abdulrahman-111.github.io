@@ -1,5 +1,5 @@
 ---
-import { isCoursePost } from '../../data/cpu-course';
+import { isCoursePost, lessons as courseLessons } from '../../data/cpu-course';
 import ChipArt from '../../components/ChipArt.astro';
 import ArticleCover from '../../components/ArticleCover.astro';
 import { siteConfig } from '../../data/site';
@@ -36,8 +36,8 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((first, 
         <p class="eyebrow">Engineering publication · {posts.length} articles</p>
         <h1>Abdelrahman’s Writing</h1>
         <p class="pub-intro__tagline">
-          Guides and field notes for students and engineers—from RISC-V processors and Linux shells
-          to TCP and Kubernetes.
+          Build a RISC-V computer, trace TCP packets or follow a deployment into Kubernetes. Each
+          guide shows the evidence behind the result.
         </p>
       </div>
       <div class="pub-intro__actions">
@@ -57,7 +57,8 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((first, 
           <div class="entry-card__head">
             <Icon3D name="chip" size="md" tone="accent" />
             <span class="entry-card__meta">
-              Computer Architecture &amp; OS · {courseMinutes} min total
+              Computer Architecture &amp; OS · About {courseMinutes} min of reading ·{' '}
+              {course.length} labs
             </span>
           </div>
           <h2>From RISC‑V to MiniOS</h2>
@@ -81,7 +82,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((first, 
           <div class="entry-card__head">
             <Icon3D name="network" size="md" tone="blue" />
             <span class="entry-card__meta">
-              Networking field notes · {tcpMinutes} min total
+              Networking field notes · About {tcpMinutes} min of reading · {tcpSeries.length} parts
             </span>
           </div>
           <h2>TCP Field Notes</h2>
@@ -94,12 +95,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((first, 
     </div>
 
     <div id="library" class="library-head">
-      <SectionHeader
-        level="h2"
-        eyebrow="Feed"
-        title="All posts"
-        description={`${posts.length} published notes`}
-      />
+      <SectionHeader level="h2" title="All posts" />
       <details class="disclosure tags-disclosure">
         <summary>Browse tags ({tags.length})</summary>
         <TagList tags={tags} linked />
@@ -109,21 +105,25 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((first, 
     <BlogControls total={posts.length}>
       <ol class="blog__grid" data-blog-results>
         {
-          posts.map((post) => (
-            <li
-              data-blog-item
-              data-id={post.id}
-              data-title={post.data.title}
-              data-description={post.data.description}
-              data-category={post.data.category}
-              data-tags={JSON.stringify(post.data.tags)}
-              data-published={post.data.published.getTime()}
-              data-reading-minutes={getReadingTime(post.body ?? '')}
-              data-featured={post.data.featured ? 'true' : 'false'}
-            >
-              <PostCard post={post} featured={post.data.featured} showCopy />
-            </li>
-          ))
+          posts.map((post) => {
+            const lessonIndex = courseLessons.findIndex((lesson) => lesson.slug === post.id);
+            return (
+              <li
+                data-blog-item
+                data-id={post.id}
+                data-title={post.data.title}
+                data-description={post.data.description}
+                data-category={post.data.category}
+                data-tags={JSON.stringify(post.data.tags)}
+                data-published={post.data.published.getTime()}
+                data-reading-minutes={getReadingTime(post.body ?? '')}
+                data-course-order={lessonIndex >= 0 ? String(lessonIndex + 1) : undefined}
+                data-featured={post.data.featured ? 'true' : 'false'}
+              >
+                <PostCard post={post} featured={post.data.featured} showCopy />
+              </li>
+            );
+          })
         }
       </ol>
     </BlogControls>
@@ -239,8 +239,9 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((first, 
     top: 0.75rem;
     right: 0.75rem;
     z-index: 2;
-    background: var(--color-media-scrim);
-    backdrop-filter: blur(0.35rem);
+    background: var(--color-console-bg-deep);
+    border-color: color-mix(in srgb, var(--color-console-accent) 65%, transparent);
+    color: var(--color-console-accent);
   }
 
   .entry-card__body {

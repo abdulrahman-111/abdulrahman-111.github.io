@@ -182,38 +182,19 @@ const icons: Record<Icon3DName, string> = {
     display: block;
     overflow: visible;
     filter: drop-shadow(
-      0 4px 8px color-mix(in srgb, var(--color-console-bg-deep) 45%, transparent)
+      0 3px 6px color-mix(in srgb, var(--color-console-bg-deep) 40%, transparent)
     );
-    transition: transform var(--transition-fast);
   }
 
-  .icon-3d :global(.icon-3d__core) {
-    animation: icon3d-glow 3.4s ease-in-out infinite;
-  }
-
-  .icon-3d:hover svg,
-  :global(.card--interactive:hover) .icon-3d svg,
-  :global(a:hover) .icon-3d svg {
-    transform: translateY(-3px) rotateX(8deg) rotateY(-8deg) scale(1.06);
-  }
-
-  @keyframes icon3d-glow {
-    0%,
-    100% {
-      filter: brightness(0.95);
-    }
-    50% {
-      filter: brightness(1.18);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: no-preference) {
     .icon-3d svg {
-      transition: none;
+      transition: transform var(--transition-fast);
     }
 
-    .icon-3d :global(.icon-3d__core) {
-      animation: none !important;
+    :global(.card--interactive:is(:hover, :focus-visible, :focus-within)) .icon-3d svg,
+    :global(a:is(:hover, :focus-visible)) .icon-3d svg,
+    :global(button:is(:hover, :focus-visible)) .icon-3d svg {
+      transform: translateY(-2px);
     }
   }
 

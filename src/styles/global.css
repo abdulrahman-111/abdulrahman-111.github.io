@@ -15,7 +15,6 @@ html.has-js {
 }
 
 body {
-  min-width: 20rem;
   margin: 0;
   background-color: var(--color-canvas);
   background-image: none;
@@ -208,7 +207,7 @@ button {
 }
 :where(.article-prose, .project-prose) {
   font-size: 1.0625rem;
-  line-height: 1.85;
+  line-height: 1.75;
 }
 :where(.article-prose, .project-prose) a {
   text-decoration-thickness: 0.1em;

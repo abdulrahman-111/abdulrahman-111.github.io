@@ -100,7 +100,8 @@
   },
   "rv32i-cpu": {
     "src": "/course/pipeline.webp",
-    "thumbnail": "/course/pipeline-small.webp",
+    "thumbnail": "/blog/rv32i/preview/pipe-main.webp",
+    "thumbnailAlt": "Five-stage RV32I pipeline schematic built in Logisim Evolution",
     "alt": "Live five-stage pipeline in riscVisualizer",
     "caption": "The load-use lesson stops at the register dependency before the bubble.",
     "kind": "Screenshot",

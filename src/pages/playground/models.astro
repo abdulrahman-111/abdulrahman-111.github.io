@@ -5,6 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 <BaseLayout
   title="Model Lab | Playground"
   description="Explore nearest neighbors, classification thresholds, and a confusion matrix with a small synthetic dataset."
+  focusMode
 >
   <div class="page-shell lab">
     <a class="back" href="/playground/">← Back to playground</a>
@@ -66,8 +67,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <aside class="side">
         <section class="panel evaluation" aria-labelledby="eval-title">
           <p class="eyebrow">Evaluation</p><h2 id="eval-title">Test the decision</h2><p>
-            Apply the same model to 12 separate, fixed synthetic examples. Predict B when its
-            neighbor vote meets the threshold.
+            Moving the point changes this prediction. Changing the voting threshold also affects the
+            12 separate, fixed synthetic evaluation examples.
           </p>
           <div class="controls">
             <label for="threshold">B vote threshold <strong id="threshold-value">50%</strong></label

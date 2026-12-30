@@ -8,11 +8,39 @@ const traces = [
   'M480 266 H429 L350 224 H317',
 ];
 const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
+const systemLayers = [
+  {
+    key: 'compute',
+    label: 'Compute',
+    shortProject: 'C7 & MiniOS',
+    note: 'C7 computer · MiniOS',
+    aria: 'Compute — C7 and MiniOS',
+    href: '/projects/rv32i-minios/',
+  },
+  {
+    key: 'runtime',
+    label: 'Runtime',
+    shortProject: 'DevOps Pipeline',
+    note: 'Kubernetes · Jenkins & Argo CD',
+    aria: 'Runtime — Kubernetes delivery pipeline',
+    href: '/projects/end-to-end-devops-pipeline/',
+  },
+  {
+    key: 'inference',
+    label: 'Inference',
+    shortProject: 'Smart Attendance',
+    note: 'Smart Attendance · Computer vision',
+    aria: 'Inference — Smart Attendance',
+    href: '/projects/smart-attendance-system/',
+  },
+] as const;
 ---
 
 <aside class="systems-status" aria-labelledby="systems-status-title">
   <div class="top">
-    <span id="systems-status-title">Live status</span><time data-cairo-clock>Cairo · Egypt</time>
+    <span id="systems-status-title">Explore my systems</span><time data-cairo-clock
+      >Cairo · Egypt</time
+    >
   </div>
   <svg viewBox="0 0 520 306" fill="none" aria-hidden="true">
     <defs>
@@ -112,15 +140,19 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
       ><text x="38" y="248" fill="#c8acff">COMPUTE</text></g
     >
   </svg>
-  <nav class="stack" aria-label="Explore projects by system layer">
-    <a href="/projects/rv32i-minios/" aria-label="Compute — C7 and MiniOS">Compute ↗</a>
-    <a
-      href="/projects/end-to-end-devops-pipeline/"
-      aria-label="Runtime — Kubernetes delivery pipeline">Runtime ↗</a
-    >
-    <a href="/projects/smart-attendance-system/" aria-label="Inference — Smart Attendance"
-      >Inference ↗</a
-    >
+  <nav
+    class="stack"
+    aria-label="Explore projects by system layer"
+    data-layer-notes={JSON.stringify(systemLayers.map((l) => l.note))}
+  >
+    {
+      systemLayers.map((layer) => (
+        <a href={layer.href} aria-label={layer.aria}>
+          <span>{layer.label} ↗</span>
+          <small>{layer.shortProject}</small>
+        </a>
+      ))
+    }
   </nav>
   <div class="layer-note" aria-hidden="true"></div>
   <div class="bottom">
@@ -156,11 +188,14 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
   if (panel && toggle) {
     toggle.hidden = false;
     const detail = panel.querySelector<HTMLElement>('.layer-note')!;
-    const labels = [
-      'RV32I CPU · Logisim & Verilog',
-      'Kubernetes · Jenkins & Argo CD',
-      'Smart Attendance · Computer vision',
-    ];
+    const nav = panel.querySelector<HTMLElement>('.stack[data-layer-notes]');
+    const labels: string[] = nav?.dataset.layerNotes
+      ? JSON.parse(nav.dataset.layerNotes)
+      : [
+          'C7 computer · MiniOS',
+          'Kubernetes · Jenkins & Argo CD',
+          'Smart Attendance · Computer vision',
+        ];
     panel.querySelectorAll<HTMLAnchorElement>('.stack a').forEach((link, i) => {
       const show = () => {
         detail.textContent = labels[i]!;
@@ -355,11 +390,22 @@ const layers = ['#987afa', '#4fb9ff', '#45f5d0'];
   .stack a {
     display: grid;
     place-items: center;
-    min-height: 43px;
-    font: 500 clamp(0.65rem, 2.8vw, 0.8rem) var(--font-mono);
+    align-content: center;
+    gap: 0.1rem;
+    min-height: 48px;
+    padding: 0.35rem 0.25rem;
+    font: 600 clamp(0.68rem, 2.5vw, 0.8rem) var(--font-mono);
     text-decoration: none;
     color: var(--color-console-text);
     outline-offset: -4px;
+    text-align: center;
+  }
+  .stack a small {
+    font-family: var(--font-sans);
+    font-size: clamp(0.6rem, 2vw, 0.7rem);
+    font-weight: 500;
+    color: var(--color-console-muted);
+    line-height: 1.2;
   }
   .stack a:is(:hover, :focus-visible) {
     background: color-mix(in srgb, var(--color-console-accent) 12%, var(--color-console-bg));

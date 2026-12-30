@@ -1,6 +1,7 @@
 export interface Practice {
   kit: [string, string];
   term: [string, string];
+  criterion: string;
   prompt: string;
   hint: string;
   choices: [string, string][];
@@ -16,6 +17,7 @@ export const practice: Record<string, Practice> = {
       'PC · Program counter',
       'The byte address of the instruction being fetched. In this ROM, one row holds four bytes.',
     ],
+    criterion: 'I traced both register writes and checked the final values.',
     prompt:
       'The PC reads 0x14. Which ROM row should the address splitter select? Give the row in decimal.',
     hint: 'Convert the byte address to decimal first. The two lowest bits select a byte within a word.',
@@ -23,7 +25,7 @@ export const practice: Record<string, Practice> = {
     choices: [
       [
         'Row 20',
-        '20 counts bytes. Each ROM row covers four of them. Try dividing the byte address by the row width.',
+        'You picked the byte address. Each ROM row holds four bytes. Which row starts at byte 20?',
       ],
       [
         'Row 5',
@@ -38,6 +40,7 @@ export const practice: Record<string, Practice> = {
       'Byte lane',
       'One of four eight-bit positions in a word. A byte store changes only the selected lane.',
     ],
+    criterion: 'I verified RAM word 0, x4, and the branch target after five clock edges.',
     prompt:
       'A word holds 0x11223344. Store the byte 0xAA at the base address plus one. Which word will a little-endian load return?',
     hint: 'Write the bytes in order of increasing address, starting with 44. Count offsets from zero.',
@@ -60,6 +63,8 @@ export const practice: Record<string, Practice> = {
       'Valid bit',
       'A one marks a real instruction in the stage. A zero prevents stale control and data bits from changing state.',
     ],
+    criterion:
+      'I probed each pipeline register valid bit and traced three independent instructions.',
     prompt:
       'An ideal five-stage pipeline starts empty. If fetch begins in cycle 1, when does instruction 6 finish writeback?',
     hint: 'Draw five boxes for the first instruction. Each independent instruction after it needs one more cycle.',
@@ -85,6 +90,7 @@ export const practice: Record<string, Practice> = {
       'Bubble',
       'An invalid stage slot. During a load-use stall the load can advance while the dependent instruction waits in Decode.',
     ],
+    criterion: 'I compared edges 6 and 7 for the stall and edges 9 and 10 for the redirect.',
     prompt:
       'At edge 6, LW is in Execute and ADD needs its result. Which stage should contain a bubble just after edge 7?',
     hint: 'The consumer must stay in Decode while the load continues toward RAM. Look at the slot between them.',
@@ -113,6 +119,7 @@ export const practice: Record<string, Practice> = {
       'CPI · Cycles per instruction',
       'Divide clock cycles by retired instructions. Comparing elapsed times also requires the clock frequencies.',
     ],
+    criterion: 'I explained why the scheduled loop drops from 2,053 to 1,797 cycles.',
     prompt:
       'The scheduled loop takes 1,797 clocks for 1,283 retired instructions. What is its CPI, rounded to two decimals?',
     hint: 'Keep the units in the requested order. Count clocks above the division line and completed instructions below.',
@@ -138,6 +145,7 @@ export const practice: Record<string, Practice> = {
       'MMIO · Memory-mapped I/O',
       'A load or store selects a device register by address. Some reads have side effects.',
     ],
+    criterion: 'I traced separate input and output GPIO registers and the UART status offset.',
     prompt:
       'The UART has one received byte waiting. Which operation checks readiness while keeping the byte available for the shell?',
     hint: 'Find the difference between the data port and the status register. Check the required access width.',
@@ -160,6 +168,7 @@ export const practice: Record<string, Practice> = {
       'BSS · Zero-initialized storage',
       'The linker reserves memory for zero-initialized objects. Startup clears it before the kernel runs.',
     ],
+    criterion: 'I checked the reset vector, BSS range, and boot stack gap in the memory map.',
     prompt:
       'RAM is 131,072 bytes. The image through BSS uses 98,384 bytes and the boot stack reserves 4,096. How many bytes remain unassigned?',
     hint: 'The task stacks are already inside BSS. The boot stack is reserved separately.',
@@ -182,6 +191,7 @@ export const practice: Record<string, Practice> = {
       'mepc · Machine exception PC',
       'A control register holding the address used by MRET. A kernel can change this address before returning.',
     ],
+    criterion: 'I compared the return PC after a timer interrupt with an ECALL.',
     prompt:
       'An ECALL at 0x80001000 requests a service. The call completes. Where should that task resume on this RV32I core?',
     hint: 'Compare a completed service with an instruction that was interrupted before it could commit.',
@@ -207,6 +217,7 @@ export const practice: Record<string, Practice> = {
       'Ready queue',
       'The ordered list of tasks eligible to run. The current task, idle task and sleeping tasks sit outside this queue.',
     ],
+    criterion: 'I subtracted starting IRQ and YIELD counts to separate preemption from yields.',
     prompt:
       'A runs and C waits in the ready queue. B wakes on this tick before A rejoins the tail. Who runs next?',
     hint: 'Keep the existing head. Append the newly ready task, then append the interrupted task.',
@@ -229,6 +240,7 @@ export const practice: Record<string, Practice> = {
       'Queue occupancy',
       'The number of items waiting in the buffer at one instant. Sequence errors must be checked separately.',
     ],
+    criterion: 'I verified fairness, occupancy, and ordering errors across C7 and QEMU logs.',
     prompt:
       'A protected snapshot shows 379 produced, 378 consumed, one item queued and one sequence error. Does the queue pass?',
     hint: 'Check the count equation and the ordering counter independently.',

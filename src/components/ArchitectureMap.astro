@@ -9,6 +9,17 @@ const path = '/architecture/' + slug;
 const x = (id: Position) => 40 + 420 * (id.charCodeAt(0) - 97);
 const y = (id: Position) => 202 + 156 * (Number(id[1]) - 1);
 const tones = ['#79d2ff', '#baadff', '#5defcb'];
+const stepNarrativeOverrides: Record<string, string[]> = {
+  'rv32i-minios': [
+    'The CPU reads its next instruction from shared RAM. The program starts at 0x80000000.',
+    'A load or store can reach a device register. The address determines whether the CPU talks to UART or GPIO.',
+    'The machine timer raises a trap request into machine mode so the kernel can regain control.',
+    'Shared RAM holds the MiniOS image and static task stacks loaded during boot.',
+    'UART and GPIO carry interactive shell bytes and board switches/LEDs to the console driver.',
+    'Timer ticks drive the scheduler so runnable tasks take rotating turns.',
+  ],
+};
+const stepNarratives = stepNarrativeOverrides[slug] ?? [];
 ---
 
 <section id="architecture" class="map page-shell" aria-labelledby="map-title">
@@ -76,6 +87,7 @@ const tones = ['#79d2ff', '#baadff', '#5defcb'];
     <div class="toolbar" aria-label="Map controls">
       <button type="button" data-action="zoom-in" aria-label="Zoom in">+</button>
       <button type="button" data-action="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" data-action="fit">Fit map</button>
       <button type="button" data-action="reset">Reset view</button>
       <span class="zoom-status" aria-live="polite">100%</span>
       <span class="hint">Select a node to trace its connections. Drag to pan.</span>
@@ -91,7 +103,21 @@ const tones = ['#79d2ff', '#baadff', '#5defcb'];
         viewBox="0 0 1200 650"
         role="group"
         aria-label={graph.title + ' interactive architecture'}
+        data-narratives={JSON.stringify(stepNarratives)}
       >
+        <defs>
+          <marker
+            id={`arrow-${slug}`}
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#42f5c8"></path>
+          </marker>
+        </defs>
         <rect width="1200" height="650" fill="#0a172b"></rect>
         {
           graph.columns.map((title, i) => (
@@ -108,9 +134,10 @@ const tones = ['#79d2ff', '#baadff', '#5defcb'];
             const from = y(a) + Math.sign(y(b) - y(a)) * 30;
             const to = y(b) + Math.sign(y(a) - y(b)) * 30;
             return (
-              <g class="route" data-source={a} data-target={b}>
+              <g class="route" data-source={a} data-target={b} data-edge-label={label}>
                 <path
                   d={`M${left} ${from} C${mid + 20} ${from},${mid - 20} ${to},${right - 6} ${to}`}
+                  marker-end={`url(#arrow-${slug})`}
                 />
                 <rect x={mid - 54} y={(from + to) / 2 - 14} width="108" height="28" rx="8" />
                 <text x={mid} y={(from + to) / 2 + 5} text-anchor="middle">
@@ -313,7 +340,16 @@ const tones = ['#79d2ff', '#baadff', '#5defcb'];
     const stepDescription = dialog.querySelector<HTMLElement>('.step-description')!;
     const previous = dialog.querySelector<HTMLButtonElement>('[data-step="previous"]')!;
     const next = dialog.querySelector<HTMLButtonElement>('[data-step="next"]')!;
+    const narratives: string[] = svg.dataset.narratives ? JSON.parse(svg.dataset.narratives) : [];
     let step = -1;
+    const fitAll = () => {
+      const frame = viewport.getBoundingClientRect();
+      if (!frame.width || !frame.height) return;
+      dx = 0;
+      dy = 0;
+      scale = Math.min(1, frame.width / Math.max(svg.clientWidth, 1));
+      render();
+    };
     const showStep = () => {
       const route = routes[step];
       if (!route) return;
@@ -321,10 +357,11 @@ const tones = ['#79d2ff', '#baadff', '#5defcb'];
       const target = nodes.find((node) => node.dataset.node === route.dataset.target);
       const name = (node: SVGGElement | undefined) =>
         node?.querySelector('.node-title')?.textContent?.trim() || '';
-      const detail = (node: SVGGElement | undefined) =>
-        node?.querySelector('.node-detail')?.textContent?.trim() || '';
+      const edgeLabel =
+        route.dataset.edgeLabel || route.querySelector('text')?.textContent?.trim() || '';
       stepTitle.textContent = `Step ${step + 1} of ${routes.length} · ${name(source)} → ${name(target)}`;
-      stepDescription.textContent = `${detail(source)} → ${detail(target)} · ${route.querySelector('text')?.textContent?.trim()}`;
+      stepDescription.textContent =
+        narratives[step] ?? `${name(source)} connects to ${name(target)} (${edgeLabel}).`;
       selection.textContent =
         'Follow the highlighted path or select a node to explore its connections.';
       if (source && target) {
@@ -380,12 +417,14 @@ const tones = ['#79d2ff', '#baadff', '#5defcb'];
     open.hidden = false;
     open.addEventListener('click', () => {
       dialog.showModal();
+      fitAll();
       viewport.focus();
     });
     dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => open.focus());
     dialog.querySelector('[data-action="zoom-in"]')!.addEventListener('click', () => zoom(0.25));
     dialog.querySelector('[data-action="zoom-out"]')!.addEventListener('click', () => zoom(-0.25));
+    dialog.querySelector('[data-action="fit"]')?.addEventListener('click', fitAll);
     dialog.querySelector('[data-action="reset"]')!.addEventListener('click', () => {
       nodes.forEach((node) => node.setAttribute('aria-pressed', 'false'));
       routes.forEach((route) => route.classList.remove('highlight'));
@@ -506,11 +545,16 @@ const tones = ['#79d2ff', '#baadff', '#5defcb'];
     background: var(--color-surface);
     color: var(--color-text);
   }
+  .explorer[open] {
+    display: flex;
+    flex-direction: column;
+  }
   .explorer::backdrop {
     background: var(--color-console-backdrop);
   }
   .walkthrough {
     display: flex;
+    flex-shrink: 0;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
@@ -518,8 +562,10 @@ const tones = ['#79d2ff', '#baadff', '#5defcb'];
   }
   .walkthrough p {
     margin: 0.25rem 0 0;
+    min-height: 2.8rem;
     color: var(--color-text-muted);
     font-size: 0.9rem;
+    line-height: 1.45;
   }
   .step-controls {
     display: flex;
@@ -533,6 +579,7 @@ const tones = ['#79d2ff', '#baadff', '#5defcb'];
   .explorer-head,
   .toolbar {
     display: flex;
+    flex-shrink: 0;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
@@ -554,9 +601,14 @@ const tones = ['#79d2ff', '#baadff', '#5defcb'];
     font-size: 0.85rem;
     color: var(--color-text-muted);
   }
+  .selection {
+    flex-shrink: 0;
+    margin: 0.6rem 0 0;
+  }
   .viewport {
-    height: calc(100% - 15rem);
-    min-height: 14rem;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 12rem;
     overflow: hidden;
     border-radius: var(--radius-md);
     background: var(--color-console-bg-deep);
@@ -669,7 +721,8 @@ const tones = ['#79d2ff', '#baadff', '#5defcb'];
       display: none;
     }
     .viewport {
-      height: 35vh;
+      flex: 1 1 auto;
+      height: auto;
       min-height: 12rem;
     }
   }

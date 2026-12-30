@@ -57,8 +57,13 @@ test('diagram selection, zoom and keyboard dismissal', async ({ page }) => {
   await page.locator('.explore').click();
   await page.locator('.interactive-node').first().press('Enter');
   await expect(page.locator('.route.highlight').first()).toBeVisible();
+  const initialZoom = Number.parseInt(
+    (await page.locator('.zoom-status').textContent()) ?? '100',
+    10,
+  );
+  expect(initialZoom).toBeLessThanOrEqual(100);
   await page.locator('[data-action="zoom-in"]').click();
-  await expect(page.locator('.zoom-status')).toHaveText('125%');
+  await expect(page.locator('.zoom-status')).toHaveText(`${initialZoom + 25}%`);
   await page.keyboard.press('Escape');
   await expect(page.locator('.explore')).toBeFocused();
 });

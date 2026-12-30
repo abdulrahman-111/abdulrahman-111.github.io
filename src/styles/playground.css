@@ -942,3 +942,26 @@ html:not(.has-js) .project-lab :is(.lab-controls, .lab-workbench, .actions, .flo
 html:not(.has-js) .project-lab :is(.workspace-toolbar, .lab-guide) {
   display: none;
 }
+
+#workspace {
+  scroll-margin-top: calc(var(--site-header-height) + var(--space-3));
+}
+.workspace-return {
+  display: inline-block;
+  margin-left: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.schedule-delta:empty {
+  display: none;
+}
+.schedule-delta {
+  margin: 0.45rem 0 0;
+  padding: 0.45rem 0.75rem;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-accent-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.88rem;
+  color: var(--color-text-strong);
+}

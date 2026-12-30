@@ -11,11 +11,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <SectionHeader
       eyebrow="Error 404"
       title="Page not found."
-      description="The requested page is not part of this site. Return home or browse the project case studies."
+      description="The requested page is not part of this site. Return home, browse articles or projects, or search the site."
     />
     <div class="cluster not-found__actions">
       <a class="button-link button-link--primary" href="/">Return home</a>
+      <a class="button-link button-link--secondary" href="/blog/">Browse articles</a>
       <a class="button-link button-link--secondary" href="/projects/">View projects</a>
+      <button type="button" class="button-link button-link--secondary" data-search-open>
+        Search the site
+      </button>
     </div>
   </section>
 </BaseLayout>

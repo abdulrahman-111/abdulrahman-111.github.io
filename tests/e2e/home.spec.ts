@@ -9,7 +9,7 @@ test('home sections follow recruiter priority', async ({ page }) => {
     'Selected work',
     'Honors & certificates',
     'Engineering & teaching',
-    'From shell to CPU',
+    'From a Unix shell to a RISC-V computer',
     'Engineering notes',
     'Interactive playground',
     'GitHub activity',
@@ -19,7 +19,7 @@ test('home sections follow recruiter priority', async ({ page }) => {
     'href',
     '/projects/',
   );
-  await expect(page.getByRole('link', { name: /Download CV/ })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Download full CV/ })).toHaveAttribute(
     'href',
     '/resume/master-cv.pdf',
   );

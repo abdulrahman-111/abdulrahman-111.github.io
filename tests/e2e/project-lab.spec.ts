@@ -27,7 +27,7 @@ test('peer and scheduling simulations respond to user inputs', async ({ page }) 
 
 test('project lab links open the relevant simulation', async ({ page }) => {
   await page.goto('/projects/rv32i-minios/');
-  await page.getByRole('link', { name: 'Try the interactive lab' }).click();
+  await page.getByRole('link', { name: 'Compare scheduling policies' }).click();
   await expect(page.locator('[data-lab-panel="scheduler"]')).toBeVisible();
 });
 
@@ -54,11 +54,12 @@ test('reduced motion disables the introduction and signal animation', async ({ p
   ).toBe('none');
 });
 
-test('opening sequence ends and is not repeated within a session', async ({ page }) => {
+test('opening sequence does not block hero and respects pause toggle', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.opening-sequence')).toHaveCount(0, { timeout: 3000 });
-  await page.reload();
-  await expect(page.locator('.opening-sequence')).toBeHidden();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Abdelrahman Gomaa Hassaan' }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Pause animation' }).click();
   expect(
     await page

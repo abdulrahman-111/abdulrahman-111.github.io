@@ -32,7 +32,7 @@ test('table-of-contents links leave their target below the sticky header', async
   await expect
     .poll(async () => {
       const [headerBox, targetBox, spacing] = await Promise.all([
-        page.locator('.site-header').boundingBox(),
+        page.locator('[data-writing-header]').boundingBox(),
         page.locator(targetSelector!).boundingBox(),
         page.evaluate(() =>
           Number.parseFloat(

@@ -19,17 +19,17 @@ const selected = [
   [
     'end-to-end-devops-pipeline',
     'Cloud infrastructure',
-    'Jenkins builds the image. Argo CD deploys it. What happens if the database seed job fails?',
+    'I containerized the MERN app, provisioned AWS with Terraform and automated Kubernetes delivery with Jenkins and Argo CD. Inspect the Jenkinsfile and MongoDB seed hook.',
   ],
   [
     'cityfix',
     '1st place · SolveThe17 2.0',
-    'Two collectors accept one pickup. The first gets the job and the second gets a conflict.',
+    'Two collectors accept one pickup; atomic assignment gives the first the job and returns 409 Conflict to the second.',
   ],
   [
     'smart-attendance-system',
     'Computer vision',
-    'I built the facial-expression classifier and the SQLite layer for a classroom prototype.',
+    'I built the EfficientNetB2 facial-expression classifier (74.4% F1 on 4 FER-2013 classes) and SQLite layer for our classroom prototype.',
   ],
 ] as const;
 const allPosts = getPublishedEntries(await getCollection('blog'), import.meta.env.PROD);
@@ -67,15 +67,20 @@ const labs = [
         <h1 id="hero-title">Abdelrahman <br />Gomaa Hassaan</h1>
         <p class="role">DevOps Engineer <span>&amp;</span> AI Researcher</p>
         <p class="summary">
-          I automate deployments and write Linux tools in C. At Egypt University of Informatics, I
-          teach students how to trace and compare algorithms.
+          I automate deployments, build computer vision tools and teach algorithms. I write about
+          how these systems work.
         </p>
         <div class="hero__actions">
           <a class="button-link button-link--primary" href="/projects/">View projects →</a>
           <a class="button-link button-link--secondary" href={site.resumes[0]!.href}>
-            Download CV
+            Download full CV (PDF)
           </a>
         </div>
+        <p class="hero__secondary-links">
+          <a href="/resume/">Choose a focused résumé (DevOps · ML/AI)</a>
+          <span aria-hidden="true">·</span>
+          <a href={`mailto:${site.email}`}>Email</a>
+        </p>
       </div>
       <SystemsStatus />
     </section>
@@ -214,7 +219,7 @@ const labs = [
     <section class="systems-band card--band home-section" aria-labelledby="systems-title">
       <div class="systems-band__list">
         <p class="eyebrow">Systems programming</p>
-        <h2 id="systems-title">From shell to CPU</h2>
+        <h2 id="systems-title">From a Unix shell to a RISC-V computer</h2>
         <div class="item item--icon">
           <Icon3D name="terminal" size="sm" tone="accent" />
           <div>
@@ -242,9 +247,18 @@ const labs = [
         <p class="eyebrow">Open-source teaching tool · MIT</p>
         <h3>riscVisualizer</h3>
         <p>
-          Pause a load, predict the next clock and watch the adder get its data. Our ten guided
-          lessons take students from a single instruction to MiniOS.
+          Step through a RISC-V program one cycle at a time. Predict when a load will stall the
+          pipeline, then check the signals in riscVisualizer.
         </p>
+        <div class="tool-actions-mobile cluster">
+          <a
+            class="button-link button-link--primary"
+            href="https://abdulrahman-111.github.io/riscVisualizer/"
+          >
+            Explore the lessons →
+          </a>
+          <a class="button-link button-link--secondary" href="/blog/rv32i/">Study in the browser</a>
+        </div>
         <div class="tool-demo">
           <a href="/course/pipeline.webp" data-image-viewer>
             <img
@@ -268,23 +282,29 @@ const labs = [
               ))
             }
           </div>
+          <div class="tool-prompt" data-tool-prompt>
+            <p>The next ADD needs a value that the load hasn’t returned. Which stage must wait?</p>
+            <a href="/blog/rv32i/#trace-6">Replay a load stall →</a>
+          </div>
         </div>
         <div class="cluster tool-actions">
           <a
-            class="button-link button-link--primary"
+            class="button-link button-link--primary tool-actions-desktop"
             href="https://abdulrahman-111.github.io/riscVisualizer/"
           >
             Explore the lessons →
           </a>
           <span class="meta">
             <a href="https://github.com/abdulrahman-111/riscVisualizer/releases/latest">
-              Windows x64
+              Download for Windows x64
             </a>
-            · <a href="https://github.com/abdulrahman-111/riscVisualizer">Source</a> ·{' '}
+            · <a href="https://github.com/abdulrahman-111/riscVisualizer">Source on GitHub</a> ·{
+              ' '
+            }
             <a href="https://abdulrahman-111.github.io/riscVisualizer/riscVisualizer.pdf">
               Manual (PDF)
             </a>
-            · <a href="/blog/rv32i/">Course</a>
+            · <a href="/blog/rv32i/">Study in the browser</a>
           </span>
         </div>
       </div>
@@ -347,22 +367,48 @@ const labs = [
   const views = document.querySelector<HTMLElement>('.views')!;
   const preview = document.querySelector<HTMLAnchorElement>('.tool-demo a')!;
   const shot = preview.querySelector('img')!;
-  const descriptions: Record<string, string> = {
-    pipeline: shot.alt,
-    gpio: 'Compare the switches with the LED output in the GPIO lesson',
-    tasks: 'Inspect the active MiniOS task and recent context switches',
+  const promptBox = document.querySelector<HTMLElement>('[data-tool-prompt]');
+  const prompts: Record<string, { alt: string; text: string; cta: string; href: string }> = {
+    pipeline: {
+      alt: shot.alt,
+      text: 'The next ADD needs a value that the load hasn’t returned. Which stage must wait?',
+      cta: 'Replay a load stall →',
+      href: '/blog/rv32i/#trace-6',
+    },
+    gpio: {
+      alt: 'Compare the switches with the LED output in the GPIO lesson',
+      text: 'Change a switch. Which register reflects the change?',
+      cta: 'Open the device lesson →',
+      href: '/blog/rv32i-06-soc/',
+    },
+    tasks: {
+      alt: 'Inspect the active MiniOS task and recent context switches',
+      text: 'Can both workers make progress without calling yield? Compare their interrupt counts.',
+      cta: 'Read the scheduling walkthrough →',
+      href: '/blog/scheduling-toward-a-minios/',
+    },
   };
   views.hidden = false;
   views.querySelectorAll('button').forEach(
     (button) =>
       (button.onclick = () => {
         const id = button.dataset.shot!;
+        const info = prompts[id]!;
         views
           .querySelectorAll('button')
           .forEach((el) => el.setAttribute('aria-pressed', String(el === button)));
         preview.href = '/course/' + id + '.webp';
         shot.src = preview.pathname;
-        shot.alt = descriptions[id]!;
+        shot.alt = info.alt;
+        if (promptBox) {
+          const p = promptBox.querySelector('p');
+          const a = promptBox.querySelector('a');
+          if (p) p.textContent = info.text;
+          if (a) {
+            a.textContent = info.cta;
+            a.href = info.href;
+          }
+        }
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
           shot.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 320 });
       }),
@@ -434,6 +480,23 @@ const labs = [
   }
   .hero__actions a {
     padding-inline: 1.25rem;
+  }
+  .hero__secondary-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    margin: 0.75rem 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .hero__secondary-links a {
+    color: var(--color-text-muted);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .hero__secondary-links a:hover {
+    color: var(--color-accent);
   }
   .home {
     display: grid;
@@ -655,6 +718,45 @@ const labs = [
   .tool-actions {
     margin-top: 0.3rem;
   }
+  .tool-actions-mobile {
+    display: none;
+  }
+  .tool-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    margin-top: 0.65rem;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    background: var(--color-canvas);
+    font-size: var(--text-sm);
+  }
+  .tool-prompt p {
+    margin: 0;
+    color: var(--color-text);
+    flex: 1 1 14rem;
+  }
+  .tool-prompt a {
+    color: var(--color-accent);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .tool-prompt a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 40rem) {
+    .tool-actions-mobile {
+      display: flex;
+    }
+    .tool-actions-desktop {
+      display: none;
+    }
+  }
   .note {
     display: flex;
     align-items: center;
@@ -694,27 +796,31 @@ const labs = [
       gap: var(--space-3);
     }
     .hero {
-      padding: 1.5rem 0 0.85rem;
-      gap: 1rem;
+      padding: 1rem 0 0.65rem;
+      gap: 0.75rem;
     }
     .hero h1 {
       font-size: clamp(2.4rem, 10vw, 3.6rem);
-      margin: 0.6rem 0;
+      margin: 0.45rem 0;
     }
     .summary {
       font-size: 0.92rem;
-      margin: 0.65rem 0 0.95rem;
+      margin: 0.5rem 0 0.75rem;
     }
     .hero__actions a {
       font-size: 0.86rem;
       padding-inline: 0.85rem;
     }
+    .hero__secondary-links {
+      margin-top: 0.45rem;
+      font-size: var(--text-xs);
+    }
     .home {
-      gap: 1.75rem;
-      padding-bottom: 2rem;
+      gap: 1.45rem;
+      padding-bottom: 1.75rem;
     }
     .home-section {
-      gap: 0.85rem;
+      gap: 0.7rem;
     }
     .audience-paths {
       grid-template-columns: 1fr 1fr;
@@ -765,8 +871,13 @@ const labs = [
       font-size: 1rem;
     }
     .systems-band {
-      padding: 1rem;
-      gap: 1rem;
+      padding: 0.85rem;
+      gap: 0.75rem;
+    }
+    .tool-prompt {
+      padding: 0.5rem 0.65rem;
+      margin-top: 0.45rem;
+      font-size: var(--text-xs);
     }
     .paths {
       gap: 0.45rem;
@@ -798,6 +909,10 @@ const labs = [
       margin: 0.15rem 0;
       font-size: 0.82rem;
       line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
   }
 </style>

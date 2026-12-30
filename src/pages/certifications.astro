@@ -84,9 +84,12 @@ const groups = [
       <p class="eyebrow">Certification, coursework & training</p>
       <h2>Credential library</h2>
       <p>
-        Open a redacted certificate or follow an issuer’s verification link when available. <a
-          href="https://confirmation.eocs.net/26-9831">EOCS training confirmation ↗</a
-        >
+        Open a redacted certificate or follow an issuer’s verification link when available.{' '}
+        <a href="https://confirmation.eocs.net/26-9831">EOCS training confirmation ↗</a>
+      </p>
+      <p class="detail">
+        Official certificates may use the transliteration “Abdulrahman” alongside the site spelling
+        “Abdelrahman”.
       </p>
     </div>
     <div hidden class="credential-controls" role="search" aria-label="Filter credentials">
@@ -110,10 +113,12 @@ const groups = [
             data-credential-group={category}
           >
             <div class="credential-group__heading">
-              <>
-                <p class="eyebrow">{String(entries.length).padStart(2, '0')} records</p>
-                <h2 id={`${category}-title`}>{label}</h2>
-              </>
+              <h2 id={`${category}-title`}>{label}</h2>
+              <p class="eyebrow">
+                {entries.length === 1
+                  ? '1 record'
+                  : `${String(entries.length).padStart(2, '0')} records`}
+              </p>
             </div>
             <div class="credential-grid">
               {entries.map((certification) => (
@@ -129,20 +134,21 @@ const groups = [
 </BaseLayout>
 
 <script>
+  import { matchesTechnicalQuery } from '../lib/search';
   document.querySelector<HTMLElement>('.credential-controls')!.hidden = false;
   const search = document.querySelector<HTMLInputElement>('#credential-search');
   const domain = document.querySelector<HTMLSelectElement>('#credential-domain');
   const count = document.querySelector<HTMLElement>('#credential-count');
   const groups = document.querySelectorAll<HTMLElement>('[data-credential-group]');
   function filterCredentials() {
-    const query = search?.value.trim().toLowerCase() ?? '';
+    const query = search?.value.trim() ?? '';
     let total = 0;
     groups.forEach((group) => {
       let visible = 0;
       group.querySelectorAll<HTMLElement>('[data-credential]').forEach((card) => {
         const matches =
           (domain?.value === 'all' || domain?.value === group.dataset.credentialGroup) &&
-          (card.dataset.search ?? '').includes(query);
+          matchesTechnicalQuery(card.dataset.search ?? '', query);
         card.hidden = !matches;
         if (matches) visible++;
       });
@@ -312,13 +318,15 @@ const groups = [
   }
   .credential-group__heading {
     display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: var(--space-3);
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0.35rem var(--space-3);
+    padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--color-border);
   }
   .credential-group h2 {
-    margin: 0 0 var(--space-2);
+    margin: 0;
     font-size: clamp(1.55rem, 4vw, 2.3rem);
   }
   .credential-grid {

@@ -1,25 +1,50 @@
 ---
 import { siteConfig } from '../data/site';
 const { compact = false } = Astro.props;
+const evidenceLinks: Record<string, [string, string]> = {
+  'Digital Egypt Pioneers Initiative (DEPI)': [
+    'Related case study: DevOps Pipeline →',
+    '/projects/end-to-end-devops-pipeline/',
+  ],
+  'National Telecommunication Institute (NTI)|Natural Language Processing Trainee · 120 hours': [
+    'Related capstone: Complaint Analyzer →',
+    '/projects/customer-complaint-analyzer/',
+  ],
+  'National Telecommunication Institute (NTI)|Cloud Architect Intern / Trainee': [
+    'Related credential: AWS Cloud Practitioner →',
+    '/certifications/#aws-certified-cloud-practitioner',
+  ],
+  'Egypt University of Informatics': ['Teaching background →', '/about/#teaching'],
+};
+const getEvidence = (org: string, role: string) =>
+  evidenceLinks[`${org}|${role}`] ?? evidenceLinks[org];
 ---
 
 <div class="timeline">
   {
-    siteConfig.experience.map((item, index) => (
-      <article class="timeline__item" id={'role-' + (index + 1)}>
-        <div class="timeline__date">
-          <>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <p>{item.period}</p>
-          </>
-        </div>
-        <div class="timeline__content">
-          <h3>{item.role}</h3>
-          <p class="timeline__org">{item.organization}</p>
-          {!compact && <p>{item.summary}</p>}
-        </div>
-      </article>
-    ))
+    siteConfig.experience.map((item, index) => {
+      const link = !compact ? getEvidence(item.organization, item.role) : undefined;
+      return (
+        <article class="timeline__item" id={'role-' + (index + 1)}>
+          <div class="timeline__date">
+            <>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <p>{item.period}</p>
+            </>
+          </div>
+          <div class="timeline__content">
+            <h3>{item.role}</h3>
+            <p class="timeline__org">{item.organization}</p>
+            {!compact && <p>{item.summary}</p>}
+            {link && (
+              <a class="timeline__evidence" href={link[1]}>
+                {link[0]}
+              </a>
+            )}
+          </div>
+        </article>
+      );
+    })
   }
 </div>
 <style>
@@ -56,9 +81,21 @@ const { compact = false } = Astro.props;
     color: var(--color-accent);
     margin: 0.25rem 0 0.75rem;
   }
-  .timeline__content p:last-child {
+  .timeline__content p:last-of-type {
     color: var(--color-text-muted);
     max-width: 65ch;
+  }
+  .timeline__evidence {
+    display: inline-block;
+    margin-top: 0.55rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+  @media print {
+    .timeline__evidence {
+      display: none !important;
+    }
   }
   @media (max-width: 40rem) {
     .timeline__item {

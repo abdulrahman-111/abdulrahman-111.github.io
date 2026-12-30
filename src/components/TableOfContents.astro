@@ -16,7 +16,9 @@ const articleHeadings = headings.filter((heading) => heading.depth >= 2 && headi
       {
         articleHeadings.map((heading) => (
           <li class:list={{ toc__nested: heading.depth === 3 }}>
-            <a href={`#${heading.slug}`}>{heading.text}</a>
+            <a href={`#${heading.slug}`} data-toc-link={heading.slug}>
+              {heading.text}
+            </a>
           </li>
         ))
       }
@@ -24,10 +26,57 @@ const articleHeadings = headings.filter((heading) => heading.depth >= 2 && headi
   </details>
 </nav>
 
+<script>
+  const tocNavs = document.querySelectorAll<HTMLElement>('.toc');
+  tocNavs.forEach((nav) => {
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    const targets = links
+      .map((link) => {
+        const id = link.dataset.tocLink;
+        return id ? { link, el: document.getElementById(id) } : null;
+      })
+      .filter((item): item is { link: HTMLAnchorElement; el: HTMLElement } => Boolean(item?.el));
+    if (!targets.length) return;
+    let activeId = '';
+    const setActive = (id: string) => {
+      if (!id || id === activeId) return;
+      activeId = id;
+      for (const { link, el } of targets) {
+        const isActive = el.id === id;
+        if (isActive) {
+          link.setAttribute('aria-current', 'true');
+          link.classList.add('is-active');
+          if (
+            nav.parentElement &&
+            nav.parentElement.scrollHeight > nav.parentElement.clientHeight
+          ) {
+            link.scrollIntoView({ block: 'nearest' });
+          }
+        } else {
+          link.removeAttribute('aria-current');
+          link.classList.remove('is-active');
+        }
+      }
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible?.target.id) setActive(visible.target.id);
+      },
+      { rootMargin: '-15% 0px -70% 0px', threshold: 0 },
+    );
+    targets.forEach(({ el }) => observer.observe(el));
+  });
+</script>
+
 <style>
   .toc {
     padding: var(--space-3);
     border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
   }
 
@@ -56,14 +105,27 @@ const articleHeadings = headings.filter((heading) => heading.depth >= 2 && headi
 
   .toc a {
     display: block;
-    padding-block: 0.55rem;
-    line-height: 1.5;
+    padding: 0.42rem 0.55rem;
+    border-left: 2px solid transparent;
+    line-height: 1.45;
     color: var(--color-text-muted);
-    font-size: 0.9375rem;
+    font-size: 0.9rem;
     text-decoration: none;
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast),
+      background-color var(--transition-fast);
   }
 
   .toc a:hover {
     color: var(--color-accent);
+  }
+
+  .toc a.is-active,
+  .toc a[aria-current='true'] {
+    color: var(--color-accent);
+    border-left-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    font-weight: 600;
   }
 </style>

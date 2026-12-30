@@ -5,6 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 <BaseLayout
   title="Cluster simulator | Playground"
   description="Explore scaling, traffic and node failure in a simulated Kubernetes cluster."
+  focusMode
 >
   <div class="cluster page-shell">
     <nav aria-label="Breadcrumb">
@@ -172,7 +173,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       !deployed
         ? 'Deployment stopped. Incoming requests have no pods to serve them.'
         : failed
-          ? 'Node 02 is unavailable. Its pods have been rescheduled to node 01.'
+          ? `All ${result.pods.length} pods are running on one node. It can serve ${result.served} of ${rate} requests per second${result.dropped ? ` (${result.dropped} req/s dropped)` : ''}. Recover Node 02 to restore capacity.`
           : result.dropped
             ? 'Some traffic exceeds the capacity of the nodes receiving it. Try another balancing strategy.'
             : 'All incoming traffic is within the capacity of its assigned nodes.',
@@ -180,8 +181,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     document.querySelector('#health')!.classList.toggle('warn', !deployed || result.dropped > 0);
     failure.textContent = failed ? 'Recover node 02' : 'Simulate node failure';
     failure.setAttribute('aria-pressed', String(failed));
+    failure.classList.toggle('primary', failed);
+    failure.classList.toggle('secondary', !failed);
     deployment.textContent = deployed ? 'Stop deployment' : 'Deploy workload';
     deployment.setAttribute('aria-pressed', String(deployed));
+    deployment.classList.toggle('primary', !deployed);
+    deployment.classList.toggle('secondary', deployed);
     document.querySelector('#nodes')!.innerHTML = result.nodes
       .map(
         (node) =>

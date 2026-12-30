@@ -46,6 +46,71 @@ const review = reviews[project.id]!;
 const checkUrl = review.path.startsWith('blob/')
   ? project.data.repoUrl + '/' + review.path
   : review.path;
+const evidenceHighlights: Record<string, { text: string; action: string; href: string }> = {
+  'rv32i-cpu': {
+    text: 'Benchmark of one loop: scheduled run took 1,797 pipeline cycles vs 2,053 (both retired 1,283 instructions and returned 32,896).',
+    action: 'Compare the two runs →',
+    href: 'https://abdulrahman-111.github.io/riscVisualizer/#/results/1',
+  },
+  'rv32i-minios': {
+    text: 'Recorded integer workload: both C7 and QEMU returned 0x9d2ab30a with zero queue errors (simulated machine, finite tests).',
+    action: 'Read the test logs ↓',
+    href: '#check',
+  },
+  'end-to-end-devops-pipeline': {
+    text: 'Inspect the backend Jenkinsfile and MongoDB PostSync seed job (|| true caveat documented).',
+    action: 'Trace a deployment ↓',
+    href: '#architecture',
+  },
+  'smart-attendance-system': {
+    text: 'Reported in repo (not re-run here): 74.4% F1 on 4 FER-2013 classes. Hero preview is a local component capture.',
+    action: 'Review model evaluation ↓',
+    href: '#overview',
+  },
+  cityfix: {
+    text: '1st place at SolveThe17 2.0. Backend tests verify atomic pickup assignment (409 Conflict) and simulated smart-bin thresholds.',
+    action: 'Inspect pickup tests ↓',
+    href: '#check',
+  },
+  darsak: {
+    text: 'Bilingual Next.js 16 + Supabase platform with unit, DB, and API integration tests plus separate admin deployment.',
+    action: 'Trace access control ↓',
+    href: '#check',
+  },
+  'customer-complaint-analyzer': {
+    text: 'TF-IDF/LogReg intent + MiniLM K-Means (k=5) + RoBERTa sentiment + optional Qwen 2.5 drafts (human review required).',
+    action: 'Review limitations ↓',
+    href: '#overview',
+  },
+  'fifa-career-mode-ai-assistant': {
+    text: 'Reported in repo: 95.0% injury accuracy (96.25% recall), R² = 0.9801 rating regression; match simulator uses synthetic strengths.',
+    action: 'Inspect simulator check ↓',
+    href: '#check',
+  },
+  'road-to-my-own-shell': {
+    text: 'Local micro_shell.c replay verifies built-ins (pwd, cd), file-descriptor redirection (>), and clean exit recovery.',
+    action: 'Watch terminal replay ↓',
+    href: '#demo',
+  },
+  taxiflow: {
+    text: 'Modular Python package + ONNX parity check + non-root FastAPI Docker container (public repo is currently a placeholder).',
+    action: 'Read source status ↓',
+    href: '#overview',
+  },
+  'virtual-meetings-system': {
+    text: 'C++ Factory & Singleton event manager with SQLite persistence and capacity-based dynamic waitlists (local transcript capture).',
+    action: 'Inspect entry point ↓',
+    href: '#check',
+  },
+  'warsha-hub': {
+    text: 'SQLite persistence paired with Trie username autocomplete, merge-sort feed ranking, and Jaccard/KNN follow recommendations.',
+    action: 'Try peer matching →',
+    href: '/playground/?lab=peers&from=warsha-hub#workspace',
+  },
+};
+const evidence = evidenceHighlights[project.id];
+const heroTags = project.data.tags.slice(0, 4);
+const extraTags = project.data.tags.slice(4);
 const { Content, headings } = await render(project);
 const related = (await getCollection('projects'))
   .filter((item) => item.id !== project.id && item.data.domain === project.data.domain)
@@ -78,8 +143,9 @@ const navItems = [
     <header class="project-hero page-shell" data-reveal>
       <div class="project-hero__meta">
         <span>{project.data.domain}</span>
-        <span>{project.data.status ?? project.data.period}</span>
-        <span>{project.data.collaborative ? 'Collaborative system' : 'Solo system'}</span>
+        <span>{project.data.period}</span>
+        {project.data.status && <span>{project.data.status}</span>}
+        <span>{project.data.collaborative ? 'Collaborative team' : 'Solo project'}</span>
       </div>
       <h1>{project.data.title}</h1>
       {
@@ -93,46 +159,60 @@ const navItems = [
 
       <div class="facts card" data-project-facts>
         <dl class="facts__grid">
-          <div>
-            <dt>Role</dt>
+          <div class="facts__contribution">
+            <dt>{project.data.collaborative ? 'My contribution' : 'Authorship'}</dt>
             <dd>
               {
-                project.data.collaborative
-                  ? (project.data.contribution[0] ?? 'Contributor')
-                  : 'Sole author'
+                project.data.collaborative ? (
+                  project.data.contribution.length > 1 ? (
+                    <ul class="facts__contributions">
+                      {project.data.contribution.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    (project.data.contribution[0] ?? 'Contributor')
+                  )
+                ) : (
+                  'Sole author'
+                )
               }
             </dd>
           </div>
-          <div>
-            <dt>Period</dt>
-            <dd>{project.data.period}</dd>
-          </div>
-          <div>
-            <dt>Format</dt>
-            <dd>{project.data.collaborative ? 'Collaborative team' : 'Solo project'}</dd>
-          </div>
           {
-            project.data.status && (
-              <div>
-                <dt>Status</dt>
-                <dd>{project.data.status}</dd>
+            evidence && (
+              <div class="facts__evidence">
+                <dt>Key evidence</dt>
+                <dd>
+                  {evidence.text}{' '}
+                  <a class="facts__proof-link" href={evidence.href}>
+                    {evidence.action}
+                  </a>
+                </dd>
               </div>
             )
           }
         </dl>
-        <TagList tags={project.data.tags} />
+        <div class="facts__stack">
+          <TagList tags={heroTags} />
+          {
+            extraTags.length > 0 && (
+              <span class="facts__more-tags">+{extraTags.length} more in implementation notes</span>
+            )
+          }
+        </div>
       </div>
 
       <div class="project-hero__actions">
         {
           project.data.demoUrl && (
             <a class="button-link button-link--primary" href={project.data.demoUrl}>
-              View demo
+              {project.id === 'rv32i-cpu' ? 'Open riscVisualizer' : 'View demo'}
             </a>
           )
         }
         {
-          project.data.repoUrl && (
+          project.data.repoUrl && project.id !== 'taxiflow' && (
             <a
               class:list={[
                 'button-link',
@@ -140,18 +220,34 @@ const navItems = [
               ]}
               href={project.data.repoUrl}
             >
-              {project.id === 'taxiflow' ? 'Repository placeholder' : 'View repository'}
+              View repository
             </a>
           )
         }
-        <a href="#architecture" class="button-link button-link--secondary">View architecture ↓</a>
+        {
+          project.id === 'taxiflow' && (
+            <span class="repo-unavailable">
+              Public repository: placeholder only (source unavailable)
+            </span>
+          )
+        }
+        <a
+          href={project.id === 'rv32i-minios' ? '#walkthrough' : '#architecture'}
+          class="button-link button-link--secondary"
+        >
+          {project.id === 'rv32i-minios' ? 'Trace a task switch ↓' : 'View architecture ↓'}
+        </a>
         {
           ['end-to-end-devops-pipeline', 'warsha-hub', 'rv32i-minios'].includes(project.id) && (
             <a
               class="button-link button-link--secondary"
-              href={`/playground/?lab=${project.id === 'warsha-hub' ? 'peers' : project.id === 'rv32i-minios' ? 'scheduler' : 'pipeline'}#sandbox`}
+              href={`/playground/?lab=${project.id === 'warsha-hub' ? 'peers' : project.id === 'rv32i-minios' ? 'scheduler' : 'pipeline'}&from=${project.id}#workspace`}
             >
-              Try the interactive lab
+              {project.id === 'rv32i-minios'
+                ? 'Compare scheduling policies'
+                : project.id === 'end-to-end-devops-pipeline'
+                  ? 'Simulate pipeline failure'
+                  : 'Try peer matching'}
             </a>
           )
         }
@@ -307,6 +403,41 @@ const navItems = [
   </article>
 </BaseLayout>
 
+<script>
+  const localNav = document.querySelector<HTMLElement>('.project-detail nav.local-nav');
+  if (localNav && 'IntersectionObserver' in window) {
+    const links = Array.from(localNav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
+    const targets = links
+      .map((link) => {
+        const id = link.getAttribute('href')?.slice(1);
+        return id ? { link, el: document.getElementById(id) } : null;
+      })
+      .filter((item): item is { link: HTMLAnchorElement; el: HTMLElement } => Boolean(item?.el));
+    if (targets.length) {
+      let activeId = '';
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+          const id = visible?.target.id;
+          if (!id || id === activeId) return;
+          activeId = id;
+          for (const { link, el } of targets) {
+            if (el.id === id) {
+              link.setAttribute('aria-current', 'true');
+            } else {
+              link.removeAttribute('aria-current');
+            }
+          }
+        },
+        { rootMargin: '-20% 0px -65% 0px', threshold: 0 },
+      );
+      targets.forEach(({ el }) => observer.observe(el));
+    }
+  }
+</script>
+
 <style>
   .project-detail {
     display: grid;
@@ -381,9 +512,39 @@ const navItems = [
 
   .facts__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: var(--space-3);
     margin: 0;
+  }
+
+  .facts__proof-link {
+    color: var(--color-accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .facts__stack {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+  }
+
+  .facts__more-tags {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .repo-unavailable {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0.5rem 0.85rem;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
   }
 
   .facts__grid dt {
@@ -400,6 +561,13 @@ const navItems = [
     color: var(--color-text-strong);
     font-size: var(--text-sm);
     line-height: 1.45;
+  }
+
+  .facts__contributions {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.25rem;
   }
 
   .project-hero__actions {

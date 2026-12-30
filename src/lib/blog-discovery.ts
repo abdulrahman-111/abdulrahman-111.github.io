@@ -1,4 +1,6 @@
-export type BlogSort = 'newest' | 'oldest' | 'shortest' | 'longest';
+import { matchesTechnicalQuery } from './search';
+
+export type BlogSort = 'newest' | 'oldest' | 'shortest' | 'longest' | 'course';
 
 export interface BlogDiscoveryItem {
   id: string;
@@ -8,20 +10,24 @@ export interface BlogDiscoveryItem {
   tags: string[];
   published: number;
   readingMinutes: number;
+  courseOrder?: number | undefined;
 }
 
-const normalize = (value: string) => value.trim().toLocaleLowerCase('en-US');
-
 export function matchesBlogQuery(item: BlogDiscoveryItem, query: string): boolean {
-  const tokens = normalize(query).split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return true;
-  const searchable = normalize(
-    [item.title, item.description, item.category, ...item.tags].join(' '),
-  );
-  return tokens.every((token) => searchable.includes(token));
+  if (!query.trim()) return true;
+  const searchable = [item.title, item.description, item.category, ...item.tags].join(' ');
+  return matchesTechnicalQuery(searchable, query);
 }
 
 export function sortBlogItems<T extends BlogDiscoveryItem>(items: T[], sort: BlogSort): T[] {
+  if (sort === 'course') {
+    return [...items].sort((left, right) => {
+      const a = left.courseOrder ?? Number.POSITIVE_INFINITY;
+      const b = right.courseOrder ?? Number.POSITIVE_INFINITY;
+      if (a !== b) return a - b;
+      return right.published - left.published || left.id.localeCompare(right.id);
+    });
+  }
   const direction = sort === 'oldest' || sort === 'shortest' ? 1 : -1;
   const field = sort === 'newest' || sort === 'oldest' ? 'published' : 'readingMinutes';
   return [...items].sort((left, right) => {

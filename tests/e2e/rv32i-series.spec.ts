@@ -107,7 +107,7 @@ test('course replays the trace, saves completed labs and links readings back to 
   await expect(trace.locator('output')).toHaveText('Edge 6 / 30');
   await trace.getByRole('button', { name: /Next/ }).click();
   await expect(trace.locator('.stages b')).toHaveText(['0x18', '0x14', '—', '0x10', '0x0c']);
-  await trace.getByText('Redirect', { exact: true }).click();
+  await trace.locator('.targets').getByText('Redirect', { exact: true }).click();
   await trace.locator('input').press('ArrowRight');
   await expect(trace.locator('.stages b')).toHaveText(['0x20', '—', '—', '0x18', '0x14']);
   await trace.locator('input').press('End');
@@ -156,7 +156,10 @@ test('the teaching tool previews each lesson screen and opens its full image', a
   const tool = page.locator('#riscvisualizer');
   for (const name of ['gpio', 'tasks', 'pipeline']) {
     await tool.locator('[data-shot="' + name + '"]').click();
-    await expect(tool.locator('.tool-demo a')).toHaveAttribute('href', '/course/' + name + '.webp');
+    await expect(tool.locator('.tool-demo > a')).toHaveAttribute(
+      'href',
+      '/course/' + name + '.webp',
+    );
     await expect(tool.locator('.tool-demo img')).toHaveAttribute(
       'src',
       '/course/' + name + '.webp',

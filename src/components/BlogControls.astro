@@ -22,6 +22,7 @@ const { total } = Astro.props;
       <select name="sort">
         <option value="newest">Newest</option>
         <option value="oldest">Oldest</option>
+        <option value="course">Lab order (1–10)</option>
         <option value="shortest">Shortest read</option>
         <option value="longest">Longest read</option>
       </select>
@@ -31,6 +32,10 @@ const { total } = Astro.props;
       <button type="button" data-view="list" aria-pressed="false">Compact list</button>
     </div>
     <p aria-live="polite" data-result-count>{total} articles</p>
+  </div>
+  <div class="course-order-hint" data-course-order-hint hidden>
+    <span>Viewing course labs.</span>
+    <button type="button" data-sort-course>Read in lab order (1–10)</button>
   </div>
   <slot />
   <p data-blog-empty hidden>
@@ -69,11 +74,17 @@ const { total } = Astro.props;
           tags: JSON.parse(element.dataset.tags ?? '[]') as string[],
           published: Number(element.dataset.published ?? 0),
           readingMinutes: Number(element.dataset.readingMinutes ?? 0),
+          courseOrder: element.dataset.courseOrder
+            ? Number(element.dataset.courseOrder)
+            : undefined,
         }),
       );
 
+      const courseHint = this.querySelector<HTMLElement>('[data-course-order-hint]');
+      const courseSortBtn = this.querySelector<HTMLButtonElement>('[data-sort-course]');
+
       const parameters = new URLSearchParams(location.search);
-      const allowedSorts: BlogSort[] = ['newest', 'oldest', 'shortest', 'longest'];
+      const allowedSorts: BlogSort[] = ['newest', 'oldest', 'shortest', 'longest', 'course'];
       let query = parameters.get('q') ?? '';
       let sort: BlogSort = allowedSorts.includes(parameters.get('sort') as BlogSort)
         ? (parameters.get('sort') as BlogSort)
@@ -103,6 +114,14 @@ const { total } = Astro.props;
 
         count.textContent = `${visible.length} ${visible.length === 1 ? 'article' : 'articles'}`;
         empty.hidden = visible.length !== 0;
+        const courseVisible = visible.filter((item) => item.courseOrder !== undefined).length;
+        if (courseHint) {
+          courseHint.hidden =
+            sort === 'course' ||
+            visible.length === 0 ||
+            !query ||
+            courseVisible < Math.max(2, Math.ceil(visible.length * 0.6));
+        }
         this.dataset.view = view;
         this.dataset.filtering = query ? 'true' : 'false';
         viewButtons.forEach((button) =>
@@ -110,6 +129,27 @@ const { total } = Astro.props;
         );
         if (updateHistory) updateUrl();
       };
+
+      courseSortBtn?.addEventListener('click', () => {
+        sort = 'course';
+        sortSelect.value = 'course';
+        apply();
+      });
+
+      results.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (!target.closest('a[href^="/blog/"]')) return;
+        try {
+          if (location.search) {
+            sessionStorage.setItem('writing-return-url', location.pathname + location.search);
+          } else {
+            sessionStorage.removeItem('writing-return-url');
+          }
+        } catch {
+          /* Storage optional */
+        }
+      });
 
       empty.querySelector('button')!.onclick = () => {
         query = search.value = '';
@@ -221,6 +261,33 @@ const { total } = Astro.props;
     color: var(--color-text-muted);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
+  }
+
+  .course-order-hint:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--color-border-strong);
+    border-left: 3px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .course-order-hint button {
+    min-height: 2.15rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    cursor: pointer;
   }
 
   blog-discovery :global([data-blog-results]) {

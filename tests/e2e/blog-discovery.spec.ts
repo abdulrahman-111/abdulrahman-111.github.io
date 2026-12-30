@@ -48,10 +48,20 @@ test('article covers render animated identity artwork and respect reduced motion
   await page.goto('/blog/');
   const stages = page.locator('.blog__grid .cover .cover-stage svg');
   await expect(stages).toHaveCount(22);
-  const animatedCount = await page
-    .locator('.blog__grid .cover .cover-stage [class*="anim-"]')
-    .evaluateAll((els) => els.filter((el) => getComputedStyle(el).animationName !== 'none').length);
-  expect(animatedCount).toBeGreaterThan(20);
+  // Cards stay calm (paused) at rest and animate on intentional hover.
+  const firstCard = page.locator('.blog__grid .post-card').first();
+  await firstCard.hover();
+  const runningOnHover = await firstCard
+    .locator('.cover .cover-stage [class*="anim-"]')
+    .evaluateAll(
+      (els) =>
+        els.filter(
+          (el) =>
+            getComputedStyle(el).animationName !== 'none' &&
+            getComputedStyle(el).animationPlayState === 'running',
+        ).length,
+    );
+  expect(runningOnHover).toBeGreaterThan(0);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const stillRunning = await page
@@ -101,7 +111,7 @@ test('floating writing header exposes topics, More menu, search, and theme toggl
   await expect(topics.locator('[data-pub-more]')).not.toHaveAttribute('open', '');
   await expect(moreSummary).toBeFocused();
 
-  await expect(header.getByRole('link', { name: 'Start Course' })).toHaveAttribute(
+  await expect(header.getByRole('link', { name: 'From RISC-V to MiniOS' })).toHaveAttribute(
     'href',
     '/blog/rv32i/',
   );
@@ -111,7 +121,7 @@ test('floating writing header exposes topics, More menu, search, and theme toggl
   await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
 
-  const themeToggle = header.locator('[data-pub-theme-toggle]');
+  const themeToggle = header.locator('.pub-theme');
   await themeToggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await themeToggle.click();
